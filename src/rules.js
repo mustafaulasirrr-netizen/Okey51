@@ -65,7 +65,7 @@ function deal(deck) { // deck: sınamalar için önceden dizilmiş taşlar (yoks
   g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.ph = "play";
 }
 // El bitince kısa ara: önce o elin sonucu, sonra toplam tablo gösterilir, ardından yeni el dağıtılır.
-const ARA_SONUC = 5000, ARA_TABLO = 5000;
+const ARA_SONUC = 3000, ARA_TABLO = 3000;
 function next() {
   if (G.n >= 11) { G.ph = "end"; return; }
   G.ph = "ara"; const now = Date.now(); G.at = now + ARA_SONUC; G.au = G.at + ARA_TABLO;
