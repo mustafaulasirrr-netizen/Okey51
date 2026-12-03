@@ -166,7 +166,9 @@ html.pm .stg .bt3.c{left:410px;background:linear-gradient(#fff7e8,#ead5b2);color
 .bt3.off{opacity:.55;cursor:default}.bt3.c.off{font-size:16px!important}
 .bt3.go{animation:gl 1.4s infinite}@keyframes gl{50%{box-shadow:inset 0 2px 0 #fff6,0 4px 0 #0006,0 0 22px #ffd24a}}
 .ic{top:12px;width:48px;height:44px;border-radius:12px;border:1px solid #a8463f;background:linear-gradient(#7c1e24,#4e0f14);color:#ffe7c4;box-shadow:0 3px 0 #0006;display:grid;place-items:center;padding:0;z-index:8}
-.ic svg{width:26px;height:26px}.ic.von{background:linear-gradient(#2f8a4c,#1b5a30);border-color:#5fd08a}.ic .vn{position:absolute;right:-4px;top:-4px;background:#e8b84a;color:#1d1d1d;border-radius:9px;font:700 11px sans-serif;padding:1px 5px}
+.ic svg{width:26px;height:26px}
+#iab{position:relative;z-index:99;margin:0 auto 8px !important;background:#1b2a6b;border:2px solid #e8b84a;border-radius:12px;padding:10px 12px;color:#fff;font:14px/1.35 sans-serif;box-shadow:0 6px 20px #000a;max-width:560px;margin:0 auto}
+#iab b{display:block;font-size:15px}#iab small{display:block;margin:4px 0 6px;opacity:.9}#iab span{display:flex;flex-wrap:wrap;gap:6px}#iab .b{margin:0;text-decoration:none;font:700 13px sans-serif;padding:8px 10px}.ic.von{background:linear-gradient(#2f8a4c,#1b5a30);border-color:#5fd08a}.ic .vn{position:absolute;right:-4px;top:-4px;background:#e8b84a;color:#1d1d1d;border-radius:9px;font:700 11px sans-serif;padding:1px 5px}
 .sp2{left:830px;width:156px;height:27px;border-radius:14px;border:1px solid #a8463f;background:linear-gradient(#6e1a20,#4a0f15);color:#ffe9cf;font:700 13px/1 'Baloo 2',sans-serif;padding:0;box-shadow:0 2px 0 #0006;z-index:7}
 .sp2.on{background:linear-gradient(#e7783f,#b4461f);border-color:#f3a06a}
 .inf{left:12px;top:10px;width:330px;padding:6px 10px;border-radius:12px;background:#00000038;font:600 13px/1.35 'Baloo 2',sans-serif;color:#ffe4c4;z-index:3}
@@ -579,7 +581,7 @@ save=async function(){draw()};botTick=function(){};idxSet=async function(){};cha
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
 voice=async function(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return err('Bu tarayıcı mikrofonu desteklemiyor. Linki Chrome veya Safari’de aç.');
- try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){vs=null;return err('Mikrofon açılamadı. Tarayıcıda mikrofon izni ver (adres çubuğundaki kilit simgesi) ve tekrar dene.')}
+ try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){vs=null;if(inApp)return err('Mikrofon açılamadı: oyun bir uygulamanın içinde açılmış. Üstteki uyarıdan oyunu '+(isIOS?'Safari':'Chrome')+'’de aç.');return err('Mikrofon açılamadı. Tarayıcıda mikrofon izni ver (adres çubuğundaki kilit simgesi) ve tekrar dene.')}
  vm=0;vMeter(i,vs);send({a:'vjoin'});draw()};
 function vLeave(){ans={};spk.clear();if(vs){vs.getTracks().forEach(t=>t.stop());vs=null}Object.keys(pcs).forEach(vDrop);vm=0;if(ws&&ws.readyState==1)ws.send(JSON.stringify({a:'vleave'}))}
 function vDrop(j){delete ans[j];spk.delete(j);const x=pcs[j];if(x){try{x.pc.close()}catch(e){}delete pcs[j]}const a=document.getElementById('au'+j);if(a)a.remove()}
@@ -607,4 +609,20 @@ function NET_INIT(){draw();let n='',r='';try{n=localStorage.getItem('okn')||'';r
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&window.RM&&ws&&ws.readyState>1){wsTry=0}});
 NET_INIT();
+/* ---- Uygulama içi tarayıcı uyarısı (Instagram, Facebook, Telegram vb.: mikrofon çalışmayabilir) ---- */
+const UA=navigator.userAgent||'',isAnd=/Android/i.test(UA),isIOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),
+ isSA=(()=>{try{return navigator.standalone||matchMedia('(display-mode: standalone)').matches}catch(e){return false}})(),
+ inApp=!isSA&&(/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Twitter|Snapchat|TikTok|musical_ly|BytedanceWebview|Telegram|WhatsApp|MicroMessenger|; wv\)/i.test(UA)||(isIOS&&!/Safari\//.test(UA)));
+function iabBar(){if(!inApp||document.getElementById('iab'))return;try{if(sessionStorage.getItem('iabx'))return}catch(e){}
+ const u=location.href,d=document.createElement('div');d.id='iab';
+ const hp=u.replace(/^https?:\/\//,'');
+ d.innerHTML=`<b>Sesli sohbet için oyunu ${isIOS?'Safari':'Chrome'}’de aç</b><small>Bu sayfa bir uygulamanın içinde açıldı, burada mikrofon çalışmayabilir.${isIOS?' Sağ alttaki/üstteki ⋯ veya paylaş düğmesinden “Safari’de aç”ı seç.':''}</small><span>`+
+  (isAnd?`<a class="b" href="intent://${hp.replace(/#.*$/,'')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u)};end">Chrome’da aç</a>`:'')+
+  (isIOS?`<a class="b" href="x-safari-${u}">Safari’de aç</a>`:'')+
+  `<button class="b g" data-iab="cp">Linki kopyala</button><button class="b g" data-iab="x">Kapat</button></span>`;
+ d.onclick=e=>{const b=e.target.closest('[data-iab]');if(!b)return;
+  if(b.dataset.iab=='x'){try{sessionStorage.setItem('iabx','1')}catch(x){}d.remove()}
+  else{const done=()=>{b.textContent='Kopyalandı ✓'};try{navigator.clipboard.writeText(u).then(done,()=>prompt('Linki kopyala:',u))}catch(x){prompt('Linki kopyala:',u)}}};
+ document.body.prepend(d)}
+iabBar();
 </script></body></html>
