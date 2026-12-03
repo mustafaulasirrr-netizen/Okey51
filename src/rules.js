@@ -11,7 +11,8 @@ const J = (t) => (G.ok >= 0 ? K(t) == G.ok : K(t) == 52);
 const C = (t) => (J(t) ? 4 : (E(t) / 13) | 0);
 const N = (t) => (J(t) ? 0 : (E(t) % 13) + 1);
 const CAT = [1000, 800, 600, 1000];
-const DEF = { tl: 30, isl: 1, per10: 1, sol10: 1, lim2: 1, okal: 1 };
+// Ev kuralları; diz/cift/say: masadaki yardımcı düğmeler (Diz, Çifte diz, açılış sayacı) herkes için görünsün mü
+const DEF = { tl: 30, isl: 1, per10: 1, sol10: 1, lim2: 1, okal: 1, diz: 1, cift: 1, say: 1 };
 const CF = () => Object.assign({}, DEF, G.cfg || {});
 const fm = (v) => { const m = Math.floor(v + 1e-9), y = Math.round((v - m) * 3); return m + (y ? " yan " + y : ""); };
 const nS = () => fm(Math.floor(G.tS * 3 + 1e-9) / 3 + 1 / 3);

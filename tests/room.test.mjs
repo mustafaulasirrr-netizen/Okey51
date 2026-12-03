@@ -105,3 +105,18 @@ test("sesli sohbet: katılanlar ve mikrofonu kapalılar herkese bildirilir", asy
   await send(a, { a: "rtc", to: 1, d: { sdp: { type: "offer", sdp: "x" } } });
   assert.deepEqual(b.out.at(-1), { rtc: { from: 0, d: { sdp: { type: "offer", sdp: "x" } } } });
 });
+
+test("masadaki yardımcı düğmeleri sadece oda sahibi değiştirir, herkes için geçerli", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "cfg", cfg: { isl: 1, per10: 1, sol10: 1, lim2: 1, okal: 1, tl: 45 } });
+  assert.match(await send(b, { a: "ui", k: "diz", v: 0 }), /oda sahibi/);
+  assert.equal(await send(a, { a: "ui", k: "diz", v: 0 }), undefined);
+  assert.equal(b.out.at(-1).g.cfg.diz, 0, "Veli'nin ekranına da gider");
+  assert.equal(await send(a, { a: "cfg", cfg: { isl: 0, tl: 30 } }), undefined);
+  assert.equal(room.g.cfg.diz, 0, "ev kuralı değişince düğme ayarı korunur");
+  await send(a, { a: "start" });
+  assert.equal(await send(a, { a: "ui", k: "say", v: 0 }), undefined, "oyun sırasında da değişir");
+  assert.deepEqual([room.g.cfg.diz, room.g.cfg.say, room.g.cfg.cift], [0, 0, undefined]);
+  assert.match(await send(a, { a: "ui", k: "xx", v: 0 }), /Bilinmeyen/);
+});

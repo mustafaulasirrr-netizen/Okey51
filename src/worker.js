@@ -23,6 +23,7 @@ export default {
 /* ------------------------------------------------------------------ */
 /* Oda (Durable Object)                                                */
 /* ------------------------------------------------------------------ */
+const UI_KEYS = ["diz", "cift", "say"];
 const isTile = (t) => Number.isInteger(t) && t >= 0 && t < 106;
 const cleanName = (s) => String(s || "Oyuncu").replace(/[<>&"'`]/g, "").trim().slice(0, 14) || "Oyuncu";
 const cleanMsg = (s) => String(s || "").replace(/[<>&"'`]/g, "").trim().slice(0, 40);
@@ -185,10 +186,16 @@ export class Room extends DurableObject {
       for (const o of this.ctx.getWebSockets()) { const at = o.deserializeAttachment() || {}; if (at.pid === pid && at.v) { try { o.send(out); } catch (e) {} } }
       return;
     }
+    if (m.a == "ui") { // masadaki yardımcı düğmeler: oda sahibi her an açıp kapatabilir, herkes için geçerli
+      if (i != 0) fail("Bu ayarı oda sahibi değiştirir.");
+      if (!UI_KEYS.includes(m.k)) fail("Bilinmeyen ayar.");
+      g.cfg = Object.assign({}, g.cfg, { [m.k]: m.v ? 1 : 0 }); return this.commit(false);
+    }
     if (m.a == "cfg") {
       if (i != 0) fail("Ev kurallarını oda sahibi değiştirir."); if (g.ph != "lobby") fail("Kurallar oyun başlamadan değişir.");
       const c = m.cfg || {}, out = {};
       for (const k of ["isl", "per10", "sol10", "lim2", "okal"]) out[k] = c[k] ? 1 : 0;
+      for (const k of UI_KEYS) if ((g.cfg || {})[k] !== undefined) out[k] = g.cfg[k];
       out.tl = [20, 30, 45, 60].includes(+c.tl) ? +c.tl : 30;
       g.cfg = out; return this.commit(false);
     }
