@@ -1,0 +1,107 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { makeRoom, tile } from "./helpers.mjs";
+
+const seats = (room) => room.g.p.map((p) => p.name);
+
+test("oda sahibi başlatır, eksik yerlere bot oturur", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  assert.match(await send(b, { a: "start" }), /oda sahibi/);
+  assert.equal(await send(a, { a: "start" }), undefined);
+  assert.equal(room.g.ph, "play");
+  assert.deepEqual(seats(room), ["Ali", "Veli", "Bot 2", "Bot 3"]);
+  assert.equal(room.g.h[0].length + room.g.h[1].length, 29, "başlayan 15, diğerleri 14 taş");
+});
+
+test("bekleme odasından çıkan yer kaplamaz", async () => {
+  const { room, connect, leave } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali");
+  await connect("pidbbbbbbbb1", "Veli");
+  await leave(a);
+  assert.deepEqual(seats(room), ["Veli"], "Veli artık oda sahibi");
+});
+
+test("aynı isimle başka tarayıcıdan gelen eski yerine geçer, isim iki kez görünmez", async () => {
+  const { room, connect, leave } = await makeRoom();
+  const ws = await Promise.all(["Ali", "Veli", "Can", "Ece"].map((n, k) => connect("pidold000000" + k, n)));
+  await room.webSocketMessage(ws[0], JSON.stringify({ a: "start" }));
+  for (const w of ws) await leave(w);
+  await connect("pidnew000001", "Veli");
+  assert.deepEqual(seats(room), ["Ali", "Veli", "Can", "Ece"]);
+  assert.equal(room.pids[1], "pidnew000001");
+});
+
+test("oyun bitince oda sahibi olmadan yeni oyun kurulabilir", async () => {
+  const { room, connect, leave, send } = await makeRoom();
+  const ws = await Promise.all(["Ali", "Veli", "Can", "Ece"].map((n, k) => connect("pidold000000" + k, n)));
+  await room.webSocketMessage(ws[0], JSON.stringify({ a: "start" }));
+  room.g.ph = "end";
+  for (const w of ws) await leave(w);
+  const v = await connect("pidnew000001", "Veli"), c = await connect("pidnew000002", "Can");
+  assert.equal(await send(v, { a: "new" }), undefined);
+  assert.deepEqual(seats(room), ["Veli", "Can"], "sadece bağlı olanlar kalır");
+  assert.equal(await send(v, { a: "start" }), undefined);
+  assert.equal(room.g.ph, "play");
+});
+
+test("işlek atılan taş soldan alınamaz, desteden çekilir", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "start" });
+  const g = room.g, t = tile(0, 6);
+  g.tb = [{ o: 1, t: "s", a: [tile(0, 3), tile(0, 4), tile(0, 5)] }];
+  g.h[0] = [t, tile(1, 11), tile(3, 2)]; g.t = 0; g.d = 1; g.dd = null;
+  assert.equal(await send(a, { a: "disc", t }), undefined);
+  assert.equal(g.pen[0], 500);
+  assert.match(await send(b, { a: "take" }), /İşlek atılan taş alınamaz/);
+  assert.equal(await send(b, { a: "draw" }), undefined);
+  assert.equal(g.d, 1);
+});
+
+test("rövanş aynı oyuncularla puanları sıfırlayıp yeniden başlatır", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "start" });
+  assert.match(await send(b, { a: "again" }), /bitmedi/);
+  Object.assign(room.g, { ph: "end", tot: [300, -100, 900, 450], n: 11, cats: { 1: 1000 }, hist: [{}] });
+  assert.equal(await send(b, { a: "again" }), undefined);
+  assert.equal(room.g.ph, "play");
+  assert.equal(room.g.n, 1);
+  assert.deepEqual(room.g.tot, [0, 0, 0, 0]);
+  assert.deepEqual(room.g.hist, []);
+  assert.deepEqual(seats(room), ["Ali", "Veli", "Bot 2", "Bot 3"]);
+});
+
+test("biten oyun odanın puan tablosuna bir kez yazılır, botlar sayılmaz", async () => {
+  const { room, connect, send, store } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "start" });
+  Object.assign(room.g, { ph: "end", tot: [300, -100, 900, 450] });
+  await room.commit(false);
+  await room.commit(false);
+  assert.equal(store.st.games.length, 1);
+  assert.equal(store.st.n, 1);
+  assert.deepEqual(store.st.p.veli, { n: "Veli", g: 1, w: 1, t: -100, b: -100 });
+  assert.deepEqual(store.st.p.ali, { n: "Ali", g: 1, w: 0, t: 300, b: 300 });
+  assert.equal(Object.keys(store.st.p).length, 2);
+  await send(a, { a: "again" });
+  Object.assign(room.g, { ph: "end", tot: [-50, 200, 900, 450] });
+  await room.commit(false);
+  assert.deepEqual(store.st.p.ali, { n: "Ali", g: 2, w: 1, t: 250, b: -50 });
+  const view = b.out.at(-1).g;
+  assert.ok(view.st && view.st.games.length == 2, "tablo oyunculara gönderilir");
+});
+
+test("sesli sohbet: katılanlar ve mikrofonu kapalılar herkese bildirilir", async () => {
+  const { connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "vjoin" });
+  await send(b, { a: "vjoin" });
+  await send(b, { a: "vmute", m: 1 });
+  const last = a.out.filter((m) => m.vc).at(-1);
+  assert.deepEqual(last.vc.sort(), [0, 1]);
+  assert.deepEqual(last.vm, [1]);
+  await send(a, { a: "rtc", to: 1, d: { sdp: { type: "offer", sdp: "x" } } });
+  assert.deepEqual(b.out.at(-1), { rtc: { from: 0, d: { sdp: { type: "offer", sdp: "x" } } } });
+});

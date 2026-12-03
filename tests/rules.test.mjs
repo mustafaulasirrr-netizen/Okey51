@@ -1,0 +1,122 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { useGame, discard, doOpen, fin, CF } from "../src/rules.js";
+import { tile, SAHTE, dealWith, newGame } from "./helpers.mjs";
+
+const RED = 0, BLUE = 1, BLACK = 2, YELLOW = 3;
+
+test("renk değeri göstergeden belirlenir ve 11 el boyunca kalır", () => {
+  const g = newGame();
+  dealWith(g, tile(BLUE, 5));
+  assert.deepEqual(g.cats, { [BLUE]: 1000 }, "ilk gösterge rengi 1000");
+  g.n = 2; dealWith(g, tile(BLUE, 9));
+  g.n = 3; dealWith(g, tile(BLUE, 2, 1));
+  assert.deepEqual(g.cats, { [BLUE]: 1000 }, "aynı renk tekrar gelince değişmez");
+  g.n = 4; dealWith(g, tile(RED, 7));
+  assert.equal(g.cats[RED], 800, "ikinci gelen renk 800");
+  g.n = 5; dealWith(g, tile(BLACK, 1));
+  assert.equal(g.cats[BLACK], 600, "üçüncü gelen renk 600");
+  g.n = 6; dealWith(g, tile(YELLOW, 13));
+  assert.equal(g.cats[YELLOW], 1000, "dördüncü renk 1000");
+  g.n = 7; dealWith(g, tile(RED, 3));
+  assert.deepEqual(g.cats, { [RED]: 800, [BLUE]: 1000, [BLACK]: 600, [YELLOW]: 1000 });
+});
+
+test("sahte okey gösterge renk sırasını etkilemez", () => {
+  const g = newGame();
+  dealWith(g, SAHTE);
+  assert.equal(g.sahte, 1);
+  assert.deepEqual(g.cats, {});
+  g.n = 2; dealWith(g, tile(BLACK, 4));
+  assert.deepEqual(g.cats, { [BLACK]: 1000 });
+});
+
+function finishWith(g, ind, n) {
+  g.n = n; dealWith(g, ind);
+  g.h[0] = []; // A bitirdi
+  const cats = { ...g.cats };
+  fin(0, tile(YELLOW, 6)); // bitiren taşın rengi değeri etkilemez
+  g.cats = cats; // fin sonraki eli rastgele göstergeyle dağıtır; sınamada o rengi saymıyoruz
+  return g.sm.cat;
+}
+
+test("elin değeri göstergenin rengine göre hesaplanır", () => {
+  const g = newGame();
+  assert.equal(finishWith(g, tile(BLUE, 5), 1), 1000);
+  assert.equal(finishWith(g, tile(RED, 5), 2), 800);
+  assert.equal(finishWith(g, tile(BLUE, 8), 3), 1000);
+  assert.equal(finishWith(g, tile(BLACK, 8), 4), 600);
+});
+
+test("sahte okey göstergeli el 2000, 11. elde de", () => {
+  const g = newGame();
+  assert.equal(finishWith(g, SAHTE, 3), 2000);
+  assert.equal(finishWith(g, SAHTE, 11), 2000);
+  assert.equal(g.ph, "end", "11. el bitince oyun biter");
+});
+
+test("11. el sahte değilse her renk 1000", () => {
+  const g = newGame();
+  finishWith(g, tile(BLUE, 5), 1);
+  finishWith(g, tile(RED, 5), 2); // kırmızı 800
+  assert.equal(finishWith(g, tile(RED, 9), 11), 1000);
+});
+
+test("işlek taş: 500 ceza, taş yerde kalır ve kilitlenir", () => {
+  const g = newGame();
+  dealWith(g, tile(BLACK, 1));
+  g.tb = [{ o: 1, t: "s", a: [tile(RED, 3), tile(RED, 4), tile(RED, 5)] }];
+  const t = tile(RED, 6);
+  g.h[0] = [t, tile(BLUE, 11), tile(YELLOW, 2)];
+  g.t = 0; g.d = 1;
+  discard(0, t);
+  assert.equal(g.pen[0], 500);
+  assert.equal(g.lk, t);
+  assert.equal(g.ds[0].at(-1), t);
+  assert.equal(g.t, 1);
+});
+
+test("işlek olmayan taş cezasız, kilit kalkar", () => {
+  const g = newGame();
+  dealWith(g, tile(BLACK, 1));
+  g.tb = [{ o: 1, t: "s", a: [tile(RED, 3), tile(RED, 4), tile(RED, 5)] }];
+  g.lk = 999;
+  g.h[0] = [tile(BLUE, 11), tile(YELLOW, 2)];
+  g.t = 0; g.d = 1;
+  discard(0, tile(BLUE, 11));
+  assert.equal(g.pen[0], 0);
+  assert.equal(g.lk, null);
+});
+
+test("işlek cezası ev kuralından kapatılabilir", () => {
+  const g = newGame({ isl: 0 });
+  dealWith(g, tile(BLACK, 1));
+  assert.equal(CF().isl, 0);
+  g.tb = [{ o: 1, t: "s", a: [tile(RED, 3), tile(RED, 4), tile(RED, 5)] }];
+  g.h[0] = [tile(RED, 6), tile(YELLOW, 2)]; g.t = 0; g.d = 1;
+  discard(0, tile(RED, 6));
+  assert.equal(g.pen[0], 0);
+  assert.equal(g.lk, null);
+});
+
+test("düz açılış eşiği: 17 altı reddedilir, üstü kabul edilir", () => {
+  const g = newGame();
+  dealWith(g, tile(BLACK, 1));
+  const low = [tile(RED, 1), tile(RED, 2), tile(RED, 3)];
+  g.h[0] = [...low, tile(BLUE, 9)];
+  assert.throws(() => doOpen(0, [low]), /en az 17/);
+  const hi = [[tile(RED, 11), tile(RED, 12), tile(RED, 13)], [tile(BLUE, 9), tile(BLUE, 10), tile(BLUE, 11)]];
+  g.h[0] = [...hi.flat(), tile(YELLOW, 1)];
+  doOpen(0, hi);
+  assert.equal(g.o[0], "s");
+  assert.deepEqual(g.h[0], [tile(YELLOW, 1)]);
+  assert.equal(g.tb.length, 2);
+});
+
+test("geçersiz per ile açılamaz", () => {
+  const g = newGame();
+  dealWith(g, tile(BLACK, 1));
+  const bad = [tile(RED, 11), tile(BLUE, 12), tile(RED, 13)];
+  g.h[0] = [...bad, tile(YELLOW, 1)];
+  assert.throws(() => doOpen(0, [bad]), /Geçersiz per/);
+});

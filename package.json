@@ -4,9 +4,11 @@
   "version": "1.0.0",
   "scripts": {
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "test": "node --import ./tests/register.mjs --test 'tests/*.test.mjs'"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
-  }
+  },
+  "type": "module"
 }

@@ -26,7 +26,9 @@ Bu depoya gönderilen her güncelleme otomatik olarak yeniden yayınlanır.
 
 ## Dosyalar
 
-- `src/worker.js` — sunucu: oda yönetimi, karıştırma, kural doğrulama, süre ve botlar
+- `src/worker.js` — sunucu: oda yönetimi, bağlantılar, sesli sohbet, puan tablosu
+- `src/rules.js` — oyun kuralları: karıştırma, açma, işleme, cezalar, puanlama ve botlar
+- `tests/` — otomatik sınamalar (`npm install` sonra `npm test`)
 - `public/index.html` — oyun ekranı
 - `public/manifest.webmanifest`, `public/sw.js`, `public/icon-*.png` — PWA
 - `wrangler.toml` — Cloudflare ayarları

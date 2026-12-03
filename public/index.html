@@ -140,6 +140,7 @@ html.pm #app{position:fixed;inset:0;overflow:hidden}
 .av2.spk{animation:spk .7s ease-in-out infinite alternate}@keyframes spk{from{box-shadow:0 0 0 3px #7fd3ff,0 0 10px #7fd3ffaa}to{box-shadow:0 0 0 7px #7fd3ff,0 0 26px #7fd3ff}}
 .mc{font-size:12px;margin:0 3px 0 0;filter:grayscale(1) brightness(1.6);font-weight:400}.mc.off{filter:none;opacity:.8}.spk .mc{filter:none;animation:mcp .45s ease-in-out infinite alternate}@keyframes mcp{to{transform:scale(1.35)}}
 .np.spk{border-color:#7fd3ff;box-shadow:0 0 12px #7fd3ff,inset 0 1px 0 #ffffff26}.sc span.spk{outline:2px solid #7fd3ff}
+.av2.hurry .tm{color:#ff5a4a;animation:hr .5s steps(2) infinite}.av2.hurry .rg{stroke:#ff5a4a}@keyframes hr{50%{opacity:.35}}
 .av2 .on{position:absolute;right:1px;bottom:3px;width:14px;height:14px;border-radius:50%;background:#38d160;border:2px solid #fff}
 .av2 .tm{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:800 15px/1 'Baloo 2',sans-serif;color:#fff;text-shadow:0 1px 3px #000}
 .np{height:30px;display:flex;align-items:center;gap:6px;white-space:nowrap;background:linear-gradient(#7c1e24,#55111a);border:1px solid #a8463f;box-shadow:inset 0 1px 0 #ffffff26,0 3px 6px #0008;font:700 16px/1 'Baloo 2',sans-serif;z-index:4}
@@ -207,8 +208,8 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 .ng h2{margin:0 0 6px}.ng ol{padding-left:22px;margin:6px 0}.sb td.wn{color:#7dff9d;font-weight:700}.ng .sb{margin:8px 0}
 </style></head><body><h1>51 Okey</h1><div id="app"></div>
 <script>
-const $=s=>document.querySelector(s),K=t=>t%53,E=t=>{const k=K(t);return k==52&&g&&g.ok>=0?g.ok:k},J=t=>g&&g.ok>=0?K(t)==g.ok:K(t)==52,C=t=>J(t)?4:(E(t)/13|0),N=t=>J(t)?0:E(t)%13+1,CAT=[1000,800,600,1000];
-let g=null,me=null,db=null,ref=null,sel=[],stg=[],ord=[],msg='';
+const $=s=>document.querySelector(s),K=t=>t%53,E=t=>{const k=K(t);return k==52&&g&&g.ok>=0?g.ok:k},J=t=>g&&g.ok>=0?K(t)==g.ok:K(t)==52,C=t=>J(t)?4:(E(t)/13|0),N=t=>J(t)?0:E(t)%13+1;
+let g=null,me=null,ref=null,sel=[],stg=[],ord=[],msg='';
 const tb=(t,x='')=>`<button class="t c${C(t)} ${x}${K(t)==52&&!J(t)?' sh':''}" data-t="${t}">${J(t)?'&nbsp;':K(t)==52?'<span class="cr">♔</span><span class="sk">◎</span><small>'+N(t)+'</small>':N(t)}</button>`;
 const mi=()=>g?g.p.findIndex(p=>p.id==me):-1;
 const fm=v=>{const m=Math.floor(v+1e-9),y=Math.round((v-m)*3);return m+(y?' yan '+y:'')};
@@ -221,49 +222,15 @@ function ev(ts){const n=ts.length;if(n<3)return null;const rs=ts.filter(x=>!J(x)
   for(let s=Math.max(1,mx-n+1);s<=Math.min(mn,14-n);s++){const r=mk(Array.from({length:n},(_,i)=>s+i));if(!b||r.v>b.v)b=r}return b}
  return null}
 function pv(a){const[x,y]=a;if(J(x)&&J(y))return 0;if(J(x))return N(y);if(J(y))return N(x);return N(x)==N(y)&&C(x)==C(y)?N(x):0}
-function deal(){const a=[...Array(106).keys()];for(let i=105;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
- const n=g.p.length,s=(g.n-1)%n;g.h=g.p.map((_,i)=>a.splice(0,i==s?15:14));g.ind=a.pop();{const k=K(g.ind);g.ok=k==52?-1:(k/13|0)*13+(k%13+1)%13}g.pile=a;g.ds=g.p.map(()=>[]);g.tb=[];g.o=g.p.map(()=>0);g.os=g.p.map(()=>'');g.pen=g.p.map(()=>0);
- g.sahte=g.ok<0?1:0;g.cats=g.cats||{};if(!g.sahte&&g.cats[C(g.ind)]===undefined)g.cats[C(g.ind)]=CAT[Object.keys(g.cats).length];g.tS=16.99;g.tP=25.5;g.t=s;g.d=1;g.dd=null;g.lk=null;g.ph='play';sel=[];stg=[]}
-const next=()=>{if(g.n>=11)g.ph='end';else{g.n++;deal()}};
-function fin(w,t){const cat=g.sahte?2000:g.n==11?1000:(g.cats[C(g.ind)]||1000);
- const x=(g.o.some((o,k)=>k!=w&&o)?1:2)*(g.o[w]=='p'?2:1)*(J(t)?2:1);
- const rows=g.p.map((p,k)=>{const ex=g.pen[k];let base=0,left=0;if(k!=w){left=g.h[k].reduce((s,y)=>s+(J(y)?25:N(y)),0);base=(g.o[k]?left*cat/100:cat)*x}else base=-cat/4;return{n:p.name,o:g.o[k]?1:0,left,base,ex,tot:ex+base}});
- rows.forEach((r,k)=>g.pen[k]=r.tot);g.sm={n:g.n,w:g.p[w].name,cat,x,rows};(g.hist=g.hist||[]).push({n:g.n,w,rows:rows.map(r=>r.tot)});g.p.forEach((_,k)=>g.tot[k]+=g.pen[k]);
- g.last=`El ${g.n}: ${g.p[w].name} bitirdi (${cat}${x>1?' ×'+x:''})`;next()}
-async function save(){g.ts=Date.now();try{await ref.set({s:JSON.stringify(g)})}catch(e){msg='Kaydedilemedi: '+(e.message||e.code)}draw()}
+
+
+
+
 const err=m=>{msg=m;draw()};
 const lkd=k=>g&&g.lk!=null&&g.ds&&g.ds[k]&&g.ds[k].at(-1)===g.lk;
-function act(a,el){const i=mi();if(a=='join')return join();
- if(a=='start'){while(g.p.length<4)g.p.push({id:'bot'+g.p.length,name:'Bot '+g.p.length,bot:1});g.tot=g.p.map(()=>0);g.n=1;g.last='';g.cats={};g.hist=[];deal();idxSet(window.RM);return save()}
- if(a=='new'){g={ph:'lobby',p:g.p.filter(p=>!p.bot),n:1,tot:[],cfg:g.cfg};return save()}
- if(i<0||g.ph!='play'||g.t!=i){if(a=='sc'||a=='sn')return;return err('Sıra sende değil.')}
- const h=g.h[i];msg='';g.p[i].away=0;g.p[i].to=0;
- if(a=='draw'){if(!g.pile.length)return endDraw();h.push(g.pile.pop());g.d=1;return save()}
- if(a=='take'){const p=(i+g.p.length-1)%g.p.length;if(lkd(p))return err('İşlek atılan taş alınamaz, desteden çek.');const t=g.ds[p].pop();if(t==null)return err('Soldaki oyuncunun atığı yok.');h.push(t);g.d=1;g.dd=t;g.ly=0;return save()}
- if(a=='ub'){if(g.dd==null||g.ly||!h.includes(g.dd))return err('Taşı geri bırakamazsın.');const q=(i+g.p.length-1)%g.p.length;h.splice(h.indexOf(g.dd),1);g.ds[q].push(g.dd);g.d=0;g.dd=null;stg=[];sel=[];return save()}
- if(a=='sc'){ord.sort((x,y)=>C(x)-C(y)||N(x)-N(y));return draw()}
- if(a=='sn'){ord.sort((x,y)=>N(x)-N(y)||C(x)-C(y));return draw()}
- if(a=='un'){stg.splice(+el.dataset.k,1);return draw()}
- if(!g.d)return err('Önce taş çek.');
- if(a=='perm'){if(sel.length<2)return err('En az 2 taş seç.');stg.push([...sel]);sel=[];return draw()}
- if(a=='open'){const c=rackPers(),ps=c.filter(x=>x.length>2),pr=c.filter(x=>x.length==2),o=g.o[i];let u=o=='s'?ps:o=='p'?pr:null;
-  if(!u){const v=ps.reduce((s,x)=>s+(ev(x)?ev(x).v:0),0);u=ps.length&&v>g.tS+1e-6?ps:(pr.length?pr:ps)}
-  stg=u;const r=doOpen(i);stg=[];if(msg)draw();return r}
- if(a=='disc'){if(g.dd!=null&&h.includes(g.dd))return err('Soldan aldığın taşı kullanmadan atamazsın: açmalı, perine koymalı veya bir pere işlemelisin.');if(sel.length!=1)return err('Atmak için 1 taş seç.');const t=sel[0];sel=[];return discard(i,t)}}
-function discard(i,t){const h=g.h[i];h.splice(h.indexOf(t),1);g.lk=null;if(CF().isl&&g.tb.some(p=>p.t=='s'?ev(p.a.concat(t)):p.a.length<4&&pv([p.a.find(x=>!J(x)),t]))){g.pen[i]+=500;g.lk=t;g.last=g.p[i].name+' işlek taş attı: 500 ceza. Taş yerde kalır, alınamaz.'}
-  g.ds[i].push(t);g.d=0;g.dd=null;g.wk={};if(!h.length)fin(i,t);else g.t=(i+1)%g.p.length;return save()}
-function doOpen(i){const h=g.h[i],pers=stg.filter(x=>x.length>2),prs=stg.filter(x=>x.length==2),tiles=stg.flat(),op=g.o[i];
- if(!stg.length)return err('Istakada per bulunamadı. Perleri yan yana diz, perlerin arasında boş yuva bırak.');
- if(pers.length&&prs.length)return err('Düz ve çift karışık açılamaz.');
- if(stg.some(x=>x.length<2))return err('Tek taş per olmaz.');
- if(h.length-tiles.length<1)return err('Atmak için elinde en az 1 taş kalmalı.');
- const ty=pers.length?'s':'p';if(op&&op!=ty)return err('Açılış türünle aynı türde per koy.');
- if(ty=='s'){const es=pers.map(ev);if(es.some(e=>!e))return err('Geçersiz per: '+pers[es.findIndex(e=>!e)].map(t=>J(t)?'★':N(t)).join('-')+'. Joker sadece ★ taşıdır, diğer taşlar kendi sayısı ve rengiyle saylır.');
-  const v=es.reduce((s,e)=>s+e.v,0);if(!op){if(v<g.tS+1e-6)return err(`Düz açılış en az ${nS()}, seninki ${fm(v)}.`);g.tS=v;g.tP=Math.max(g.tP,1.5*v);(g.os=g.os||[])[i]=fm(v)+' düz'}}
- else{if(prs.some(x=>!pv(x)))return err('Geçersiz çift var.');
-  const S=[...new Set(prs.map(pv))].reduce((s,x)=>s+x,0);if(!op){if(S<=g.tP)return err(`Çift açılış en az ${nP()}, seninki ${S}.`);g.tP=S;g.tS=Math.max(g.tS,S*2/3);(g.os=g.os||[])[i]=S+' çift'}}
- if(!op&&g.dd!=null&&CF().sol10){const q=(i+g.p.length-1)%g.p.length,c=(J(g.dd)?25:N(g.dd))*10;g.pen[q]+=c;g.last=g.p[q].name+' için '+c+' ceza yazıldı (açmadan alınan taş).'}
- stg.forEach(a=>g.tb.push({o:i,t:ty,a}));g.h[i]=h.filter(t=>!tiles.includes(t));g.o[i]=ty;g.ly=1;stg=[];sel=[];save()}
+
+
+
 function wsl(p){const ws=p.a.filter(J),rs=p.a.filter(t=>!J(t));if(!ws.length||!rs.length)return[];if(p.t=='p')return ws.map(w=>({w,n:N(rs[0]),cs:[C(rs[0])]}));
  const nn=new Set(rs.map(N)),cc=new Set(rs.map(C));
  if(nn.size==1&&cc.size==rs.length&&p.a.length<=4)return ws.map(w=>({w,n:[...nn][0],cs:[0,1,2,3].filter(c=>!cc.has(c))}));
@@ -271,47 +238,22 @@ function wsl(p){const ws=p.a.filter(J),rs=p.a.filter(t=>!J(t));if(!ws.length||!r
   for(let s=Math.max(1,mx-n+1);s<=Math.min(mn,14-n);s++){const r=mk(Array.from({length:n},(_,i)=>s+i));if(r.v>bv){bv=r.v;bs=s}}
   const ms=Array.from({length:n},(_,i)=>bs+i).filter(x=>!v.includes(x));return ws.map((w,k)=>({w,n:ms[k],cs:[C(rs[0])]}))}
  return[]}
-function swapW(k,i,p){const t=sel[0],sl=wsl(p).find(s=>!J(t)&&N(t)==s.n&&s.cs.includes(C(t)));
- if(!sl)return err('Bu taş perdeki okeyin yerine geçmiyor.');
- p.a[p.a.indexOf(sl.w)]=t;const h=g.h[i];h.splice(h.indexOf(t),1);h.push(sl.w);
- const c=sl.n*10;if(p.o!=i)g.pen[p.o]+=c;g.last=g.p[i].name+' okeyi aldı'+(p.o!=i?', '+g.p[p.o].name+' için '+c+' ceza yazıldı.':' (kendi perinden, ceza yok).');sel=[];g.ly=1;okm=0;save()}
-function work(k){const i=mi(),p=g.tb[k];if(g.t!=i||!g.d||sel.length!=1||!g.o[i])return;if(okm)return swapW(k,i,p);
- if(g.h[i].length<2)return err('Atmak için en az 1 taş kalmalı.');
- if(!(p.t=='s'?ev(p.a.concat(sel[0])):p.a.length<4&&pv([p.a.find(x=>!J(x)),sel[0]])))return err('Bu taş buraya işlenmez.');
- const wc=(g.wk||{})[k]||0;if(CF().lim2&&wc>=2)return err('Bir pere bir turda en fazla 2 taş işlenebilir, fazlası sonraki tura kalsın.');(g.wk=g.wk||{})[k]=wc+1;
- if(p.o!=i&&CF().per10){const c=(J(sel[0])?25:N(sel[0]))*10;g.pen[p.o]+=c;g.last=g.p[p.o].name+' için '+c+' ceza yazıldı (perine taş işlendi).'}
-p.a.push(sel[0]);g.h[i].splice(g.h[i].indexOf(sel[0]),1);sel=[];g.ly=1;save()}
-let bt=0;
-const drv=()=>{const h=g.p.find(p=>!p.bot&&!p.away);return h&&h.id==me};
-function botTick(){if(g&&g.ph=='play'&&(g.p[g.t].bot||g.p[g.t].away)&&drv()&&!bt)bt=setTimeout(()=>{bt=0;if(g&&g.ph=='play'&&(g.p[g.t].bot||g.p[g.t].away))botMove(g.t)},1000)}
-function worst(i){const hh=g.h[i],sc=t=>J(t)?99:hh.filter(x=>x!=t&&!J(x)&&((N(x)==N(t)&&C(x)!=C(t))||(C(x)==C(t)&&Math.abs(N(x)-N(t))<3))).length*10-N(t);return hh.reduce((b,t)=>sc(t)<sc(b)?t:b,hh[0])}
-function autoMove(i){const p=g.p[i],h=g.h[i];p.to=(p.to||0)+1;if(p.to>=2)p.away=1;
- if(g.d&&g.dd!=null&&!g.ly&&h.includes(g.dd)){const q=(i+g.p.length-1)%g.p.length;h.splice(h.indexOf(g.dd),1);g.ds[q].push(g.dd);g.d=0;g.dd=null}
- if(!g.d){if(!g.pile.length)return endDraw();h.push(g.pile.pop());g.d=1}
- g.last=p.name+' için süre doldu, otomatik taş atıldı.'+(p.away?' Dönene kadar bot oynuyor.':'');discard(i,worst(i))}
-function endDraw(){(g.hist=g.hist||[]).push({n:g.n,w:-1,rows:g.pen.slice()});g.p.forEach((_,k)=>g.tot[k]+=g.pen[k]);g.last='Taşlar bitti, el berabere.';next();return save()}
+
+
+
+
+
+
+
+
 function melds(h){const m=[],u=new Set();
  for(let c=0;c<4;c++){const ts=h.filter(t=>C(t)==c&&!J(t)).sort((a,b)=>N(a)-N(b));let r=[];
   ts.forEach(t=>{if(r.length&&N(t)==N(r.at(-1)))return;if(r.length&&N(t)!=N(r.at(-1))+1){if(r.length>2)m.push(r);r=[]}r.push(t)});if(r.length>2)m.push(r)}
  m.flat().forEach(t=>u.add(t));
  for(let n=1;n<=13;n++){const s=new Set(),q=[];h.forEach(t=>{if(!J(t)&&N(t)==n&&!u.has(t)&&!s.has(C(t))){s.add(C(t));q.push(t)}});if(q.length>2)m.push(q)}
  return m}
-function botMove(i){
- if(!g.pile.length)return endDraw();
- if(!g.d){g.h[i].push(g.pile.pop());g.d=1}
- const sv=stg,ms=melds(g.h[i].filter(t=>!J(t)));
- g.h[i].filter(J).forEach(w=>{let b=-1,bv=0;ms.forEach((x,k)=>{const e=ev(x.concat(w)),f=ev(x);if(e&&f&&e.v-f.v>bv){bv=e.v-f.v;b=k}});if(b>=0)ms[b]=ms[b].concat(w)});
- const es=ms.map(ev);
- if(ms.length&&es.every(Boolean)&&g.h[i].length-ms.flat().length>=1){const v=es.reduce((s,e)=>s+e.v,0);
-  if(g.o[i]||v>g.tS+1e-6){stg=ms;doOpen(i);stg=sv;msg=''}}
- if(g.o[i])for(const t of [...g.h[i]]){if(g.h[i].length<2)break;const kk=g.tb.findIndex((p,x)=>p.t=='s'&&ev(p.a.concat(t))&&(!CF().lim2||((g.wk||{})[x]||0)<2)),p=g.tb[kk];
-  if(p){(g.wk=g.wk||{})[kk]=((g.wk||{})[kk]||0)+1;if(p.o!=i&&CF().per10)g.pen[p.o]+=(J(t)?25:N(t))*10;p.a.push(t);g.h[i].splice(g.h[i].indexOf(t),1)}}
- discard(i,worst(i))}
-async function join(){const nm=($('#nm').value.trim()||'Oyuncu'),rm=($('#rm').value.trim()||'okey').replace(/[^\w-]/g,'');
- try{localStorage.setItem('okn',nm)}catch(e){}
- ref=db.doc('rooms/'+rm);window.RM=rm;const s=await ref.get();g=s.exists?JSON.parse(s.data().s):{ph:'lobby',p:[],n:1,tot:[]};
- if(g.ph=='lobby'&&!g.p.some(p=>p.id==me)&&g.p.length<4){g.p.push({id:me,name:nm});await save()}
- idxSet(rm);chatSub();ref.onSnapshot(x=>{if(x.exists){g=JSON.parse(x.data().s);draw()}})}
+
+
 function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getItem('okn')||''}catch(e){}
  a.innerHTML=`<div class="bx"><small>Adın</small><input id="nm" value="${n}"><small>Oda kodu (yeni oda için boş bırak)</small><input id="rm" value="" placeholder="Örn. K7M2Q" autocapitalize="characters"><button class="b" data-a="join">Odaya gir</button><button class="b g" data-a="newroom">Yeni oda kur</button><br><small>Kendi masanı kurmak için “Yeni oda kur”a bas, sonra davet linkini istediğin kişilere gönder.</small></div>${rules}`;return}
  const i=mi(),L=g.p.length;let h=`<div class="sc">${g.p.map((p,k)=>`<span class="${g.ph=='play'&&g.t==k?'on':''}${spk.has(k)?' spk':''}" data-sk="${k}">${micB(k)}${p.name}${p.id=='me'?' (sen)':''}${p.away?' · bağlantı yok':''}${g.ph=='lobby'&&k==0?' 👑':''}<b>${g.ph=='lobby'?'':g.tot[k]??0}</b></span>`).join('')}</div>`;
@@ -327,52 +269,20 @@ function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getIte
    h+=`<div class="bx" id="hand">${ord.filter(t=>!hide.includes(t)).map(t=>tb(t,sel.includes(t)?'s':'')).join('')}</div>`;
    if(stg.length)h+=`<div class="bx"><small>Hazırlanan perler</small><br>${stg.map((p,k)=>`<span class="per">${p.map(t=>tb(t,'m')).join('')}<button class="b g" data-a="un" data-k="${k}">×</button></span>`).join('')}</div>`;
    h+=`<div><button class="b g" data-a="sc">Renge diz</button><button class="b g" data-a="sn">Sayıya diz</button>${my&&g.d?'<button class="b" data-a="perm">Per yap</button><button class="b" data-a="open">'+(g.o[i]?'Perleri koy':'Aç')+'</button><button class="b" data-a="disc">At</button>':''}</div>${my&&g.d&&g.o[i]?'<small>Taşı işlemek için bir taş seç, masadaki pere dokun.</small>':''}`}}
- a.innerHTML=h+(msg?`<p class="er">${msg}</p>`:'')+rules;botTick()}
+ a.innerHTML=h+(msg?`<p class="er">${msg}</p>`:'')+rules}
 let rack=Array(22).fill(null),dr=null,ss=0,wasM=0,smh=0,okm=0;const A=$('#app');
-function draw(){const pm=!!(ref&&g&&g.ph=='play');document.documentElement.classList.toggle('pm',pm);if(pm){drawT();evSnd();return}{drawOld();if(!ref){A.insertAdjacentHTML('afterbegin','<div class="logo">51 <span>OKEY</span><small>Arkadaşlarınla masaya otur</small></div>');const jb=document.querySelector('[data-a=join]');if(jb)jb.textContent='HEMEN OYNA';loadRooms()}if(g&&g.ph=='lobby'){A.insertAdjacentHTML('afterbegin',invHtml());A.insertAdjacentHTML('beforeend',cfgHtml())}if(g&&g.ph=='end'&&g.sm)A.insertAdjacentHTML('afterbegin',smHtml());if(g&&g.ph=='end')A.insertAdjacentHTML('beforeend','<button class="b g" data-a="leave">← Ana sayfaya dön</button>');return}drawPlay();fixBtns();evSnd()}
-function drawOld2(){
- const L=g.p.length,m=mi(),i=Math.max(0,m),my=m>=0&&g.t==i,hide=stg.flat(),vis=g.h[i].filter(t=>!hide.includes(t));
- rack=rack.map(t=>t!=null&&vis.includes(t)?t:null);vis.forEach(t=>{if(!rack.includes(t))rack[rack.indexOf(null)]=t});
- const st=(k,c)=>`<div class="st ${c} ${g.t==k?'on':''}"><b>${g.p[k].name}</b><small> ${g.h[k].length} taş${g.o[k]?' · açtı':''} · ${g.tot[k]}</small><div>${g.ds[k].slice(-4).map(t=>tb(t,'m')).join('')}</div></div>`,lf=(i+L-1)%L,top=lkd(lf)?null:g.ds[lf].at(-1);
- let h=`<small>El ${g.n}/11 · düz en az ${nS()} · çift en az ${nP()}${g.sahte?' · <b>2000’lik el</b>':''}</small>${g.last?'<br><small>'+g.last+'</small>':''}<div class="tbl">${st((i+2)%L,'tp')}${st(lf,'lf')}<div class="md"><small>Deste ${g.pile.length}</small><br>${my&&!g.d?`<button class="b" data-a="draw">Çek</button>${top!=null?`<button class="b g" data-a="take">Soldan al ${J(top)?'★':N(top)}</button>`:''}`:''}</div>${st((i+1)%L,'rt')}${st(i,'me')}</div>`;
- h+=`<div class="bx" id="tbl">${g.tb.length?g.tb.map((p,k)=>`<div class="per" data-k="${k}"><small>${g.p[p.o].name}</small><br>${[...p.a].sort((x,y)=>N(x)-N(y)).map(t=>tb(t,'m')).join('')}</div>`).join(''):'<small>Masada per yok.</small>'}</div>`;
- h+=`<small>${m<0?'İzleyicisin.':my?(g.d?'Sıra sende: işle, per koy veya at.':'Sıra sende: taş çek.'):'Sıra: '+g.p[g.t].name}</small><div class="rack" id="rack">${rack.map((t,s)=>`<div class="sl" data-s="${s}">${t!=null?tb(t,sel.includes(t)?'s':''):''}</div>`).join('')}</div>`;
- if(stg.length)h+=`<div class="bx"><small>Hazırlanan perler</small><br>${stg.map((p,k)=>`<span class="per">${p.map(t=>tb(t,'m')).join('')}<button class="b g" data-a="un" data-k="${k}">×</button></span>`).join('')}</div>`;
- if(m>=0)h+=`<div><button class="b g" data-a="sc">Renge diz</button><button class="b g" data-a="sn">Sayıya diz</button>${my&&g.d?'<button class="b" data-a="perm">Per yap</button><button class="b" data-a="open">'+(g.o[i]?'Perleri koy':'Aç')+'</button><button class="b" data-a="disc">At</button>':''}</div>${my&&g.d&&g.o[i]?'<small>Taşı işlemek için bir taş seç, masadaki pere dokun.</small>':''}<small>Taşları sürükleyip ıstakada istediğin yere koyabilirsin.</small>`;
- A.innerHTML=h+(msg?`<p class="er">${msg}</p>`:'')+rules;botTick()}
-function drawPlay(){
- const L=g.p.length,m=mi(),i=Math.max(0,m),my=m>=0&&g.t==i,can=my&&!g.d,hide=stg.flat(),vis=g.h[i].filter(t=>!hide.includes(t));
- rack=rack.map(t=>t!=null&&vis.includes(t)?t:null);vis.forEach(t=>{if(!rack.includes(t))rack[rack.indexOf(null)]=t});
- const R=k=>(i+k)%L,bk=k=>`<div class="or">${'<i></i>'.repeat(g.h[k].length)}</div>`,
- nm=k=>`<div class="nm ${g.t==k?'on':''}"><span class="av">${g.p[k].name[0]}</span>${g.p[k].name} <small>${g.o[k]?'açtı '+((g.os||[])[k]||'')+' · ':''}${g.tot[k]}</small></div>`,
- dp=(k,tk)=>`<div class="dp">${g.ds[k].slice(-1).map((t,j,a)=>{const x=tb(t,g.ds[k].length>1?'m stk':'m');return tk&&can&&!lkd(k)&&j==a.length-1?x.replace('<button','<button data-a="take"'):x}).join('')||'<small>·</small>'}</div>`,
- lf=R(L-1),top=lkd(lf)?null:g.ds[lf].at(-1);
- let h=`<small>El ${g.n}/11 · düz en az ${nS()} · çift en az ${nP()}${g.sahte?' · <b>2000’lik el</b>':''}</small>${g.last?'<br><small>'+g.last+'</small>':''}${scoreUI2()}
- <div class="tb2"><div class="gt">${nm(R(2))}${bk(R(2))}<div class="pz">${persOf(R(2))}</div></div><div class="gl">${nm(lf)}${bk(lf)}<div class="pz">${persOf(lf)}</div></div>
- <div class="gc"><div class="ct"><div class="c1">${dp(R(2))}</div><div class="c2">${dp(lf,1)}</div><div class="c3"><button class="t bk2" ${can?'data-a="draw"':''}>${g.pile.length}</button><div class="gs"><small>Gösterge</small><br>${g.ind!=null?tb(g.ind,'m'):''}</div></div><div class="c4">${dp(R(1))}</div><div class="c5 dz">${dp(i)}<small>At</small></div></div></div>
- <div class="gr">${nm(R(1))}${bk(R(1))}<div class="pz">${persOf(R(1))}</div></div><div class="gm">${nm(i)}<div class="pz">${persOf(i)}</div></div></div>`;
- h+=`<div class="bx" id="tbl">${g.tb.length?g.tb.map((p,k)=>`<div class="per" data-k="${k}"><small>${g.p[p.o].name}</small><br>${[...p.a].sort((x,y)=>N(x)-N(y)).map(t=>tb(t,'m')).join('')}</div>`).join(''):'<small>Masada per yok.</small>'}</div>`;
- h+=(msg?`<p class="er">${msg}</p>`:'')+`<small>${m<0?'İzleyicisin.':can?'Sıra sende: desteden çek'+(top!=null?' ya da soldaki taşı al.':'.'):my?'Per koy, işle veya taşı “At” alanına sürükle.':'Sıra: '+g.p[g.t].name}</small><div class="rack" id="rack">${rack.map((t,s)=>`<div class="sl" data-s="${s}">${t!=null?tb(t,sel.includes(t)?'s':''):''}</div>`).join('')}</div>`;
- if(stg.length)h+=`<div class="bx"><small>Hazırlanan perler</small><br>${stg.map((p,k)=>`<span class="per">${p.map(t=>tb(t,'m')).join('')}<button class="b g" data-a="un" data-k="${k}">×</button></span>`).join('')}</div>`;
- if(m>=0)h+=`<div><button class="b g" data-a="sc">Renge diz</button><button class="b g" data-a="sn">Sayıya diz</button>${my&&g.d?'<button class="b" data-a="perm">Per yap</button><button class="b" data-a="open">'+(g.o[i]?'Perleri koy':'Aç')+'</button><button class="b" data-a="disc">At</button>':''}</div>${my&&g.d&&g.o[i]?'<small>Taşı işlemek için bir taş seç, masadaki pere dokun.</small>':''}`;
- A.innerHTML=h+(msg?`<p class="er">${msg}</p>`:'')+rules;botTick()}
-function scoreUI(){let s=`<div><button class="b g" data-a="ss">${ss?'Skoru kapat':'Skor tabelası'}</button> <small>Okey: ★ sahte taş (joker)</small></div>`;
- if(ss)s+=`<div class="bx">${g.p.map((p,k)=>`<div>${g.t==k?'▶ ':''}<b>${p.name}</b> ${g.tot[k]} puan · ${g.o[k]?'açtı ('+((g.os||[])[k]||'')+')':'açmadı'} · ${g.h[k].length} taş · bu el ceza ${g.pen[k]}</div>`).join('')}</div>`;return s}
-function scoreUI2(){let s=`<div><button class="b g" data-a="ss">${ss?'Skoru kapat':'Skor tabelası'}</button> ${g.ind!=null?'<small>Gösterge</small> '+tb(g.ind,'m')+' <small>Okey</small> '+(g.ok>=0?'<button class="t m c'+(g.ok/13|0)+'">'+(g.ok%13+1)+'</button>':'<small>★ (diğer sahte)</small>'):''}</div>`;s+=`<div>${[0,1,2,3].map(c=>`<span class="cc"><i style="background:${['#c0392b','#1f5fa8','#222','#c77d00'][c]}"></i>${['Kırmızı','Mavi','Siyah','Sarı'][c]} ${g.sahte?2000:g.n==11?1000:g.cats&&g.cats[c]!==undefined?g.cats[c]:''}</span>`).join('')}</div>`;
- if(ss)s+=`<div class="bx"><table class="sb"><tr><th>Oyuncu</th><th>Puan</th><th>Açılış</th><th>Taş</th><th>Bu el</th></tr>${g.p.map((p,k)=>`<tr><td>${g.t==k?'▶ ':''}${p.name}</td><td><b>${g.tot[k]}</b></td><td>${g.o[k]?(g.os||[])[k]||'açtı':'–'}</td><td>${g.h[k].length}</td><td>${g.pen[k]}</td></tr>`).join('')}</table></div>`;return s}
-function stgInfo(){const i=Math.max(0,mi()),pers=stg.filter(x=>x.length>2),prs=stg.filter(x=>x.length==2);let s='';
- if(pers.length){const es=pers.map(ev);if(es.some(e=>!e))return '<b>Geçersiz per var.</b>';const M=es.reduce((a,e)=>a+e.m,0),L=es.reduce((a,e)=>a+e.l,0);
-  s=`Düz toplam: <b>${fm(M+L/3)}</b> (ortalar ${M}${L?' + kalan taşlar '+L+' ÷ 3':''})`+(g.o[i]?'':` · açmak için en az ${nS()}`)}
- if(prs.length){if(!prs.every(pv))return '<b>Geçersiz çift var.</b>';const S=[...new Set(prs.map(pv))].reduce((a,x)=>a+x,0);
-  s+=(s?'<br>':'')+`Çift toplam: <b>${S}</b>`+(g.o[i]?'':` · açmak için en az ${nP()}`)}
- return s}
+function draw(){const pm=!!(ref&&g&&g.ph=='play');document.documentElement.classList.toggle('pm',pm);if(pm){drawT();evSnd();return}{drawOld();if(!ref){A.insertAdjacentHTML('afterbegin','<div class="logo">51 <span>OKEY</span><small>Arkadaşlarınla masaya otur</small></div>');const jb=document.querySelector('[data-a=join]');if(jb)jb.textContent='HEMEN OYNA';loadRooms()}if(g&&g.ph=='lobby'){A.insertAdjacentHTML('afterbegin',invHtml());A.insertAdjacentHTML('beforeend',cfgHtml()+statsHtml())}if(g&&g.ph=='end'&&g.sm)A.insertAdjacentHTML('afterbegin',smHtml());if(g&&g.ph=='end')A.insertAdjacentHTML('beforeend','<button class="b g" data-a="leave">← Ana sayfaya dön</button>');return}}
+
+
+
+
+
 const invHtml=()=>`<div class="bx"><b>Oda kodu: ${window.RM}</b><br><small>Davet linkine tıklayan arkadaşın adını yazıp doğrudan bu odaya girer.</small><br><button class="b" data-a="inv">Davet gönder</button> <button class="b g" data-a="newroom">Başka oda kur</button> <button class="b g" data-a="leave">← Ana sayfaya dön</button><br><button class="b${vs?'':' g'}" data-a="vc">${vcTxt()}</button>${vs?' <button class="b g" data-a="vx">Sesliden çık</button>':''}</div>`;
-async function idxSet(rm){try{const d=db.doc('idx/rooms'),s=await d.get(),o=s.exists?JSON.parse(s.data().s):{};o[rm]={n:g.p.map(p=>p.name),ph:g.ph,ts:Date.now()};Object.keys(o).forEach(k=>{if(Date.now()-o[k].ts>21600000)delete o[k]});await d.set({s:JSON.stringify(o)})}catch(e){}}
-async function loadRooms(){const h=location.hash.slice(1).replace(/[^\w-]/g,'');if(h&&$('#rm'))$('#rm').value=h;
- try{const s=await db.doc('idx/rooms').get();if(!s.exists||ref)return;const o=JSON.parse(s.data().s),ks=Object.keys(o).filter(k=>o[k].ph=='lobby'&&Date.now()-o[k].ts<21600000);
-  const old=document.getElementById('rl');if(old)old.remove();if(!ks.length)return;
-  A.insertAdjacentHTML('beforeend','<div class="bx" id="rl"><b>Açık odalar</b>'+ks.map(k=>`<div><button class="b g" data-a="jr" data-r="${k}">${k}</button> <small>${o[k].n.join(', ')} (${o[k].n.length}/4)</small></div>`).join('')+'</div>')}catch(e){}}
+
+
 let ac=null,mu=0,ls='';
+function beep(f,dur){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.type='square';o.frequency.value=f;gn.gain.setValueAtTime(.12,t);gn.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(gn);gn.connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+let lastW=-1;
 function snd(k){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();
  const t=ac.currentTime,n=ac.createBufferSource(),len=Math.floor(ac.sampleRate*.06),bf=ac.createBuffer(1,len,ac.sampleRate),d=bf.getChannelData(0),s=k=='s';
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,s?6:3);
@@ -381,7 +291,7 @@ function snd(k){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAu
  if(!s){const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(90,t+.05);og.gain.setValueAtTime(.4,t);og.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.08)}}catch(e){}}
 function evSnd(){const s=g.ds.reduce((a,x)=>a+x.length,0)+'-'+g.tb.reduce((a,p)=>a+p.a.length,0)+'-'+g.pile.length;if(ls&&s!=ls)snd('t');ls=s}
 A.addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
-let vs=null,pcs={},vt=0,vm=0,vcl=[],vmu=[],spk=new Set(),ans={};
+let vs=null,pcs={},vm=0,vcl=[],vmu=[],spk=new Set(),ans={};
 const micB=k=>vcl.includes(k)?`<b class="mc${vmu.includes(k)?' off':''}" title="${vmu.includes(k)?'Mikrofonu kapalı':'Sesli sohbette'}">${vmu.includes(k)?'🔇':'🎤'}</b>`:'';
 /* Kim konuşuyor: her sesin şiddeti ölçülür, eşiği geçen oyuncunun resmi ve ismi işaretlenir. */
 function vMeter(k,stream){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);ans[k]={an,buf:new Uint8Array(an.fftSize),hot:0}}catch(e){}}
@@ -390,20 +300,8 @@ setInterval(()=>{if(!vs){if(spk.size){spk.clear();vPaint()}return}const i=mi();l
   if(on)x.hot=4;else if(x.hot)x.hot--;const sp=x.hot>0&&vcl.includes(kk)&&!vmu.includes(kk);if(sp!=spk.has(kk)){sp?spk.add(kk):spk.delete(kk);ch=1}}
  if(ch)vPaint()},120);
 function vPaint(){document.querySelectorAll('[data-sk]').forEach(e=>e.classList.toggle('spk',spk.has(+e.dataset.sk)))}
-async function voice(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
- try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){vs=null;return err('Mikrofon açılamadı ('+(e.name||e.message)+'). Bu sayfada mikrofon izni verilmemiş olabilir; linki tarayıcıda (Safari/Chrome) açmayı dene.')}
- vt=Date.now();await db.doc('rtc/'+RM+'-p'+i).set({t:vt});
- g.p.forEach((p,j)=>{if(j!=i&&!p.bot)db.doc('rtc/'+RM+'-p'+j).onSnapshot(s=>{if(s.exists)peer(j,s.data().t)})});draw()}
-function peer(j,tj){const i=mi();if(!vs||(pcs[j]&&pcs[j].tj==tj))return;if(pcs[j])pcs[j].pc.close();
- const key=Math.min(vt,tj)+'-'+Math.max(vt,tj),off=i<j,nm_='rtc/'+RM+'-'+Math.min(i,j)+'-'+Math.max(i,j)+'-'+key,
-  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}),my=db.doc(nm_+(off?'-o':'-a')),th=db.doc(nm_+(off?'-a':'-o')),st={sdp:'',ice:[]};let seen=0,rs=0;
- pcs[j]={pc,tj};vs.getTracks().forEach(t=>pc.addTrack(t,vs));
- pc.ontrack=e=>{let a=document.getElementById('au'+j);if(!a){a=document.createElement('audio');a.id='au'+j;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}a.srcObject=e.streams[0];a.play().catch(()=>{})};
- pc.onicecandidate=e=>{if(e.candidate){st.ice.push(JSON.stringify(e.candidate));my.set(st)}};
- th.onSnapshot(async s=>{if(!s.exists)return;const d=s.data();try{
-  if(d.sdp&&!rs){rs=1;await pc.setRemoteDescription(JSON.parse(d.sdp));if(!off){const a=await pc.createAnswer();await pc.setLocalDescription(a);st.sdp=JSON.stringify(a);my.set(st)}}
-  if(rs)for(;seen<(d.ice||[]).length;seen++)await pc.addIceCandidate(JSON.parse(d.ice[seen]))}catch(e){}});
- if(off)pc.createOffer().then(async o=>{await pc.setLocalDescription(o);st.sdp=JSON.stringify(o);my.set(st)})}
+
+
 const part=seg=>{const m={};const f=p=>{if(p>=seg.length)return[];if(m[p])return m[p];let b=f(p+1);for(let l=3;p+l<=seg.length;l++){const s=seg.slice(p,p+l);if(ev(s)){const c=[s,...f(p+l)];if(c.flat().length>b.flat().length)b=c}}return m[p]=b};return f(0)};
 function rackPers(){const out=[];for(let r=0;r<2;r++){let seg=[];for(let k=0;k<=11;k++){const t=k<11?rack[r*11+k]:null;if(t!=null){seg.push(t);continue}
   if(seg.length>1){const pt=seg.length>2?part(seg):[];const ap=seg.length%2==0&&seg.every((_,j)=>j%2||pv([seg[j],seg[j+1]]));
@@ -411,20 +309,10 @@ function rackPers(){const out=[];for(let r=0;r<2;r++){let seg=[];for(let k=0;k<=
 function ordP(p){const sl=wsl(p),key=t=>{const s=sl.find(x=>x.w==t);return s?s.n:J(t)?99:N(t)};return [...p.a].sort((a,b)=>key(a)-key(b))}
 function persOf(k){return g.tb.map((p,x)=>p.o==k?`<div class="per" data-k="${x}">${ordP(p).map(t=>tb(t,'m')).join('')}</div>`:'').join('')}
 function smHtml(){const s=g.sm;return `<div class="bx"><b>El ${s.n} sonucu</b> · ${s.w} bitirdi · değer ${s.cat}${s.x>1?' · çarpan ×'+s.x:''}<table class="sb"><tr><th>Oyuncu</th><th>Elde kalan</th><th>Ceza</th><th>İşlek/diğer</th><th>Toplam</th></tr>${s.rows.map(r=>`<tr><td>${r.n}</td><td>${r.n==s.w?'bitirdi':(r.o?r.left:'açmadı')}</td><td>${r.base}</td><td>${r.ex}</td><td><b>${r.tot}</b></td></tr>`).join('')}</table><button class="b g" data-a="sm">Kapat</button></div>`}
-function fixBtns(){const rk=document.getElementById('rack'),mi_=mi(),mine=g.t==mi_&&!g.d;
- if(g.sm&&smh!=g.sm.n)A.insertAdjacentHTML('afterbegin',smHtml());
- if(mine)A.insertAdjacentHTML('afterbegin','<div class="tn">Sıra sende!</div>');
- if(mine&&!wasM){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}wasM=mine;document.title=mine?'● Sıra sende - 51 Okey':'51 Okey';
- if(rk&&g.t==mi_&&g.d&&g.o[mi_]&&!document.querySelector('[data-a=okm]'))rk.insertAdjacentHTML('afterend','<button class="b g" data-a="okm">'+(okm?'Okey al: AÇIK':'Okey al')+'</button>');const pb=document.querySelector('[data-a=perm]');if(pb)pb.remove();
- const br=document.querySelector('[data-a=sc]');if(br)br.parentElement.classList.add('bar');const op=document.querySelector('[data-a=open]');if(op)op.classList.add('big');
- if(mi_>=0)A.insertAdjacentHTML('afterbegin','<div class="top"><span class="av lg">'+g.p[mi_].name[0]+'</span><div><b>'+g.p[mi_].name+'</b><br><small>★ '+g.tot[mi_]+' · El '+g.n+'/11 · Oda '+window.RM+'</small></div></div>');
- const sb=document.querySelector('[data-a=ss]');if(sb&&!document.querySelector('[data-a=mu]'))sb.insertAdjacentHTML('afterend','<button class="b g" data-a="mu">Ses: '+(mu?'kapalı':'açık')+'</button>');if(sb&&!document.querySelector('[data-a=vc]'))sb.insertAdjacentHTML('afterend','<button class="b g" data-a="vc">'+(vs?(vm?'Mikrofon kapalı':'Mikrofon açık'):'Sesli konuş')+'</button>');
- if(rk&&g.t==mi_){const sv=stg;stg=rackPers();if(stg.length)rk.insertAdjacentHTML('afterend','<div class="bx">'+stgInfo()+'</div>');stg=sv}if(g.t==mi()&&g.d&&g.dd!=null&&!g.ly&&rk&&!document.querySelector('[data-a=ub]'))rk.insertAdjacentHTML('afterend','<button class="b g" data-a="ub">Taşı geri bırak</button>');const b=document.querySelector('[data-a=sn]');if(b&&!document.querySelector('[data-a=sp]'))b.insertAdjacentHTML('afterend','<button class="b g" data-a="sp">Çifte diz</button>');lsLay()}
+
 let fl=0;
 function setDim(){const r=document.documentElement,W=fl?innerHeight:innerWidth,H=fl?innerWidth:innerHeight;r.classList.toggle('fl',!!fl);r.style.setProperty('--W',W+'px');r.style.setProperty('--H',H+'px');return !!fl||(matchMedia('(orientation:landscape)').matches&&innerHeight<560)}
-function lsLay(){const on=setDim();A.classList.toggle('ls',on);if(!on)return;
- const mk=c=>{const d=document.createElement('div');d.className=c;return d},mn=mk('mn'),tp=mk('tp'),mid=mk('mid'),bt=mk('bt');
- [...A.children].forEach(c=>{(c.classList.contains('top')||c.classList.contains('tn')?tp:c.classList.contains('tb2')||c.id=='rack'?mid:c.classList.contains('bar')?bt:mn).appendChild(c)});A.append(mn,tp,mid,bt)}
+
 const fb=document.createElement('button');fb.textContent='⟳';fb.className='fb';fb.onclick=()=>{fl=fl?0:1;try{localStorage.setItem('okfl',fl)}catch(e){}if(g&&ref)draw();else setDim()};document.body.appendChild(fb);setDim();
 addEventListener('resize',()=>{if(g&&ref)draw()});
 function melds2(h){const m=[],u=new Set();
@@ -470,7 +358,10 @@ const SPK=m=>`<svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5v-14L7 9.5z" fil
 const GEAR='<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M13.6 2.5l.4 2.4a7.6 7.6 0 0 1 1.9 1.1l2.3-.9 1.6 2.8-1.9 1.6a7.6 7.6 0 0 1 0 2.2l1.9 1.6-1.6 2.8-2.3-.9a7.6 7.6 0 0 1-1.9 1.1l-.4 2.4h-3.2l-.4-2.4a7.6 7.6 0 0 1-1.9-1.1l-2.3.9-1.6-2.8 1.9-1.6a7.6 7.6 0 0 1 0-2.2L4.2 8.9l1.6-2.8 2.3.9A7.6 7.6 0 0 1 10 5.9l.4-2.4zM12 15.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z"/></svg>';
 function fitStage(){const st=document.getElementById('stg');if(!st)return;const W=innerWidth,H=innerHeight,rot=W<H,w=rot?H:W,h=rot?W:H;st.style.setProperty('--s',Math.min(w/1000,h/500));st.style.setProperty('--r',rot?'90deg':'0deg')}
 function tick(){if(!g||!document.documentElement.classList.contains('pm'))return;const T=CF().tl,r=Math.max(0,T-(Date.now()-(g.ts||Date.now()))/1000);
- document.querySelectorAll('[data-tm]').forEach(c=>c.style.strokeDashoffset=(295.3*(1-r/T)).toFixed(1));const sc=Math.ceil(r);document.querySelectorAll('[data-tt]').forEach(b=>b.textContent=String(sc/60|0).padStart(2,'0')+':'+String(sc%60).padStart(2,'0'))}
+ document.querySelectorAll('[data-tm]').forEach(c=>c.style.strokeDashoffset=(295.3*(1-r/T)).toFixed(1));const sc=Math.ceil(r);document.querySelectorAll('[data-tt]').forEach(b=>b.textContent=String(sc/60|0).padStart(2,'0')+':'+String(sc%60).padStart(2,'0'));
+ /* Süre bitmek üzere: son 5 saniyede her saniye bip, 5'te titreşim, sayaç kırmızı yanıp söner */
+ const mine=g.ph=='play'&&g.t==mi(),hot=mine&&sc<=5&&sc>0;document.querySelectorAll('.av2.me').forEach(e=>e.classList.toggle('hurry',hot));
+ if(hot&&sc!=lastW){lastW=sc;beep(sc==1?1320:880,.09);if(sc==5){try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}}if(!hot)lastW=-1}
 setInterval(tick,1000);
 function drawT(){
  const L=g.p.length,m=mi(),i=Math.max(0,m),my=m>=0&&g.t==i,can=my&&!g.d,hide=stg.flat(),vis=m>=0?g.h[i].filter(t=>!hide.includes(t)):[];
@@ -510,8 +401,7 @@ function drawT(){
  else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
  if(md)h+=`<div class="shd"></div><div class="mdl">${md}</div>`;
  A.innerHTML=`<div class="stg${okm?' okm':''}" id="stg">${h}</div>`;fitStage();tick();
- const mine=my&&!g.d;if(mine&&!wasM){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}wasM=mine;document.title=mine?'● Sıra sende - 51 Okey':'51 Okey';
- botTick()}
+ const mine=my&&!g.d;if(mine&&!wasM){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}wasM=mine;document.title=mine?'● Sıra sende - 51 Okey':'51 Okey'}
 A.addEventListener('click',e=>{const b=e.target.closest('button'),a=b&&b.dataset.a;if(!a)return;
  if(a=='menu'){e.stopImmediatePropagation();menu=!menu;chp=0;msg='';draw()}
  else if(a=='chat'){e.stopImmediatePropagation();chp=!chp;draw()}
@@ -524,15 +414,21 @@ function cfgTxt(){const c=CF();return 'Ev kuralları: '+CFN.map(([k,n])=>(c[k]?'
 function histTable(){const H=g.hist||[];return `<table class="sb"><tr><th>El</th>${g.p.map(p=>`<th>${p.name}</th>`).join('')}</tr>${H.map(x=>`<tr><td>${x.n}${x.w<0?' ⚖':''}</td>${x.rows.map((v,k)=>`<td class="${x.w==k?'wn':''}">${v}</td>`).join('')}</tr>`).join('')}<tr><td><b>Toplam</b></td>${g.p.map((_,k)=>`<td><b>${g.tot[k]??0}</b></td>`).join('')}</tr></table>`}
 function nightHtml(){const H=g.hist||[],o=g.p.map((_,k)=>k).sort((a,b)=>g.tot[a]-g.tot[b]),wins=g.p.map((_,k)=>H.filter(x=>x.w==k).length),pen=g.p.map((_,k)=>H.reduce((s,x)=>s+Math.max(0,x.rows[k]),0));
  let mx={v:0};H.forEach(x=>x.rows.forEach((v,k)=>{if(v>mx.v)mx={v,k,n:x.n}}));const pm=Math.max(...pen);
- return `<div class="bx ng"><h2>Gecenin özeti</h2><ol>${o.map((k,r)=>`<li>${r==0?'🏆 ':''}<b>${g.p[k].name}</b>: ${g.tot[k]} puan, ${wins[k]} el bitirdi</li>`).join('')}</ol>${mx.v>0?`<p>En ağır tek ceza: <b>${g.p[mx.k].name}</b>, ${mx.n}. elde ${mx.v} puan</p>`:''}${pm>0?`<p>En çok ceza yiyen: <b>${g.p[pen.indexOf(pm)].name}</b>, toplam ${pm} puan</p>`:''}${histTable()}<button class="b big" data-a="new">Yeni oyun</button></div>`}
+ return `<div class="bx ng"><h2>Gecenin özeti</h2><ol>${o.map((k,r)=>`<li>${r==0?'🏆 ':''}<b>${g.p[k].name}</b>: ${g.tot[k]} puan, ${wins[k]} el bitirdi</li>`).join('')}</ol>${mx.v>0?`<p>En ağır tek ceza: <b>${g.p[mx.k].name}</b>, ${mx.n}. elde ${mx.v} puan</p>`:''}${pm>0?`<p>En çok ceza yiyen: <b>${g.p[pen.indexOf(pm)].name}</b>, toplam ${pm} puan</p>`:''}${histTable()}<button class="b big" data-a="again">Rövanş (aynı kişilerle)</button> <button class="b g" data-a="new">Yeni oyun (bekleme odası)</button></div>${statsHtml()}`}
+/* Odanın kalıcı puan tablosu: bu odada oynanan tüm oyunlar, isme göre */
+function statsHtml(){const st=g&&g.st;if(!st||!st.games||!st.games.length)return '';
+ const P=Object.values(st.p).sort((a,b)=>b.w-a.w||a.t/a.g-b.t/b.g);
+ const dt=d=>{try{return new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+new Date(d).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+ return `<div class="bx ng"><h2>Odanın puan tablosu</h2><small>Bu odada oynanan ${st.n||st.games.length} oyun · en az puan alan kazanır</small>
+ <table class="sb"><tr><th>Oyuncu</th><th>Oyun</th><th>🏆</th><th>Ort. puan</th><th>En iyi</th></tr>${P.map((e,r)=>`<tr><td>${r==0&&e.w?'👑 ':''}${e.n}</td><td>${e.g}</td><td>${e.w}</td><td>${Math.round(e.t/e.g)}</td><td>${e.b}</td></tr>`).join('')}</table>
+ <details><summary>Son oyunlar</summary>${st.games.slice().reverse().map(x=>{const m=Math.min(...x.r.map(y=>y.t));return `<p class="rl">${dt(x.d)} · ${x.r.map(y=>(y.t==m?'🏆 ':'')+y.n+' '+y.t).join(' · ')}</p>`}).join('')}</details></div>`}
 function cntT(i){if(g.o[i])return '';const sv=stg;stg=rackPers();const ps=stg.filter(x=>x.length>2&&ev(x)),pr=stg.filter(x=>x.length==2&&pv(x));stg=sv;
  const v=ps.reduce((a,x)=>a+ev(x).v,0),S=[...new Set(pr.map(pv))].reduce((a,x)=>a+x,0),oS=v>g.tS+1e-6,oP=S>g.tP;
  return `<div class="cnt"><span class="${oS?'ok':''}">Düz ${fm(v)} / ${nS()}${oS?' ✓':''}</span><span class="${oP?'ok':''}">Çift ${S} / ${nP()}${oP?' ✓':''}</span></div>`}
 const QM=['👏','😂','😡','🔥','🙈','Hadi be!','Okeyi kim çekti?','Bitir artık!','Kolay gelsin','Şansa bak!'];
-let chp=0,chU=null,chMs=[];
-function chatSub(){if(chU)return;chU=db.doc('chat/'+window.RM).onSnapshot(s=>{if(!s.exists)return;let a=[];try{a=JSON.parse(s.data().s||'[]')}catch(e){}const nw=a.filter(x=>!chMs.some(y=>y.id==x.id));chMs=a;
- if(nw.length&&g&&g.ph=='play'){snd('s');if(nw.some(x=>x.k!=mi())){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}draw()}})}
-async function say(t){try{const d=db.doc('chat/'+window.RM),s=await d.get();let a=s.exists?JSON.parse(s.data().s||'[]'):[];a.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),k:mi(),t,ts:Date.now()});await d.set({s:JSON.stringify(a.slice(-8))})}catch(e){err('Mesaj gönderilemedi.')}}
+let chp=0,chMs=[];
+
+
 const rules=`<details><summary>Kurallar özeti</summary><p>Düz açılış: perlerin ortadaki taşlarının toplamı en az 17 (17×3=51). Çift: farklı çift değerlerinin toplamı en az 26. Düz↔çift eşikleri ×3/2 ve ×2/3 ile birbirine bağlı. Gösterge açılır, okey bir üstü olur; sahte taşlar okeyin yerine geçer. Gösterge sahteyse el 2000, joker diğer sahte olur. 11 el, en az puan kazanır.</p></details>`;
 $('#app').onclick=e=>{const b=e.target.closest('button');if(!b)return;msg='';
  if(b.dataset.a)return act(b.dataset.a,b);
@@ -546,7 +442,7 @@ const PID=(()=>{let p='';try{p=localStorage.getItem('okpid')||''}catch(e){}if(!/
 const mkCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 me='me';
 function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else err('Bağlantı yok, yeniden bağlanılıyor…')}
-function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',code)}catch(e){}try{history.replaceState(null,'','/?oda='+code)}catch(e){}
+function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',code)}catch(e){}navGuard('/?oda='+code);
  ref=ref||{};if(!g){g={ph:'lobby',p:[],n:1,tot:[],cfg:{}};}draw();
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(code));
  ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name}));if(vs){ws.send(JSON.stringify({a:'vjoin'}));if(vm)ws.send(JSON.stringify({a:'vmute',m:1}))}};
@@ -554,32 +450,41 @@ function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',cod
   if(m.err){err(m.err);return}
   if(m.vc){vcl=m.vc;vmu=m.vm||[];vSync();draw();return}
   if(m.rtc){vRtc(m.rtc.from,m.rtc.d);return}
-  if(m.chat){const nw=m.chat.filter(x=>!chMs.some(y=>y.id==x.id));const first=!chMs.length&&!!m.g;chMs=m.chat;
+  if(m.chat){const nw=m.chat.filter(x=>!chMs.some(y=>y.id==x.id));chMs=m.chat;
    if(!m.g&&nw.length&&g&&g.ph=='play'){snd('s');if(nw.some(x=>x.k!=mi())){try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}draw()}}
   if(m.g){const v=m.g;v.pile=Array(v.pc||0).fill(0);if(v.ts&&m.now)v.ts+=Date.now()-m.now;if(v.ph!='play'){sel=[];stg=[]}g=v;draw()}};
  const w0=ws;ws.onclose=()=>{if(ws!==w0)return;const d=Math.min(8000,800*(++wsTry));clearTimeout(wsT);wsT=setTimeout(()=>{if(window.RM==code&&!ws)connect(code,name)},d);ws=null}}
+/* Telefonun geri tuşu: odadayken geçmişe bir "bekçi" kaydı eklenir. Geri basılınca önce açık menü
+   kapanır; oyundaysa çıkmak için onay istenir; bekleme odasında ana sayfaya dönülür. */
+function navGuard(u){try{const st=history.state||{};if(!st.g){history.replaceState({b:1},'',u);history.pushState({g:1},'',u)}else history.replaceState({g:1},'',u)}catch(e){}}
+addEventListener('popstate',e=>{const st=e.state||{};
+ if(!window.RM){if(st.b)try{history.replaceState(null,'','/')}catch(x){}return}
+ const keep=()=>{try{history.pushState({g:1},'','/?oda='+window.RM)}catch(x){}};
+ if(menu||chp||ss){menu=0;chp=0;ss=0;keep();draw();return}
+ if(g&&g.ph=='play'&&mi()>=0){if(!confirm('Oyundan çıkmak istiyor musun? Senin yerine bot oynar, aynı linkle geri dönebilirsin.')){keep();return}return leaveRoom(1)}
+ leaveRoom(1)});
 function closeWs(){vLeave();vcl=[];clearTimeout(wsT);if(ws){ws.onclose=null;ws.onmessage=null;try{ws.close()}catch(e){}ws=null}}
-function leaveRoom(){if(g&&g.ph=='play'&&mi()>=0&&!confirm('Oyundan çıkmak istiyor musun? Senin yerine bot oynar, aynı linkle geri dönebilirsin.'))return;
+function leaveRoom(sure){if(!sure&&g&&g.ph=='play'&&mi()>=0&&!confirm('Oyundan çıkmak istiyor musun? Senin yerine bot oynar, aynı linkle geri dönebilirsin.'))return;
  closeWs();try{localStorage.removeItem('okroom')}catch(e){}try{history.replaceState(null,'','/')}catch(e){}
  g=null;ref=null;window.RM='';menu=0;chp=0;sel=[];stg=[];chMs=[];msg='';draw()}
 function newRoom(){const nm=(($('#nm')&&$('#nm').value.trim())||(()=>{try{return localStorage.getItem('okn')}catch(e){return ''}})()||'Oyuncu').slice(0,14);try{localStorage.setItem('okn',nm)}catch(e){}
  closeWs();g=null;sel=[];stg=[];chMs=[];msg='';connect(mkCode(),nm)}
-join=function(){const nm=(($('#nm')&&$('#nm').value.trim())||'Oyuncu').slice(0,14),rm=((($('#rm')&&$('#rm').value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))||mkCode();try{localStorage.setItem('okn',nm)}catch(e){}connect(rm,nm)};
-act=function(a,el){if(a=='join')return join();
+function join(){const nm=(($('#nm')&&$('#nm').value.trim())||'Oyuncu').slice(0,14),rm=((($('#rm')&&$('#rm').value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))||mkCode();try{localStorage.setItem('okn',nm)}catch(e){}connect(rm,nm)};
+function act(a,el){if(a=='join')return join();
  if(a=='newroom')return newRoom();
  if(a=='leave')return leaveRoom();
- if(['start','new','draw','take','ub'].includes(a)){if(a!='start'&&a!='new'){sel=[];}return send({a})}
+ if(['start','new','again','draw','take','ub'].includes(a)){if(a!='start'&&a!='new'){sel=[];}return send({a})}
  if(a=='disc'){if(sel.length!=1)return err('Atmak için 1 taş seç.');const t=sel[0];sel=[];return send({a:'disc',t})}
  if(a=='open'){const i=mi();if(i<0)return;const c=rackPers(),ps=c.filter(x=>x.length>2),pr=c.filter(x=>x.length==2),o=g.o[i];let u=o=='s'?ps:o=='p'?pr:null;
   if(!u){const v=ps.reduce((s,x)=>s+(ev(x)?ev(x).v:0),0);u=ps.length&&v>g.tS+1e-6?ps:(pr.length?pr:ps)}
   if(!u.length)return err('Istakada per bulunamadı. Perleri yan yana diz, aralarında boş yuva bırak.');sel=[];return send({a:'open',stg:u})}
  if(a=='un'){stg.splice(+el.dataset.k,1);return draw()}};
-work=function(k){const i=mi();if(i<0||g.t!=i||!g.d||sel.length!=1)return;const t=sel[0];sel=[];send({a:okm?'swap':'work',k,t});okm=0};
-say=function(t){send({a:'say',t})};
-save=async function(){draw()};botTick=function(){};idxSet=async function(){};chatSub=function(){};
+function work(k){const i=mi();if(i<0||g.t!=i||!g.d||sel.length!=1)return;const t=sel[0];sel=[];send({a:okm?'swap':'work',k,t});okm=0};
+function say(t){send({a:'say',t})};
+
 /* ---- Sesli sohbet (WebRTC, sunucu sadece bağlantı bilgisini iletir) ---- */
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
-voice=async function(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
+async function voice(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return err('Bu tarayıcı mikrofonu desteklemiyor. Linki Chrome veya Safari’de aç.');
  try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){vs=null;if(inApp)return err('Mikrofon açılamadı: oyun bir uygulamanın içinde açılmış. Üstteki uyarıdan oyunu '+(isIOS?'Safari':'Chrome')+'’de aç.');return err('Mikrofon açılamadı. Tarayıcıda mikrofon izni ver (adres çubuğundaki kilit simgesi) ve tekrar dene.')}
  vm=0;vMeter(i,vs);send({a:'vjoin'});draw()};
@@ -602,7 +507,7 @@ async function vRtc(f,d){if(!vs)return;try{
 const MIC=(on,m)=>`<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>${m?'<path d="M4 4l16 16" stroke="#ff8a7a" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
 const vcTxt=()=>vs?(vm?'🔇 Mikrofon kapalı':'🎤 Mikrofon açık')+' · '+vcl.length+' kişi':'🎤 Sesli sohbete katıl'+(vcl.length?' ('+vcl.length+' kişi konuşuyor)':'');
 const urlCode=()=>((new URLSearchParams(location.search).get('oda'))||location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
-loadRooms=async function(){const h=urlCode();if(h&&$('#rm')&&!$('#rm').value)$('#rm').value=h;
+async function loadRooms(){const h=urlCode();if(h&&$('#rm')&&!$('#rm').value)$('#rm').value=h;
  if(h&&$('#rm'))$('[data-a=join]').textContent='ODAYA GİR'};
 function NET_INIT(){draw();let n='',r='';try{n=localStorage.getItem('okn')||'';r=localStorage.getItem('okroom')||''}catch(e){}
  const h=urlCode();if(h&&n&&h==r)connect(h,n);
