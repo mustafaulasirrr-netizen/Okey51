@@ -320,8 +320,17 @@ export class Room extends DurableObject {
     catch (e) { try { ws.send(JSON.stringify({ err: String((e && e.message) || e) })); } catch (x) {} }
   }
 
-  async webSocketClose(ws) { await this.gone(ws); try { ws.close(1000, "bye"); } catch (e) {} }
-  async webSocketError(ws) { await this.gone(ws); }
+  async webSocketClose(ws) { await this.gone(ws); try { ws.close(1000, "bye"); } catch (e) {} this.voiceList(ws); }
+  async webSocketError(ws) { await this.gone(ws); this.voiceList(ws); }
+
+  // Sesli sohbet: kimin sesli sohbette olduğu bağlantının üzerinde tutulur, sunucu sadece
+  // tarayıcılar arası bağlantı bilgisini (WebRTC teklif/cevap/ICE) ilgili oyuncuya iletir.
+  voiceList(skip) {
+    const socks = this.ctx.getWebSockets().filter((o) => o !== skip && o.readyState === 1);
+    const vc = [...new Set(socks.filter((o) => (o.deserializeAttachment() || {}).v).map((o) => this.seatOf(o)).filter((k) => k >= 0))];
+    const msg = JSON.stringify({ vc });
+    for (const o of socks) { try { o.send(msg); } catch (e) {} }
+  }
 
   async gone(ws) {
     const a = ws.deserializeAttachment() || {}; if (!a.pid || !this.g) return;
@@ -358,7 +367,7 @@ export class Room extends DurableObject {
         if (b >= 0) { const old = g.p[b].name; g.p[b] = { name: cleanName(m.name) }; this.pids[b] = pid; s = b; g.last = g.p[b].name + " oyuna katıldı (" + old + " yerine)."; }
       }
       if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü."; }
-      return this.commit(false);
+      await this.commit(false); this.voiceList(); return;
     }
     const g = this.g; if (!g) fail("Oda bulunamadı.");
     G = g; const i = this.seatOf(ws);
@@ -369,6 +378,16 @@ export class Room extends DurableObject {
       await this.ctx.storage.put("chat", this.chat); this.sendAll(false); return;
     }
     if (i < 0) fail("İzleyicisin, oyuna katılamazsın.");
+    if (m.a == "vjoin" || m.a == "vleave") {
+      ws.serializeAttachment(Object.assign({}, ws.deserializeAttachment() || {}, { v: m.a == "vjoin" ? 1 : 0 }));
+      this.voiceList(); return;
+    }
+    if (m.a == "rtc") {
+      const to = m.to, d = m.d; if (!Number.isInteger(to) || to == i || !d || JSON.stringify(d).length > 20000) return;
+      const pid = this.pids[to], out = JSON.stringify({ rtc: { from: i, d } });
+      for (const o of this.ctx.getWebSockets()) { const at = o.deserializeAttachment() || {}; if (at.pid === pid && at.v) { try { o.send(out); } catch (e) {} } }
+      return;
+    }
     if (m.a == "cfg") {
       if (i != 0) fail("Ev kurallarını oda sahibi değiştirir."); if (g.ph != "lobby") fail("Kurallar oyun başlamadan değişir.");
       const c = m.cfg || {}, out = {};

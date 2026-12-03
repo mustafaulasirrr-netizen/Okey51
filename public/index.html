@@ -163,7 +163,7 @@ html.pm .stg .bt3.c{left:410px;background:linear-gradient(#fff7e8,#ead5b2);color
 .bt3.off{opacity:.55;cursor:default}.bt3.c.off{font-size:16px!important}
 .bt3.go{animation:gl 1.4s infinite}@keyframes gl{50%{box-shadow:inset 0 2px 0 #fff6,0 4px 0 #0006,0 0 22px #ffd24a}}
 .ic{top:12px;width:48px;height:44px;border-radius:12px;border:1px solid #a8463f;background:linear-gradient(#7c1e24,#4e0f14);color:#ffe7c4;box-shadow:0 3px 0 #0006;display:grid;place-items:center;padding:0;z-index:8}
-.ic svg{width:26px;height:26px}
+.ic svg{width:26px;height:26px}.ic.von{background:linear-gradient(#2f8a4c,#1b5a30);border-color:#5fd08a}.ic .vn{position:absolute;right:-4px;top:-4px;background:#e8b84a;color:#1d1d1d;border-radius:9px;font:700 11px sans-serif;padding:1px 5px}
 .sp2{left:830px;width:156px;height:27px;border-radius:14px;border:1px solid #a8463f;background:linear-gradient(#6e1a20,#4a0f15);color:#ffe9cf;font:700 13px/1 'Baloo 2',sans-serif;padding:0;box-shadow:0 2px 0 #0006;z-index:7}
 .sp2.on{background:linear-gradient(#e7783f,#b4461f);border-color:#f3a06a}
 .inf{left:12px;top:10px;width:330px;padding:6px 10px;border-radius:12px;background:#00000038;font:600 13px/1.35 'Baloo 2',sans-serif;color:#ffe4c4;z-index:3}
@@ -361,7 +361,7 @@ function stgInfo(){const i=Math.max(0,mi()),pers=stg.filter(x=>x.length>2),prs=s
  if(prs.length){if(!prs.every(pv))return '<b>Geçersiz çift var.</b>';const S=[...new Set(prs.map(pv))].reduce((a,x)=>a+x,0);
   s+=(s?'<br>':'')+`Çift toplam: <b>${S}</b>`+(g.o[i]?'':` · açmak için en az ${nP()}`)}
  return s}
-const invHtml=()=>`<div class="bx"><b>Oda kodu: ${window.RM}</b><br><small>Davet linkine tıklayan arkadaşın adını yazıp doğrudan bu odaya girer.</small><br><button class="b" data-a="inv">Davet gönder</button> <button class="b g" data-a="newroom">Başka oda kur</button> <button class="b g" data-a="leave">← Ana sayfaya dön</button></div>`;
+const invHtml=()=>`<div class="bx"><b>Oda kodu: ${window.RM}</b><br><small>Davet linkine tıklayan arkadaşın adını yazıp doğrudan bu odaya girer.</small><br><button class="b" data-a="inv">Davet gönder</button> <button class="b g" data-a="newroom">Başka oda kur</button> <button class="b g" data-a="leave">← Ana sayfaya dön</button><br><button class="b${vs?'':' g'}" data-a="vc">${vcTxt()}</button>${vs?' <button class="b g" data-a="vx">Sesliden çık</button>':''}</div>`;
 async function idxSet(rm){try{const d=db.doc('idx/rooms'),s=await d.get(),o=s.exists?JSON.parse(s.data().s):{};o[rm]={n:g.p.map(p=>p.name),ph:g.ph,ts:Date.now()};Object.keys(o).forEach(k=>{if(Date.now()-o[k].ts>21600000)delete o[k]});await d.set({s:JSON.stringify(o)})}catch(e){}}
 async function loadRooms(){const h=location.hash.slice(1).replace(/[^\w-]/g,'');if(h&&$('#rm'))$('#rm').value=h;
  try{const s=await db.doc('idx/rooms').get();if(!s.exists||ref)return;const o=JSON.parse(s.data().s),ks=Object.keys(o).filter(k=>o[k].ph=='lobby'&&Date.now()-o[k].ts<21600000);
@@ -376,7 +376,7 @@ function snd(k){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAu
  if(!s){const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(90,t+.05);og.gain.setValueAtTime(.4,t);og.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.08)}}catch(e){}}
 function evSnd(){const s=g.ds.reduce((a,x)=>a+x.length,0)+'-'+g.tb.reduce((a,p)=>a+p.a.length,0)+'-'+g.pile.length;if(ls&&s!=ls)snd('t');ls=s}
 A.addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
-let vs=null,pcs={},vt=0,vm=0;
+let vs=null,pcs={},vt=0,vm=0,vcl=[];
 async function voice(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
  try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){vs=null;return err('Mikrofon açılamadı ('+(e.name||e.message)+'). Bu sayfada mikrofon izni verilmemiş olabilir; linki tarayıcıda (Safari/Chrome) açmayı dene.')}
  vt=Date.now();await db.doc('rtc/'+RM+'-p'+i).set({t:vt});
@@ -443,7 +443,7 @@ A.addEventListener('click',e=>{const z=e.target.closest('.dz');if(z&&!e.target.c
  const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}
 if(a=='jr'){e.stopImmediatePropagation();$('#rm').value=b.dataset.r;join();return}
 if(a=='inv'){e.stopImmediatePropagation();const u=location.origin+'/?oda='+window.RM;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+window.RM,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}msg='Link kopyalandı: '+u;draw()}return}
-if(a=='vc'){e.stopImmediatePropagation();if(vs){vm=!vm;vs.getAudioTracks().forEach(t=>t.enabled=!vm);draw()}else voice();return}if(a=='sm'){e.stopImmediatePropagation();smh=g.sm.n;draw();return}if(a=='okm'){e.stopImmediatePropagation();okm=!okm;draw();return}if(a=='ss'){e.stopImmediatePropagation();ss=!ss;draw();return}if(a=='sn'||a=='sp'){e.stopImmediatePropagation();autoArr(a=='sp'?'p':'s');return}if(a!='sc')return;e.stopImmediatePropagation();
+if(a=='vx'){e.stopImmediatePropagation();vLeave();draw();return}if(a=='vc'){e.stopImmediatePropagation();if(vs){vm=!vm;vs.getAudioTracks().forEach(t=>t.enabled=!vm);draw()}else voice();return}if(a=='sm'){e.stopImmediatePropagation();smh=g.sm.n;draw();return}if(a=='okm'){e.stopImmediatePropagation();okm=!okm;draw();return}if(a=='ss'){e.stopImmediatePropagation();ss=!ss;draw();return}if(a=='sn'||a=='sp'){e.stopImmediatePropagation();autoArr(a=='sp'?'p':'s');return}if(a!='sc')return;e.stopImmediatePropagation();
  const v=rack.filter(t=>t!=null).sort(a=='sc'?(x,y)=>C(x)-C(y)||N(x)-N(y):(x,y)=>N(x)-N(y)||C(x)-C(y));rack=Array(22).fill(null);v.forEach((t,k)=>rack[k]=t);draw()});
 let menu=0;
 const AVG=['#f0a35e,#a4471f','#6cb0e0,#25507a','#e48ab0,#7a2a52','#9ccc6e,#3d6a22'];
@@ -468,7 +468,7 @@ function drawT(){
  let si='';
  let h=`<div class="felt" style="z-index:1"></div>
  <div class="inf"><b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''}<br>${chips} · Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b> ${okT}${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
- <button class="ic" data-a="chat" style="left:828px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:884px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:940px" aria-label="Ayarlar">${GEAR}</button>
+ <button class="ic${vs?' von':''}" data-a="vc" style="left:772px" aria-label="Sesli sohbet">${MIC(!!vs,vs&&vm)}${vcl.length?'<b class="vn">'+vcl.length+'</b>':''}</button><button class="ic" data-a="chat" style="left:828px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:884px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:940px" aria-label="Ayarlar">${GEAR}</button>
  ${L>2?avT(tp,432,42,62)+npT(tp,'l tp','left:452px;top:27px')+`<div class="bkt">${bk(tp)}</div>`:''}
  ${L>1?avT(lf,60,162,64)+npT(lf,'l','left:80px;top:182px;max-width:150px')+`<div class="bkl">${bk(lf)}</div>`:''}
  ${L>3?avT(rt,940,162,64)+npT(rt,'r','right:80px;top:182px;max-width:150px')+`<div class="bkr">${bk(rt)}</div>`:''}
@@ -494,7 +494,7 @@ function drawT(){
  let md='';
  if(g.sm&&smh!=g.sm.n)md=smHtml();
  else if(ss)md=`<h3>Skor tabelası</h3>${histTable()}<p>Bu elde yazılan: ${g.p.map((p,k)=>p.name+' '+g.pen[k]).join(' · ')}</p><button class="sp3" data-a="ss">Kapat</button>`;
- else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
+ else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
  if(md)h+=`<div class="shd"></div><div class="mdl">${md}</div>`;
  A.innerHTML=`<div class="stg${okm?' okm':''}" id="stg">${h}</div>`;fitStage();tick();
  const mine=my&&!g.d;if(mine&&!wasM){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}wasM=mine;document.title=mine?'● Sıra sende - 51 Okey':'51 Okey';
@@ -536,14 +536,16 @@ function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else err('Ba
 function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',code)}catch(e){}try{history.replaceState(null,'','/?oda='+code)}catch(e){}
  ref=ref||{};if(!g){g={ph:'lobby',p:[],n:1,tot:[],cfg:{}};}draw();
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(code));
- ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name}))};
+ ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name}));if(vs)ws.send(JSON.stringify({a:'vjoin'}))};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err){err(m.err);return}
+  if(m.vc){vcl=m.vc;vSync();draw();return}
+  if(m.rtc){vRtc(m.rtc.from,m.rtc.d);return}
   if(m.chat){const nw=m.chat.filter(x=>!chMs.some(y=>y.id==x.id));const first=!chMs.length&&!!m.g;chMs=m.chat;
    if(!m.g&&nw.length&&g&&g.ph=='play'){snd('s');if(nw.some(x=>x.k!=mi())){try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}draw()}}
   if(m.g){const v=m.g;v.pile=Array(v.pc||0).fill(0);if(v.ts&&m.now)v.ts+=Date.now()-m.now;if(v.ph!='play'){sel=[];stg=[]}g=v;draw()}};
  const w0=ws;ws.onclose=()=>{if(ws!==w0)return;const d=Math.min(8000,800*(++wsTry));clearTimeout(wsT);wsT=setTimeout(()=>{if(window.RM==code&&!ws)connect(code,name)},d);ws=null}}
-function closeWs(){clearTimeout(wsT);if(ws){ws.onclose=null;ws.onmessage=null;try{ws.close()}catch(e){}ws=null}}
+function closeWs(){vLeave();vcl=[];clearTimeout(wsT);if(ws){ws.onclose=null;ws.onmessage=null;try{ws.close()}catch(e){}ws=null}}
 function leaveRoom(){if(g&&g.ph=='play'&&mi()>=0&&!confirm('Oyundan çıkmak istiyor musun? Senin yerine bot oynar, aynı linkle geri dönebilirsin.'))return;
  closeWs();try{localStorage.removeItem('okroom')}catch(e){}try{history.replaceState(null,'','/')}catch(e){}
  g=null;ref=null;window.RM='';menu=0;chp=0;sel=[];stg=[];chMs=[];msg='';draw()}
@@ -562,7 +564,30 @@ act=function(a,el){if(a=='join')return join();
 work=function(k){const i=mi();if(i<0||g.t!=i||!g.d||sel.length!=1)return;const t=sel[0];sel=[];send({a:okm?'swap':'work',k,t});okm=0};
 say=function(t){send({a:'say',t})};
 save=async function(){draw()};botTick=function(){};idxSet=async function(){};chatSub=function(){};
-voice=async function(){err('Sesli konuşma için WhatsApp grup araması kullanın.')};
+/* ---- Sesli sohbet (WebRTC, sunucu sadece bağlantı bilgisini iletir) ---- */
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
+voice=async function(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return err('Bu tarayıcı mikrofonu desteklemiyor. Linki Chrome veya Safari’de aç.');
+ try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){vs=null;return err('Mikrofon açılamadı. Tarayıcıda mikrofon izni ver (adres çubuğundaki kilit simgesi) ve tekrar dene.')}
+ vm=0;send({a:'vjoin'});draw()};
+function vLeave(){if(vs){vs.getTracks().forEach(t=>t.stop());vs=null}Object.keys(pcs).forEach(vDrop);vm=0;if(ws&&ws.readyState==1)ws.send(JSON.stringify({a:'vleave'}))}
+function vDrop(j){const x=pcs[j];if(x){try{x.pc.close()}catch(e){}delete pcs[j]}const a=document.getElementById('au'+j);if(a)a.remove()}
+function vPc(j){if(pcs[j])return pcs[j];const pc=new RTCPeerConnection(ICE),x={pc,q:[]};pcs[j]=x;
+ vs.getTracks().forEach(t=>pc.addTrack(t,vs));
+ pc.onicecandidate=e=>{if(e.candidate)send({a:'rtc',to:j,d:{ice:e.candidate.toJSON()}})};
+ pc.ontrack=e=>{let a=document.getElementById('au'+j);if(!a){a=document.createElement('audio');a.id='au'+j;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}a.srcObject=e.streams[0];a.play().catch(()=>{})};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed'){vDrop(j);vSync()}};
+ return x}
+async function vOffer(j){const x=vPc(j),o=await x.pc.createOffer();await x.pc.setLocalDescription(o);send({a:'rtc',to:j,d:{sdp:x.pc.localDescription.toJSON()}})}
+function vSync(){const i=mi();if(!vs)return;Object.keys(pcs).map(Number).forEach(j=>{if(!vcl.includes(j))vDrop(j)});
+ vcl.forEach(j=>{if(j!=i&&!pcs[j]&&i<j)vOffer(j).catch(()=>{})})}
+async function vRtc(f,d){if(!vs)return;try{
+ if(d.sdp){if(d.sdp.type=='offer'&&pcs[f])vDrop(f);const x=vPc(f);await x.pc.setRemoteDescription(d.sdp);
+  if(d.sdp.type=='offer'){const a=await x.pc.createAnswer();await x.pc.setLocalDescription(a);send({a:'rtc',to:f,d:{sdp:x.pc.localDescription.toJSON()}})}
+  for(const c of x.q)await x.pc.addIceCandidate(c);x.q=[]}
+ else if(d.ice){const x=pcs[f];if(!x)return;if(x.pc.remoteDescription)await x.pc.addIceCandidate(d.ice);else x.q.push(d.ice)}}catch(e){}}
+const MIC=(on,m)=>`<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>${m?'<path d="M4 4l16 16" stroke="#ff8a7a" stroke-width="2.4" stroke-linecap="round"/>':''}</svg>`;
+const vcTxt=()=>vs?(vm?'🔇 Mikrofon kapalı':'🎤 Mikrofon açık')+' · '+vcl.length+' kişi':'🎤 Sesli sohbete katıl'+(vcl.length?' ('+vcl.length+' kişi konuşuyor)':'');
 const urlCode=()=>((new URLSearchParams(location.search).get('oda'))||location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 loadRooms=async function(){const h=urlCode();if(h&&$('#rm')&&!$('#rm').value)$('#rm').value=h;
  if(h&&$('#rm'))$('[data-a=join]').textContent='ODAYA GİR'};
