@@ -73,7 +73,7 @@ function deal() {
   { const k = K(g.ind); g.ok = k == 52 ? -1 : ((k / 13) | 0) * 13 + ((k % 13) + 1) % 13; }
   g.pile = a; g.ds = g.p.map(() => []); g.tb = []; g.o = g.p.map(() => 0); g.os = g.p.map(() => "");
   g.pen = g.p.map(() => 0); g.cats = g.cats || {}; g.sahte = g.ok < 0 ? 1 : 0;
-  g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.ph = "play";
+  g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.ph = "play";
 }
 function next() { if (G.n >= 11) G.ph = "end"; else { G.n++; deal(); } }
 function fin(w, t) {
@@ -101,8 +101,9 @@ function endDraw() {
 const okPer = (p, t) => (p.t == "s" ? ev(p.a.concat(t)) : p.a.length < 4 && pv([p.a.find((x) => !J(x)), t]));
 function discard(i, t) {
   const g = G, h = g.h[i];
-  h.splice(h.indexOf(t), 1);
-  if (CF().isl && g.tb.some((p) => okPer(p, t))) { g.pen[i] += 500; g.last = g.p[i].name + " işlek taş attı: 500 ceza."; }
+  h.splice(h.indexOf(t), 1); g.lk = null;
+  // İşlek taş: 500 ceza yazılır, taş yerde kalır ve sonraki oyuncu onu alamaz, desteden çeker.
+  if (CF().isl && g.tb.some((p) => okPer(p, t))) { g.pen[i] += 500; g.lk = t; g.last = g.p[i].name + " işlek taş attı: 500 ceza. Taş yerde kalır, alınamaz."; }
   g.ds[i].push(t); g.d = 0; g.dd = null; g.wk = {};
   if (!h.length) fin(i, t); else g.t = (i + 1) % g.p.length;
 }
@@ -379,6 +380,7 @@ export class Room extends DurableObject {
         h.push(g.pile.pop()); g.d = 1; g.dd = null; g.ly = 0; break;
       case "take": {
         if (g.d) fail("Bu tur zaten taş aldın.");
+        if (g.lk != null && g.ds[q].at(-1) === g.lk) fail("İşlek atılan taş alınamaz, desteden çek.");
         const t = g.ds[q].pop(); if (t == null) fail("Soldaki oyuncunun atığı yok.");
         h.push(t); g.d = 1; g.dd = t; g.ly = 0; break;
       }
