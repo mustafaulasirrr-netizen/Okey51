@@ -62,7 +62,7 @@ function deal(deck) { // deck: sınamalar için önceden dizilmiş taşlar (yoks
   // ikinci gelen 800, üçüncü 600, hiç gelmemiş/son renk 1000. O elin değeri göstergenin rengine göre.
   g.cats = g.cats || {};
   if (!g.sahte && g.cats[C(g.ind)] === undefined) g.cats[C(g.ind)] = CAT[Object.keys(g.cats).length];
-  g.gr = Date.now() + 3500; // karıştırma animasyonu süresince ilk oyuncunun süresi işlemesin
+  g.gr = Date.now() + 5000; // karıştırma animasyonu süresince ilk oyuncunun süresi işlemesin
   g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.ph = "play";
 }
 // El bitince kısa ara: önce o elin sonucu, sonra toplam tablo gösterilir, ardından yeni el dağıtılır.
