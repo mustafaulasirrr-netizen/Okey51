@@ -159,6 +159,12 @@ html.pm .rk .sl{height:60px;background:none;border:0;box-shadow:none;border-radi
 html.pm .rk .sl:empty{background:#ffffff08}
 html.pm .rk .sl .t{width:100%;height:100%;font-size:33px;border-radius:6px;box-shadow:0 3px 0 #c8b68a,0 5px 6px #0008;transition:transform .12s}
 html.pm .rk .sl .t.s{transform:translateY(-9px);box-shadow:0 0 0 3px #ffd24a,0 10px 10px #0009}
+/* Küçük ekran: ıstaka ve taşlar daha büyük */
+html.sm .rk{left:128px;top:280px;width:694px;height:178px;grid-template-rows:72px 72px;row-gap:12px;column-gap:4px;
+ background:linear-gradient(#0000 0 80px,#c47e40 80px 85px,#8d4c20 85px 92px,#0000 92px 164px,#c47e40 164px 169px,#8d4c20 169px),repeating-linear-gradient(90deg,#00000000 0 23px,#00000014 23px 25px),linear-gradient(90deg,#4a220f,#64311a 50%,#4a220f)}
+html.sm.pm .rk .sl{height:72px}html.sm.pm .rk .sl .t{font-size:42px}html.sm.pm .rk .t .sk{font-size:30px}html.sm.pm .rk .t small{font-size:13px}html.sm.pm .rk .t .cr{font-size:14px}
+html.sm.pm .rk .t:not(.c4):not(.m)::after{width:8px;height:8px}
+html.sm .bt3{top:463px;height:34px;font-size:18px!important}html.sm .stg .dz{margin-top:-14px}
 html.pm .rk .t .cr{font-size:12px;color:#1f9aa8}html.pm .rk .t .sk{font-size:24px;color:#d2691e}html.pm .rk .t small{display:block;font-size:11px;color:#6b4a2a;margin:0}
 .bt3{top:452px;width:180px;height:42px;border-radius:21px;border:0;padding:0;font:800 21px/1 'Baloo 2',sans-serif;color:#fff1e0;box-shadow:inset 0 2px 0 #ffffff40,0 4px 0 #00000066,0 7px 12px #0007;z-index:7}
 .bt3.d{left:210px;background:linear-gradient(#ad2a30,#6e1418)}
@@ -448,7 +454,7 @@ const prT=(k,x,y,W,H)=>`<div class="pr" style="left:${x}px;top:${y}px;width:${W}
 function dsT(k,x,y,take){const t=g.ds[k].at(-1);if(t==null)return `<div class="dc emp" data-ds="${k}" style="left:${x}px;top:${y}px"></div>`;let h=tb(t,g.ds[k].length>1?'stk':'');if(take)h=h.replace('<button','<button data-a="take"');return `<div class="dc${take?' tk':''}" data-ds="${k}" style="left:${x}px;top:${y}px">${h}</div>`}
 const SPK=m=>`<svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5v-14L7 9.5z" fill="currentColor"/>${m?'<path d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
 const GEAR='<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M13.6 2.5l.4 2.4a7.6 7.6 0 0 1 1.9 1.1l2.3-.9 1.6 2.8-1.9 1.6a7.6 7.6 0 0 1 0 2.2l1.9 1.6-1.6 2.8-2.3-.9a7.6 7.6 0 0 1-1.9 1.1l-.4 2.4h-3.2l-.4-2.4a7.6 7.6 0 0 1-1.9-1.1l-2.3.9-1.6-2.8 1.9-1.6a7.6 7.6 0 0 1 0-2.2L4.2 8.9l1.6-2.8 2.3.9A7.6 7.6 0 0 1 10 5.9l.4-2.4zM12 15.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z"/></svg>';
-function fitStage(){const st=document.getElementById('stg');if(!st)return;const W=innerWidth,H=innerHeight,rot=W<H,w=rot?H:W,h=rot?W:H;st.style.setProperty('--s',Math.min(w/1000,h/500));st.style.setProperty('--r',rot?'90deg':'0deg')}
+function fitStage(){const st=document.getElementById('stg');if(!st)return;const W=innerWidth,H=innerHeight,rot=W<H,w=rot?H:W,h=rot?W:H;const sc=Math.min(w/1000,h/500);st.style.setProperty('--s',sc);document.documentElement.classList.toggle('sm',sc<.95);st.style.setProperty('--r',rot?'90deg':'0deg')}
 function tick(){if(!g||!document.documentElement.classList.contains('pm'))return;
  if(g.ph=='ara'){const now=Date.now(),st=now<(g.at||0)?1:2;if(st!=araSt)return draw();const cd=Math.max(0,Math.ceil(((st==1?g.at:g.au)-now)/1000));document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=cd);return}const T=CF().tl,r=Math.min(T,Math.max(0,T-(Date.now()-(g.ts||Date.now()))/1000));
  document.querySelectorAll('[data-tm]').forEach(c=>c.style.strokeDashoffset=(295.3*(1-r/T)).toFixed(1));const sc=Math.ceil(r);document.querySelectorAll('[data-tt]').forEach(b=>b.textContent=String(sc/60|0).padStart(2,'0')+':'+String(sc%60).padStart(2,'0'));
