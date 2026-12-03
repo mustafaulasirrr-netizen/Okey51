@@ -541,7 +541,7 @@ function statsHtml(){const st=g&&g.st;if(!st||!st.games||!st.games.length)return
 function cntT(i){if(g.o[i])return '';const sv=stg;stg=rackPers();const ps=stg.filter(x=>x.length>2&&ev(x)),pr=stg.filter(x=>x.length==2&&pv(x));stg=sv;
  const v=ps.reduce((a,x)=>a+ev(x).v,0),S=[...new Set(pr.map(pv))].reduce((a,x)=>a+x,0),oS=v>g.tS+1e-6,oP=S>g.tP;
  return `<div class="cnt"><span class="${oS?'ok':''}">Düz ${fm(v)} / ${nS()}${oS?' ✓':''}</span><span class="${oP?'ok':''}">Çift ${S} / ${nP()}${oP?' ✓':''}</span></div>`}
-const QM=['👏','😂','😡','🔥','🙈','Hadi be!','Okeyi kim çekti?','Bitir artık!','Kolay gelsin','Şansa bak!','Var gel!'];
+const QM=['👏','😂','😡','🔥','🙈','Hadi be!','Okeyi kim çekti?','Bitir artık!','Kolay gelsin','Şansa bak!','Var gel!','Elini çabuk tut!'];
 let chp=0,chMs=[];
 
 
