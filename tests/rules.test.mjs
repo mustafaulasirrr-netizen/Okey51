@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { useGame, discard, doOpen, fin, endDraw, nextHand, CF, ARA_SONUC, ARA_TABLO } from "../src/rules.js";
+import { useGame, discard, doOpen, work, fin, endDraw, nextHand, CF, ARA_SONUC, ARA_TABLO } from "../src/rules.js";
 import { tile, SAHTE, dealWith, newGame } from "./helpers.mjs";
 
 const RED = 0, BLUE = 1, BLACK = 2, YELLOW = 3;
@@ -174,4 +174,33 @@ test("el bitince kısa ara: önce sonuç, sonra tablo, sonra yeni el", () => {
   assert.equal(g.ph, "play");
   assert.equal(g.n, 2);
   assert.equal(g.h[1].length, 15, "2. eli ikinci oyuncu başlar");
+});
+
+test("kendi perine taş işlemek cezasız", () => {
+  const g = newGame();
+  dealWith(g, tile(BLACK, 1));
+  g.o = ["s", 0, 0, 0];
+  g.tb = [{ o: 0, t: "s", a: [tile(RED, 3), tile(RED, 4), tile(RED, 5)] }];
+  g.h[0] = [tile(RED, 6), tile(RED, 7), tile(YELLOW, 1)]; g.t = 0; g.d = 1;
+  work(0, 0, tile(RED, 6)); work(0, 0, tile(RED, 7));
+  assert.deepEqual(g.pen, [0, 0, 0, 0]);
+  assert.deepEqual(g.pl, []);
+  assert.match(g.last, /kendi perine/);
+  assert.equal(g.tb[0].a.length, 5);
+});
+
+test("başkasının perine aynı turda işlenen taşlar tek kalemde toplanır", () => {
+  const g = newGame();
+  dealWith(g, tile(BLACK, 1));
+  g.o = ["s", "s", 0, 0];
+  g.tb = [{ o: 1, t: "s", a: [tile(BLUE, 7), tile(BLUE, 8), tile(BLUE, 9)] }, { o: 1, t: "s", a: [tile(RED, 2), tile(RED, 3), tile(RED, 4)] }];
+  g.h[0] = [tile(BLUE, 10), tile(BLUE, 11), tile(RED, 5), tile(YELLOW, 1)]; g.t = 0; g.d = 1; g.wk = {};
+  work(0, 0, tile(BLUE, 10)); work(0, 0, tile(BLUE, 11));
+  assert.equal(g.pen[1], 210);
+  assert.equal(g.pl.length, 1);
+  assert.equal(g.pl[0].c, 210);
+  assert.match(g.last, /210 ceza.*2 taş.*10 \+ 11/);
+  work(0, 1, tile(RED, 5)); // başka per: ayrı kalem
+  assert.equal(g.pen[1], 260);
+  assert.equal(g.pl.length, 2);
 });

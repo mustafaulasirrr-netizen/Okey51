@@ -164,7 +164,17 @@ function work(i, k, t) {
   const wc = (g.wk || {})[k] || 0;
   if (CF().lim2 && wc >= 2) fail("Bir pere bir turda en fazla 2 taş işlenebilir, fazlası sonraki tura kalsın.");
   (g.wk = g.wk || {})[k] = wc + 1;
-  if (p.o != i && CF().per10) { const c = (J(t) ? 25 : N(t)) * 10; addPen(p.o, c, "perine " + g.p[i].name + " işledi"); g.last = g.p[p.o].name + " için " + c + " ceza yazıldı (perine taş işlendi)."; }
+  // Kendi perine işlemek cezasız. Başkasının perine işlenen her taş için per sahibine taş × 10 yazılır;
+  // aynı turda aynı pere işlenen taşlar tek kalemde toplanır (5 ve 6 işlenirse (5+6) × 10 = 110).
+  if (p.o == i) g.last = g.p[i].name + " kendi perine taş işledi (ceza yok).";
+  else if (CF().per10) {
+    const v = J(t) ? 25 : N(t), key = "p" + k, pl = (g.pl = g.pl || []);
+    let e = g.wk[key] != null ? pl[g.wk[key]] : null;
+    if (e) { e.c += v * 10; e.v.push(v); g.pen[p.o] += v * 10; }
+    else { addPen(p.o, v * 10, ""); e = pl[pl.length - 1]; e.v = [v]; g.wk[key] = pl.length - 1; }
+    e.w = "perine " + g.p[i].name + " " + e.v.length + " taş işledi (" + e.v.join("+") + ")";
+    g.last = g.p[p.o].name + " için " + e.c + " ceza yazıldı: perine " + e.v.length + " taş işlendi (" + e.v.join(" + ") + ") × 10.";
+  }
   p.a.push(t); g.h[i].splice(g.h[i].indexOf(t), 1); g.ly = 1;
 }
 function swapW(i, k, t) {
