@@ -2,7 +2,7 @@
 // Taşları sunucu karıştırır ve dağıtır, hamleleri sunucu doğrular.
 // Her oyuncuya yalnızca kendi eli gönderilir.
 import { DurableObject } from "cloudflare:workers";
-import { useGame, CF, fail, rnd, deal, discard, doOpen, work, swapW, endDraw, botMove, autoMove } from "./rules.js";
+import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, endDraw, botMove, autoMove } from "./rules.js";
 
 const CODE_RE = /[^A-Z0-9]/g;
 
@@ -58,7 +58,7 @@ export class Room extends DurableObject {
     v.p = g.p.map((p, k) => ({ name: p.name, bot: p.bot ? 1 : 0, away: p.away || p.off ? 1 : 0, id: k == s ? "me" : "p" + k }));
     if (g.h) v.h = g.h.map((h, k) => (k == s ? h : Array(h.length).fill(null)));
     v.pc = g.pile ? g.pile.length : 0; delete v.pile;
-    if (g.ph != "play") v.st = this.st; // odanın kalıcı puan tablosu (oyun sırasında gönderilmez)
+    if (g.ph == "lobby" || g.ph == "end") v.st = this.st; // odanın kalıcı puan tablosu (oyun sırasında gönderilmez)
     return v;
   }
 
@@ -95,6 +95,7 @@ export class Room extends DurableObject {
 
   async schedule() {
     const g = this.g;
+    if (g && g.ph == "ara") { await this.ctx.storage.setAlarm(g.au || Date.now()); return; } // el arası bitince yeni el
     if (!g || g.ph != "play") { await this.ctx.storage.deleteAlarm(); return; }
     useGame(g); const p = g.p[g.t];
     const at = p.bot || p.away || p.off ? Date.now() + 900 : (g.ts || Date.now()) + CF().tl * 1000 + 300;
@@ -102,7 +103,9 @@ export class Room extends DurableObject {
   }
 
   async alarm() {
-    const g = this.g; if (!g || g.ph != "play") return;
+    const g = this.g;
+    if (g && g.ph == "ara") { if (Date.now() < (g.au || 0) - 50) return this.schedule(); useGame(g); nextHand(); return this.commit(true); }
+    if (!g || g.ph != "play") return;
     useGame(g); const p = g.p[g.t];
     if (p.bot || p.away || p.off) botMove(g.t);
     else if (Date.now() >= (g.ts || 0) + CF().tl * 1000) autoMove(g.t);
@@ -216,6 +219,7 @@ export class Room extends DurableObject {
       this.g = { ph: "lobby", p: keep.map((k) => ({ name: g.p[k].name })), n: 1, tot: [], cfg: g.cfg || {} };
       this.pids = keep.map((k) => this.pids[k]); return this.commit(false);
     }
+    if (g.ph == "ara") fail("Yeni el dağıtılıyor, biraz bekle.");
     if (g.ph != "play") fail("Oyun başlamadı.");
     if (g.t != i) fail("Sıra sende değil.");
     const p = g.p[i], h = g.h[i]; p.away = 0; p.to = 0; p.off = 0;

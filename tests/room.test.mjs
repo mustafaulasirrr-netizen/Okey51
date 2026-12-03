@@ -120,3 +120,17 @@ test("masadaki yardımcı düğmeleri sadece oda sahibi değiştirir, herkes iç
   assert.deepEqual([room.g.cfg.diz, room.g.cfg.say, room.g.cfg.cift], [0, 0, undefined]);
   assert.match(await send(a, { a: "ui", k: "xx", v: 0 }), /Bilinmeyen/);
 });
+
+test("el arasında hamle yapılamaz, süre dolunca yeni el dağıtılır", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali");
+  await send(a, { a: "start" });
+  Object.assign(room.g, { ph: "ara", at: Date.now() + 5000, au: Date.now() + 10000 });
+  assert.match(await send(a, { a: "draw" }), /Yeni el dağıtılıyor/);
+  await room.alarm();
+  assert.equal(room.g.ph, "ara", "süre dolmadan dağıtılmaz");
+  room.g.au = Date.now() - 1;
+  await room.alarm();
+  assert.equal(room.g.ph, "play");
+  assert.equal(room.g.n, 2);
+});

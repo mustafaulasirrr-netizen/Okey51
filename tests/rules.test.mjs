@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { useGame, discard, doOpen, fin, endDraw, CF } from "../src/rules.js";
+import { useGame, discard, doOpen, fin, endDraw, nextHand, CF, ARA_SONUC, ARA_TABLO } from "../src/rules.js";
 import { tile, SAHTE, dealWith, newGame } from "./helpers.mjs";
 
 const RED = 0, BLUE = 1, BLACK = 2, YELLOW = 3;
@@ -156,5 +156,22 @@ test("el geçmişi kişi kişi ayrıntı ve ceza nedenlerini tutar", () => {
   assert.deepEqual(h.d[0], { o: 0, l: 13, b: 1000, e: 500 });
   assert.deepEqual(h.d[1], { o: "s", l: 4, b: 40, e: 0 });
   assert.deepEqual(h.pl, [{ k: 0, c: 500, w: "işlek taş attı" }]);
+  assert.equal(g.ph, "ara", "el bitince önce el arası");
+  nextHand();
   assert.deepEqual(g.pl, [], "yeni elde ceza listesi boş başlar");
+});
+
+test("el bitince kısa ara: önce sonuç, sonra tablo, sonra yeni el", () => {
+  const g = newGame();
+  dealWith(g, tile(BLUE, 5));
+  g.h[0] = [];
+  const t0 = Date.now();
+  fin(0, tile(RED, 3));
+  assert.equal(g.ph, "ara");
+  assert.equal(g.n, 1, "yeni el henüz dağıtılmadı");
+  assert.ok(g.at >= t0 + ARA_SONUC && g.au == g.at + ARA_TABLO);
+  nextHand();
+  assert.equal(g.ph, "play");
+  assert.equal(g.n, 2);
+  assert.equal(g.h[1].length, 15, "2. eli ikinci oyuncu başlar");
 });

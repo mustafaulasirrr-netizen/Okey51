@@ -64,7 +64,13 @@ function deal(deck) { // deck: sınamalar için önceden dizilmiş taşlar (yoks
   if (!g.sahte && g.cats[C(g.ind)] === undefined) g.cats[C(g.ind)] = CAT[Object.keys(g.cats).length];
   g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.ph = "play";
 }
-function next() { if (G.n >= 11) G.ph = "end"; else { G.n++; deal(); } }
+// El bitince kısa ara: önce o elin sonucu, sonra toplam tablo gösterilir, ardından yeni el dağıtılır.
+const ARA_SONUC = 5000, ARA_TABLO = 5000;
+function next() {
+  if (G.n >= 11) { G.ph = "end"; return; }
+  G.ph = "ara"; const now = Date.now(); G.at = now + ARA_SONUC; G.au = G.at + ARA_TABLO;
+}
+function nextHand() { G.n++; deal(); }
 // El sonu puanı. w: bitiren oyuncu (deste bitip kimse bitiremediyse -1).
 // Açan: elde kalan taşların toplamı × el değeri / 100 (1000'lik elde ×10, 800'lükte ×8); okey 25 sayılır.
 // Açmayan: elin tam değeri. Bitiren: el değerinin dörtte biri kadar eksi. Elde yenen cezalar (işlek vb.) eklenir.
@@ -233,4 +239,4 @@ function autoMove(i) {
   discard(i, worst(i));
 }
 
-export { K, E, J, C, N, CAT, DEF, CF, fail, ev, pv, rnd, deal, next, fin, endDraw, okPer, discard, doOpen, wsl, work, swapW, melds, worst, botMove, autoMove };
+export { K, E, J, C, N, CAT, DEF, CF, fail, ev, pv, rnd, deal, next, nextHand, ARA_SONUC, ARA_TABLO, fin, endDraw, okPer, discard, doOpen, wsl, work, swapW, melds, worst, botMove, autoMove };
