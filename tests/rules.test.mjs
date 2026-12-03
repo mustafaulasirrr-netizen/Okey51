@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { useGame, discard, doOpen, fin, CF } from "../src/rules.js";
+import { useGame, discard, doOpen, fin, endDraw, CF } from "../src/rules.js";
 import { tile, SAHTE, dealWith, newGame } from "./helpers.mjs";
 
 const RED = 0, BLUE = 1, BLACK = 2, YELLOW = 3;
@@ -119,4 +119,24 @@ test("geçersiz per ile açılamaz", () => {
   const bad = [tile(RED, 11), tile(BLUE, 12), tile(RED, 13)];
   g.h[0] = [...bad, tile(YELLOW, 1)];
   assert.throws(() => doOpen(0, [bad]), /Geçersiz per/);
+});
+
+test("deste biterse: açan elde kalan × değer/100, açmayan elin değeri, ek cezalar üstüne", () => {
+  const g = newGame();
+  dealWith(g, tile(RED, 4)); // kırmızı 1000
+  g.n = 2; dealWith(g, tile(BLACK, 4)); // siyah 800
+  g.o = ["s", 0, "p", 0];
+  g.h[0] = [tile(BLUE, 1), tile(RED, 5), tile(YELLOW, 9)]; // 15
+  g.h[1] = [tile(BLUE, 3), tile(RED, 7)];
+  g.h[2] = [g.ok >= 0 ? g.ok : SAHTE, tile(BLUE, 2)]; // okey 25 sayılır + 2
+  g.h[3] = [tile(RED, 13)];
+  g.pen = [0, 0, 500, 0]; // C işlek cezası yemiş
+  const cats = { ...g.cats };
+  endDraw();
+  g.cats = cats;
+  assert.equal(g.sm.w, null);
+  assert.equal(g.sm.cat, 800);
+  assert.deepEqual(g.sm.rows.map((r) => r.tot), [15 * 8, 800, 500 + 27 * 8, 800]);
+  assert.deepEqual(g.tot, [120, 800, 716, 800]);
+  assert.equal(g.hist.at(-1).w, -1);
 });

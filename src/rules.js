@@ -63,9 +63,12 @@ function deal(deck) { // deck: sınamalar için önceden dizilmiş taşlar (yoks
   g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.ph = "play";
 }
 function next() { if (G.n >= 11) G.ph = "end"; else { G.n++; deal(); } }
-function fin(w, t) {
+// El sonu puanı. w: bitiren oyuncu (deste bitip kimse bitiremediyse -1).
+// Açan: elde kalan taşların toplamı × el değeri / 100 (1000'lik elde ×10, 800'lükte ×8); okey 25 sayılır.
+// Açmayan: elin tam değeri. Bitiren: el değerinin dörtte biri kadar eksi. Elde yenen cezalar (işlek vb.) eklenir.
+function score(w, t) {
   const g = G, cat = g.sahte ? 2000 : g.n == 11 ? 1000 : g.cats[C(g.ind)] || 1000;
-  const x = (g.o.some((o, k) => k != w && o) ? 1 : 2) * (g.o[w] == "p" ? 2 : 1) * (J(t) ? 2 : 1);
+  const x = w < 0 ? 1 : (g.o.some((o, k) => k != w && o) ? 1 : 2) * (g.o[w] == "p" ? 2 : 1) * (J(t) ? 2 : 1);
   const rows = g.p.map((p, k) => {
     const ex = g.pen[k]; let base = 0, left = 0;
     if (k != w) { left = g.h[k].reduce((s, y) => s + (J(y) ? 25 : N(y)), 0); base = (g.o[k] ? (left * cat) / 100 : cat) * x; }
@@ -73,17 +76,20 @@ function fin(w, t) {
     return { n: p.name, o: g.o[k] ? 1 : 0, left, base, ex, tot: ex + base };
   });
   rows.forEach((r, k) => (g.pen[k] = r.tot));
-  g.sm = { n: g.n, w: g.p[w].name, cat, x, rows };
+  g.sm = { n: g.n, w: w < 0 ? null : g.p[w].name, cat, x, rows };
   (g.hist = g.hist || []).push({ n: g.n, w, rows: rows.map((r) => r.tot) });
   g.p.forEach((_, k) => (g.tot[k] += g.pen[k]));
+  return { cat, x };
+}
+function fin(w, t) {
+  const g = G, { cat, x } = score(w, t);
   g.last = `El ${g.n}: ${g.p[w].name} bitirdi (${cat}${x > 1 ? " ×" + x : ""})`;
   next();
 }
 function endDraw() {
-  const g = G;
-  (g.hist = g.hist || []).push({ n: g.n, w: -1, rows: g.pen.slice() });
-  g.p.forEach((_, k) => (g.tot[k] += g.pen[k]));
-  g.last = "Taşlar bitti, el berabere."; next();
+  const g = G, { cat } = score(-1);
+  g.last = `El ${g.n}: taşlar bitti, kimse bitiremedi (${cat}). Elde kalanlar ceza yazıldı.`;
+  next();
 }
 const okPer = (p, t) => (p.t == "s" ? ev(p.a.concat(t)) : p.a.length < 4 && pv([p.a.find((x) => !J(x)), t]));
 function discard(i, t) {
