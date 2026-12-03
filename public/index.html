@@ -171,6 +171,18 @@ html.pm .stg .bt3.c{left:410px;background:linear-gradient(#fff7e8,#ead5b2);color
 .ar1 span,.ar2 span{font:700 17px 'Baloo 2',sans-serif;color:#fff}.ar1 b,.ar2 b{font:800 24px 'Baloo 2',sans-serif;color:#ffd27a}.ar1 small{grid-column:1/3;color:#f3c9a8;font-size:12px}
 .ar1>div.w{border-color:#5fd08a;background:#1b5a3055}.ar1>div.w b{color:#7dff9d}
 .ar2>div{grid-template-columns:auto 1fr auto}.ar2 i{font:800 16px 'Baloo 2',sans-serif;color:#f3c9a8;font-style:normal;width:22px}.ar2>div:first-child{border-color:#e8b84a;background:#e8b84a22}
+@keyframes fly{from{transform:translate(var(--fx),var(--fy)) scale(.55) rotate(-12deg);opacity:.4}to{transform:none;opacity:1}}
+@keyframes pop{0%{transform:scale(.4) translateY(14px);opacity:0}70%{transform:scale(1.12)}100%{transform:none;opacity:1}}
+@keyframes deal{from{transform:translateY(-160px) scale(.6) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes bump{30%{transform:translateY(-4px) scale(1.06)}100%{transform:none}}
+@keyframes arIn{from{transform:translateY(18px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.t.fly{animation:fly .42s cubic-bezier(.2,.8,.3,1) both;z-index:30;position:relative}
+.t.pop{animation:pop .38s ease-out both}
+.t.deal{animation:deal .38s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0ms)}
+.deck.bump{animation:bump .3s ease-out}
+.ar1>div,.ar2>div{animation:arIn .35s ease-out both}.ar1>div:nth-child(2),.ar2>div:nth-child(2){animation-delay:.12s}.ar1>div:nth-child(3),.ar2>div:nth-child(3){animation-delay:.24s}.ar1>div:nth-child(4),.ar2>div:nth-child(4){animation-delay:.36s}
+.ara h3{animation:arIn .3s ease-out both}
+@media (prefers-reduced-motion:reduce){.t.fly,.t.pop,.t.deal,.deck.bump,.ar1>div,.ar2>div,.ara h3{animation:none}}
 .tg.off{opacity:.6;text-decoration:line-through}.tg[disabled]{cursor:default}
 .bt3.off{opacity:.55;cursor:default}.bt3.c.off{font-size:16px!important}
 .bt3.go{animation:gl 1.4s infinite}@keyframes gl{50%{box-shadow:inset 0 2px 0 #fff6,0 4px 0 #0006,0 0 22px #ffd24a}}
@@ -279,7 +291,7 @@ function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getIte
    h+=`<div><button class="b g" data-a="sn">Sayıya diz</button>${my&&g.d?'<button class="b" data-a="perm">Per yap</button><button class="b" data-a="open">'+(g.o[i]?'Perleri koy':'Aç')+'</button><button class="b" data-a="disc">At</button>':''}</div>${my&&g.d&&g.o[i]?'<small>Taşı işlemek için bir taş seç, masadaki pere dokun.</small>':''}`}}
  a.innerHTML=h+(msg?`<p class="er">${msg}</p>`:'')+rules}
 let rack=Array(22).fill(null),dr=null,ss=0,wasM=0,smh=0,okm=0;const A=$('#app');
-function draw(){const pm=!!(ref&&g&&(g.ph=='play'||g.ph=='ara'));document.documentElement.classList.toggle('pm',pm);if(pm){drawT();evSnd();return}{drawOld();if(!ref){A.insertAdjacentHTML('afterbegin','<div class="logo">51 <span>OKEY</span><small>Arkadaşlarınla masaya otur</small></div>');const jb=document.querySelector('[data-a=join]');if(jb)jb.textContent='HEMEN OYNA';loadRooms()}if(g&&g.ph=='lobby'){A.insertAdjacentHTML('afterbegin',invHtml());A.insertAdjacentHTML('beforeend',cfgHtml()+statsHtml())}if(g&&g.ph=='end'&&g.sm)A.insertAdjacentHTML('afterbegin',smHtml());if(g&&g.ph=='end')A.insertAdjacentHTML('beforeend','<button class="b g" data-a="leave">← Ana sayfaya dön</button>');return}}
+function draw(){const pm=!!(ref&&g&&(g.ph=='play'||g.ph=='ara'));document.documentElement.classList.toggle('pm',pm);if(pm){drawT();evSnd();return}{aPrev=g&&ref?{ph:g.ph,id:''}:null;drawOld();if(!ref){A.insertAdjacentHTML('afterbegin','<div class="logo">51 <span>OKEY</span><small>Arkadaşlarınla masaya otur</small></div>');const jb=document.querySelector('[data-a=join]');if(jb)jb.textContent='HEMEN OYNA';loadRooms()}if(g&&g.ph=='lobby'){A.insertAdjacentHTML('afterbegin',invHtml());A.insertAdjacentHTML('beforeend',cfgHtml()+statsHtml())}if(g&&g.ph=='end'&&g.sm)A.insertAdjacentHTML('afterbegin',smHtml());if(g&&g.ph=='end')A.insertAdjacentHTML('beforeend','<button class="b g" data-a="leave">← Ana sayfaya dön</button>');return}}
 
 
 
@@ -374,7 +386,7 @@ function avT(k,x,y,d,me_){const p=g.p[k],cur=g.t==k,hum=!p.bot&&!p.away,lt=p.bot
 function npT(k,cls,st){return `<div class="np ${cls}${g.t==k?' cur':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="${st}"><span>${g.p[k].name}</span>${micB(k)}<small>${g.tot[k]??0}</small>${g.p[k].away?'<em>bağlantı yok · bot oynuyor</em>':g.o[k]?`<em>açtı ${(g.os||[])[k]||''}</em>`:''}</div>`}
 function fitPr(k,W,H){const ps=g.tb.filter(p=>p.o==k);for(let tw=22;tw>=11;tw--){const th=tw*1.35+7;let rows=1,x=0;for(const p of ps){const w=p.a.length*(tw+1)+5;if(x&&x+w>W){rows++;x=0}x+=w+5}if(rows*th<=H)return tw}return 11}
 const prT=(k,x,y,W,H)=>`<div class="pr" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px;--tw:${fitPr(k,W,H)}px">${persOf(k)}</div>`;
-function dsT(k,x,y,take){const t=g.ds[k].at(-1);if(t==null)return `<div class="dc emp" style="left:${x}px;top:${y}px"></div>`;let h=tb(t,g.ds[k].length>1?'stk':'');if(take)h=h.replace('<button','<button data-a="take"');return `<div class="dc${take?' tk':''}" style="left:${x}px;top:${y}px">${h}</div>`}
+function dsT(k,x,y,take){const t=g.ds[k].at(-1);if(t==null)return `<div class="dc emp" data-ds="${k}" style="left:${x}px;top:${y}px"></div>`;let h=tb(t,g.ds[k].length>1?'stk':'');if(take)h=h.replace('<button','<button data-a="take"');return `<div class="dc${take?' tk':''}" data-ds="${k}" style="left:${x}px;top:${y}px">${h}</div>`}
 const SPK=m=>`<svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5v-14L7 9.5z" fill="currentColor"/>${m?'<path d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
 const GEAR='<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M13.6 2.5l.4 2.4a7.6 7.6 0 0 1 1.9 1.1l2.3-.9 1.6 2.8-1.9 1.6a7.6 7.6 0 0 1 0 2.2l1.9 1.6-1.6 2.8-2.3-.9a7.6 7.6 0 0 1-1.9 1.1l-.4 2.4h-3.2l-.4-2.4a7.6 7.6 0 0 1-1.9-1.1l-2.3.9-1.6-2.8 1.9-1.6a7.6 7.6 0 0 1 0-2.2L4.2 8.9l1.6-2.8 2.3.9A7.6 7.6 0 0 1 10 5.9l.4-2.4zM12 15.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z"/></svg>';
 function fitStage(){const st=document.getElementById('stg');if(!st)return;const W=innerWidth,H=innerHeight,rot=W<H,w=rot?H:W,h=rot?W:H;st.style.setProperty('--s',Math.min(w/1000,h/500));st.style.setProperty('--r',rot?'90deg':'0deg')}
@@ -385,6 +397,25 @@ function tick(){if(!g||!document.documentElement.classList.contains('pm'))return
  const mine=g.ph=='play'&&g.t==mi(),hot=mine&&sc<=5&&sc>0;document.querySelectorAll('.av2.me').forEach(e=>e.classList.toggle('hurry',hot));
  if(hot&&sc!=lastW){lastW=sc;beep(sc==1?1320:880,.09);if(sc==5){try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}}if(!hot)lastW=-1}
 setInterval(tick,250);
+/* Animasyonlar: önceki çizimle karşılaştırılır, sadece yeni olan canlandırılır.
+   Atılan taş atanın tarafından yere kayar, çekilen taş ıstakada belirir, yeni elde taşlar sırayla dağılır,
+   masaya inen taşlar zıplar, deste sayısı değişince deste hafifçe sallanır. */
+let aPrev=null;
+function anim(){const st=document.getElementById('stg');if(!st||!g.ds)return;const m=mi(),i=Math.max(0,m);
+ const cur={id:window.RM+'/'+g.n+'/'+(g.hist||[]).length,ph:g.ph,ds:g.ds.map(d=>d.length),top:g.ds.map(d=>d.at(-1)),pc:g.pile.length,
+  rk:new Set(m>=0?g.h[i]:[]),tb:new Set(g.tb.flatMap(p=>p.a))};
+ const old=aPrev;aPrev=cur;if(!old||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const play=(el,c,vars)=>{if(!el)return;if(vars)for(const k in vars)el.style.setProperty(k,vars[k]);el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+ if(cur.ph=='play'&&(old.ph!='play'||old.id!=cur.id)){ // yeni el: taşlar ıstakaya dağılır
+  st.querySelectorAll('#rack .t').forEach((t,k)=>play(t,'deal',{'--d':(k*45)+'ms'}));return}
+ if(cur.ph!='play')return;
+ const ctr=el=>{let x=el.offsetWidth/2,y=el.offsetHeight/2;for(let e=el;e&&e!==st;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}return [x,y]};
+ g.ds.forEach((d,k)=>{if(cur.ds[k]>old.ds[k]&&cur.top[k]!=null&&cur.top[k]!==old.top[k]){
+  const box=st.querySelector(`[data-ds="${k}"]`),tl=box&&box.querySelector('.t'),av=st.querySelector(`.av2[data-sk="${k}"]`);
+  if(tl&&av){const [ax,ay]=ctr(av),[bx,by]=ctr(tl);play(tl,'fly',{'--fx':(ax-bx)+'px','--fy':(ay-by)+'px'})}}});
+ st.querySelectorAll('#rack .t').forEach(t=>{if(!old.rk.has(+t.dataset.t))play(t,'pop')});
+ st.querySelectorAll('.pr .t').forEach(t=>{if(!old.tb.has(+t.dataset.t))play(t,'pop')});
+ if(cur.pc!=old.pc)play(st.querySelector('.deck'),'bump')}
 function drawT(){
  const L=g.p.length,m=mi(),i=Math.max(0,m),my=m>=0&&g.t==i,can=my&&!g.d,hide=stg.flat(),vis=m>=0?g.h[i].filter(t=>!hide.includes(t)):[];
  rack=rack.map(t=>t!=null&&vis.includes(t)?t:null);vis.forEach(t=>{if(!rack.includes(t))rack[rack.indexOf(null)]=t});
@@ -400,7 +431,7 @@ function drawT(){
  ${L>3?avT(rt,940,162,64)+npT(rt,'r','right:80px;top:182px;max-width:150px')+`<div class="bkr">${bk(rt)}</div>`:''}
  ${avT(i,64,386,88,1)}${npT(i,'bm','left:8px;top:438px')}${my?'<div class="yt">Sıra sende</div>':''}
  ${L>2?dsT(tp,262,120):''}${L>3?dsT(rt,698,120):''}${L>1?dsT(lf,240,228,can&&!lkd(lf)):''}
- <div class="dz" style="left:714px;top:210px">${g.ds[i].at(-1)!=null?tb(g.ds[i].at(-1)):''}<small>At</small></div>
+ <div class="dz" data-ds="${i}" style="left:714px;top:210px">${g.ds[i].at(-1)!=null?tb(g.ds[i].at(-1)):''}<small>At</small></div>
  <button class="deck${can?' go':''}" ${can?'data-a="draw"':''}>${g.pile.length}</button>
  <div class="gst">${g.ind!=null?tb(g.ind):''}<small>gösterge</small></div>
  ${L>2?prT(tp,310,116,380,48):''}${L>1?prT(lf,286,168,146,72):''}${L>3?prT(rt,568,168,146,72):''}${prT(i,296,250,408,40)}
@@ -423,7 +454,7 @@ function drawT(){
  else if(ss)md=`<h3>Skor tabelası</h3>${histTable()}<button class="sp3" data-a="ss">Kapat</button>`;
  else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br>${uiHtml('sp3')}<br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
  if(md)h+=`<div class="shd"></div><div class="mdl">${md}</div>`;
- A.innerHTML=`<div class="stg${okm?' okm':''}" id="stg">${h}</div>`;fitStage();tick();
+ A.innerHTML=`<div class="stg${okm?' okm':''}" id="stg">${h}</div>`;fitStage();tick();anim();
  const mine=my&&!g.d;if(mine&&!wasM){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}wasM=mine;document.title=mine?'● Sıra sende - 51 Okey':'51 Okey'}
 A.addEventListener('click',e=>{const b=e.target.closest('button'),a=b&&b.dataset.a;if(!a)return;
  if(a=='menu'){e.stopImmediatePropagation();menu=!menu;chp=0;msg='';draw()}
