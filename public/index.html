@@ -268,7 +268,7 @@ function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getIte
    if(my&&!g.d)h+=`<div><button class="b" data-a="draw">Desteden çek</button>${top!=null?`<button class="b g" data-a="take">Soldan al: ${J(top)?'★':N(top)} (${['kırmızı','mavi','siyah','sarı','sahte'][C(top)]})</button>`:''}</div>`;
    h+=`<div class="bx" id="hand">${ord.filter(t=>!hide.includes(t)).map(t=>tb(t,sel.includes(t)?'s':'')).join('')}</div>`;
    if(stg.length)h+=`<div class="bx"><small>Hazırlanan perler</small><br>${stg.map((p,k)=>`<span class="per">${p.map(t=>tb(t,'m')).join('')}<button class="b g" data-a="un" data-k="${k}">×</button></span>`).join('')}</div>`;
-   h+=`<div><button class="b g" data-a="sc">Renge diz</button><button class="b g" data-a="sn">Sayıya diz</button>${my&&g.d?'<button class="b" data-a="perm">Per yap</button><button class="b" data-a="open">'+(g.o[i]?'Perleri koy':'Aç')+'</button><button class="b" data-a="disc">At</button>':''}</div>${my&&g.d&&g.o[i]?'<small>Taşı işlemek için bir taş seç, masadaki pere dokun.</small>':''}`}}
+   h+=`<div><button class="b g" data-a="sn">Sayıya diz</button>${my&&g.d?'<button class="b" data-a="perm">Per yap</button><button class="b" data-a="open">'+(g.o[i]?'Perleri koy':'Aç')+'</button><button class="b" data-a="disc">At</button>':''}</div>${my&&g.d&&g.o[i]?'<small>Taşı işlemek için bir taş seç, masadaki pere dokun.</small>':''}`}}
  a.innerHTML=h+(msg?`<p class="er">${msg}</p>`:'')+rules}
 let rack=Array(22).fill(null),dr=null,ss=0,wasM=0,smh=0,okm=0;const A=$('#app');
 function draw(){const pm=!!(ref&&g&&g.ph=='play');document.documentElement.classList.toggle('pm',pm);if(pm){drawT();evSnd();return}{drawOld();if(!ref){A.insertAdjacentHTML('afterbegin','<div class="logo">51 <span>OKEY</span><small>Arkadaşlarınla masaya otur</small></div>');const jb=document.querySelector('[data-a=join]');if(jb)jb.textContent='HEMEN OYNA';loadRooms()}if(g&&g.ph=='lobby'){A.insertAdjacentHTML('afterbegin',invHtml());A.insertAdjacentHTML('beforeend',cfgHtml()+statsHtml())}if(g&&g.ph=='end'&&g.sm)A.insertAdjacentHTML('afterbegin',smHtml());if(g&&g.ph=='end')A.insertAdjacentHTML('beforeend','<button class="b g" data-a="leave">← Ana sayfaya dön</button>');return}}
@@ -386,7 +386,7 @@ function drawT(){
  if(m>=0){h+=`<button class="bt3 d" data-a="sn">Diz</button>`;
   h+=!my?`<button class="bt3 c off">Sıra: ${g.p[g.t].name}</button>`:!g.d?`<button class="bt3 c go" data-a="draw">Taş Çek</button>`:`<button class="bt3 c" data-a="open">${g.o[i]?'Per Koy':'Aç'}</button>`;
   h+=my&&g.d?`<button class="bt3 o" data-a="disc">${g.h[i].length==1?'Bitir':'At'}</button>`:`<button class="bt3 o off">At</button>`;
-  const sp=[['ss','Skor tabelası',ss],['sp','Çifte diz'],['sc','Renge diz']];
+  const sp=[['ss','Skor tabelası',ss],['sp','Çifte diz']];
   if(my&&g.d&&g.o[i]&&CF().okal)sp.push(['okm',okm?'Okey al: açık':'Okey al',okm]);
   if(my&&g.d&&g.dd!=null&&!g.ly)sp.push(['ub','Taşı geri bırak']);
   h+=sp.map((b,k)=>`<button class="sp2${b[2]?' on':''}" data-a="${b[0]}" style="top:${300+k*30}px">${b[1]}</button>`).join('')}
