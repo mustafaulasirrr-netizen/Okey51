@@ -322,8 +322,7 @@ export class Room extends DurableObject {
     const s = this.pids.indexOf(a.pid); if (s < 0) return;
     const still = this.ctx.getWebSockets().some((o) => o !== ws && o.readyState === 1 && (o.deserializeAttachment() || {}).pid === a.pid);
     if (still) return;
-    if (this.g.ph == "lobby") { this.g.p.splice(s, 1); this.pids.splice(s, 1); }
-    else this.g.p[s].off = 1;
+    this.g.p[s].off = 1; // bekleme odasında da yerini korur, geri dönünce kaldığı yerden devam eder
     await this.commit(false);
   }
 
@@ -334,6 +333,10 @@ export class Room extends DurableObject {
       if (!this.g) this.g = { ph: "lobby", p: [], n: 1, tot: [], cfg: {} };
       const g = this.g; let s = this.pids.indexOf(pid);
       if (s < 0 && g.ph == "lobby" && g.p.length < 4) { g.p.push({ name: cleanName(m.name) }); this.pids.push(pid); s = g.p.length - 1; }
+      if (s < 0 && g.ph != "lobby") { // oyun başladıysa geç gelen arkadaş bir botun yerine oturur
+        const b = g.p.findIndex((p) => p.bot);
+        if (b >= 0) { const old = g.p[b].name; g.p[b] = { name: cleanName(m.name) }; this.pids[b] = pid; s = b; g.last = g.p[b].name + " oyuna katıldı (" + old + " yerine)."; }
+      }
       if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü."; }
       return this.commit(false);
     }

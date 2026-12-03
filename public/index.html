@@ -309,8 +309,8 @@ async function join(){const nm=($('#nm').value.trim()||'Oyuncu'),rm=($('#rm').va
  idxSet(rm);chatSub();ref.onSnapshot(x=>{if(x.exists){g=JSON.parse(x.data().s);draw()}})}
 function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getItem('okn')||''}catch(e){}
  a.innerHTML=`<div class="bx"><small>Adın</small><input id="nm" value="${n}"><small>Oda kodu (yeni oda için boş bırak)</small><input id="rm" value="" placeholder="Örn. K7M2Q" autocapitalize="characters"><button class="b" data-a="join">Odaya gir</button></div>${rules}`;return}
- const i=mi(),L=g.p.length;let h=`<div class="sc">${g.p.map((p,k)=>`<span class="${g.ph=='play'&&g.t==k?'on':''}">${p.name}<b>${g.tot[k]??0}</b></span>`).join('')}</div>`;
- if(g.ph=='lobby'){h+=`<div class="bx">Oyuncular: ${L}/4. ${i<0?'Oda dolu veya oyun başladı.':'Bekleniyor…'}<br>${i==0?'<button class="b" data-a="start">Oyunu başlat (eksikleri botlar doldurur)</button>':'<small>Oyunu ilk giren başlatır.</small>'}</div>`}
+ const i=mi(),L=g.p.length;let h=`<div class="sc">${g.p.map((p,k)=>`<span class="${g.ph=='play'&&g.t==k?'on':''}">${p.name}${p.id=='me'?' (sen)':''}${p.away?' · bağlantı yok':''}${g.ph=='lobby'&&k==0?' 👑':''}<b>${g.ph=='lobby'?'':g.tot[k]??0}</b></span>`).join('')}</div>`;
+ if(g.ph=='lobby'){h+=`<div class="bx">Oyuncular: ${L}/4. ${i<0?'Oda dolu veya oyun başladı.':'Bekleniyor…'}<br>${i==0?'<button class="b big" data-a="start">Oyunu başlat · '+L+' kişi'+(L<4?' + '+(4-L)+' bot':'')+'</button>'+(L<2?'<br><small>Arkadaşın henüz gelmedi. Davet linkini at, gelince adı burada görünür.</small>':''):'<small>Oyunu ilk giren başlatır.</small>'}</div>`}
  else if(g.ph=='end'){h+=nightHtml()}
  else{const my=g.t==i;h+=`<small>El ${g.n}/11 · destede ${g.pile.length} · düz en az ${nS()} · çift en az ${nP()}${g.sahte?' · <b>2000’lik el</b>':''}</small>`;
   if(g.last)h+=`<br><small>${g.last}</small>`;
@@ -442,7 +442,7 @@ A.addEventListener('click',e=>{const z=e.target.closest('.dz');if(z&&!e.target.c
   if(sp.length<tiles.length){mv.forEach((k,j)=>rack[k]=tiles[j]);return err('Buraya sığmıyor.')}tiles.forEach((t,j)=>rack[sp[j]]=t);sel=[];snd('s');draw();return}
  const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}
 if(a=='jr'){e.stopImmediatePropagation();$('#rm').value=b.dataset.r;join();return}
-if(a=='inv'){e.stopImmediatePropagation();const u=location.origin+'/#'+window.RM;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+window.RM,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}msg='Link kopyalandı: '+u;draw()}return}
+if(a=='inv'){e.stopImmediatePropagation();const u=location.origin+'/?oda='+window.RM;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+window.RM,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}msg='Link kopyalandı: '+u;draw()}return}
 if(a=='vc'){e.stopImmediatePropagation();if(vs){vm=!vm;vs.getAudioTracks().forEach(t=>t.enabled=!vm);draw()}else voice();return}if(a=='sm'){e.stopImmediatePropagation();smh=g.sm.n;draw();return}if(a=='okm'){e.stopImmediatePropagation();okm=!okm;draw();return}if(a=='ss'){e.stopImmediatePropagation();ss=!ss;draw();return}if(a=='sn'||a=='sp'){e.stopImmediatePropagation();autoArr(a=='sp'?'p':'s');return}if(a!='sc')return;e.stopImmediatePropagation();
  const v=rack.filter(t=>t!=null).sort(a=='sc'?(x,y)=>C(x)-C(y)||N(x)-N(y):(x,y)=>N(x)-N(y)||C(x)-C(y));rack=Array(22).fill(null);v.forEach((t,k)=>rack[k]=t);draw()});
 let menu=0;
@@ -533,7 +533,7 @@ const PID=(()=>{let p='';try{p=localStorage.getItem('okpid')||''}catch(e){}if(!/
 const mkCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 me='me';
 function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else err('Bağlantı yok, yeniden bağlanılıyor…')}
-function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',code)}catch(e){}try{history.replaceState(null,'','#'+code)}catch(e){}
+function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',code)}catch(e){}try{history.replaceState(null,'','/?oda='+code)}catch(e){}
  ref=ref||{};if(!g){g={ph:'lobby',p:[],n:1,tot:[],cfg:{}};}draw();
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(code));
  ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name}))};
@@ -555,10 +555,11 @@ work=function(k){const i=mi();if(i<0||g.t!=i||!g.d||sel.length!=1)return;const t
 say=function(t){send({a:'say',t})};
 save=async function(){draw()};botTick=function(){};idxSet=async function(){};chatSub=function(){};
 voice=async function(){err('Sesli konuşma için WhatsApp grup araması kullanın.')};
-loadRooms=async function(){const h=location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g,'');if(h&&$('#rm')&&!$('#rm').value)$('#rm').value=h;
+const urlCode=()=>((new URLSearchParams(location.search).get('oda'))||location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+loadRooms=async function(){const h=urlCode();if(h&&$('#rm')&&!$('#rm').value)$('#rm').value=h;
  if(h&&$('#rm'))$('[data-a=join]').textContent='ODAYA GİR'};
 function NET_INIT(){draw();let n='',r='';try{n=localStorage.getItem('okn')||'';r=localStorage.getItem('okroom')||''}catch(e){}
- const h=location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g,'');if(h&&n&&h==r)connect(h,n);
+ const h=urlCode();if(h&&n&&h==r)connect(h,n);
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&window.RM&&ws&&ws.readyState>1){wsTry=0}});
 NET_INIT();
