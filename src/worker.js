@@ -267,6 +267,8 @@ export class Room extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
+  online(pid) { return this.ctx.getWebSockets().some((o) => o.readyState === 1 && (o.deserializeAttachment() || {}).pid === pid); }
+
   seatOf(ws) { const a = ws.deserializeAttachment() || {}; return a.pid ? this.pids.indexOf(a.pid) : -1; }
 
   view(s) {
@@ -326,7 +328,9 @@ export class Room extends DurableObject {
     const s = this.pids.indexOf(a.pid); if (s < 0) return;
     const still = this.ctx.getWebSockets().some((o) => o !== ws && o.readyState === 1 && (o.deserializeAttachment() || {}).pid === a.pid);
     if (still) return;
-    this.g.p[s].off = 1; // bekleme odasında da yerini korur, geri dönünce kaldığı yerden devam eder
+    if (this.g.ph == "lobby") { // bekleme odasında çıkan yer kaplamasın; geri gelince yeniden eklenir
+      this.g.p.splice(s, 1); this.pids.splice(s, 1);
+    } else this.g.p[s].off = 1; // oyunda yerini korur, geri dönünce kaldığı yerden devam eder
     await this.commit(false);
   }
 
@@ -336,9 +340,21 @@ export class Room extends DurableObject {
       ws.serializeAttachment({ pid });
       if (!this.g) this.g = { ph: "lobby", p: [], n: 1, tot: [], cfg: {} };
       const g = this.g; let s = this.pids.indexOf(pid);
-      if (s < 0 && g.ph == "lobby" && g.p.length < 4) { g.p.push({ name: cleanName(m.name) }); this.pids.push(pid); s = g.p.length - 1; }
-      if (s < 0 && g.ph != "lobby") { // oyun başladıysa geç gelen arkadaş bir botun yerine oturur
-        const b = g.p.findIndex((p) => p.bot);
+      if (s < 0 && g.ph == "lobby") { // aynı isimle başka telefondan/tarayıcıdan gelen: eski kaydının yerine geçer
+        const nm = cleanName(m.name).toLocaleLowerCase("tr");
+        const d = g.p.findIndex((p, k) => p.name.toLocaleLowerCase("tr") == nm && !this.online(this.pids[k]));
+        if (d >= 0) { this.pids[d] = pid; s = d; }
+        else {
+          const x = g.p.length >= 4 ? g.p.findIndex((p, k) => !this.online(this.pids[k])) : -1; // dolu ama bağlı olmayan varsa yerini aç
+          if (x >= 0) { g.p.splice(x, 1); this.pids.splice(x, 1); }
+        }
+        if (s < 0 && g.p.length < 4) { g.p.push({ name: cleanName(m.name) }); this.pids.push(pid); s = g.p.length - 1; }
+      }
+      if (s < 0 && g.ph != "lobby") { // oyun başladıysa geç gelen arkadaş önce aynı isimli boş yere, sonra bota, sonra çıkmış birinin yerine oturur
+        const nm = cleanName(m.name).toLocaleLowerCase("tr"), gone = (k) => !g.p[k].bot && !this.online(this.pids[k]);
+        let b = g.p.findIndex((p, k) => gone(k) && p.name.toLocaleLowerCase("tr") == nm);
+        if (b < 0) b = g.p.findIndex((p) => p.bot);
+        if (b < 0) b = g.p.findIndex((p, k) => gone(k));
         if (b >= 0) { const old = g.p[b].name; g.p[b] = { name: cleanName(m.name) }; this.pids[b] = pid; s = b; g.last = g.p[b].name + " oyuna katıldı (" + old + " yerine)."; }
       }
       if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü."; }
@@ -368,7 +384,7 @@ export class Room extends DurableObject {
     }
     if (m.a == "new") {
       if (g.ph != "end") fail("Oyun henüz bitmedi.");
-      const keep = g.p.map((p, k) => k).filter((k) => !g.p[k].bot);
+      const keep = g.p.map((p, k) => k).filter((k) => !g.p[k].bot && this.online(this.pids[k])); // sadece şu an bağlı olanlar kalır
       this.g = { ph: "lobby", p: keep.map((k) => ({ name: g.p[k].name })), n: 1, tot: [], cfg: g.cfg || {} };
       this.pids = keep.map((k) => this.pids[k]); return this.commit(false);
     }
