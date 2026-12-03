@@ -164,6 +164,7 @@ html.pm .rk .t .cr{font-size:12px;color:#1f9aa8}html.pm .rk .t .sk{font-size:24p
 .bt3.d{left:210px;background:linear-gradient(#ad2a30,#6e1418)}
 html.pm .stg .bt3.c{left:410px;background:linear-gradient(#fff7e8,#ead5b2);color:#4c1b12;border:0;padding:0;font-size:21px}
 .bt3.o{left:610px;background:linear-gradient(#e7783f,#b4461f)}
+.sp3.tg.off{opacity:.6;text-decoration:line-through}
 .bt3.off{opacity:.55;cursor:default}.bt3.c.off{font-size:16px!important}
 .bt3.go{animation:gl 1.4s infinite}@keyframes gl{50%{box-shadow:inset 0 2px 0 #fff6,0 4px 0 #0006,0 0 22px #ffd24a}}
 .ic{top:12px;width:48px;height:44px;border-radius:12px;border:1px solid #a8463f;background:linear-gradient(#7c1e24,#4e0f14);color:#ffe7c4;box-shadow:0 3px 0 #0006;display:grid;place-items:center;padding:0;z-index:8}
@@ -341,12 +342,16 @@ A.addEventListener('click',e=>{const z=e.target.closest('.dz');if(z&&!e.target.c
  const sl=e.target.closest('.sl');if(sl&&!sl.querySelector('.t')){e.stopImmediatePropagation();const s0=+sl.dataset.s,mv=rack.map((t,k)=>t!=null&&sel.includes(t)?k:-1).filter(k=>k>=0);if(!mv.length)return;
   const tiles=mv.map(k=>rack[k]);mv.forEach(k=>rack[k]=null);const sp=[];for(let k=s0;k<22&&sp.length<tiles.length;k++)if(rack[k]==null)sp.push(k);
   if(sp.length<tiles.length){mv.forEach((k,j)=>rack[k]=tiles[j]);return err('Buraya sığmıyor.')}tiles.forEach((t,j)=>rack[sp[j]]=t);sel=[];snd('s');draw();return}
- const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}
+ const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}if(a=='ui'){e.stopImmediatePropagation();uiSet(b.dataset.k);draw();return}
 if(a=='jr'){e.stopImmediatePropagation();$('#rm').value=b.dataset.r;join();return}
 if(a=='inv'){e.stopImmediatePropagation();const u=location.origin+'/?oda='+window.RM;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+window.RM,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}msg='Link kopyalandı: '+u;draw()}return}
 if(a=='vx'){e.stopImmediatePropagation();vLeave();draw();return}if(a=='vc'){e.stopImmediatePropagation();if(vs){vm=!vm;vs.getAudioTracks().forEach(t=>t.enabled=!vm);send({a:'vmute',m:vm?1:0});draw()}else voice();return}if(a=='sm'){e.stopImmediatePropagation();smh=g.sm.n;draw();return}if(a=='okm'){e.stopImmediatePropagation();okm=!okm;draw();return}if(a=='ss'){e.stopImmediatePropagation();ss=!ss;draw();return}if(a=='sn'||a=='sp'){e.stopImmediatePropagation();autoArr(a=='sp'?'p':'s');return}if(a!='sc')return;e.stopImmediatePropagation();
  const v=rack.filter(t=>t!=null).sort(a=='sc'?(x,y)=>C(x)-C(y)||N(x)-N(y):(x,y)=>N(x)-N(y)||C(x)-C(y));rack=Array(22).fill(null);v.forEach((t,k)=>rack[k]=t);draw()});
 let menu=0;
+/* Kişisel ekran ayarları (bu telefonda saklanır): yardımcı düğmeler açılıp kapatılabilir */
+const UIN=[['diz','“Diz” düğmesi'],['cift','“Çifte diz” düğmesi'],['say','Açılış sayacı (Düz / Çift)']];
+let ui=(()=>{try{return Object.assign({diz:1,cift:1,say:1},JSON.parse(localStorage.getItem('okui')||'{}'))}catch(e){return {diz:1,cift:1,say:1}}})();
+const uiSet=k=>{ui[k]=ui[k]?0:1;try{localStorage.setItem('okui',JSON.stringify(ui))}catch(e){}};
 const AVG=['#f0a35e,#a4471f','#6cb0e0,#25507a','#e48ab0,#7a2a52','#9ccc6e,#3d6a22'];
 function avT(k,x,y,d,me_){const p=g.p[k],cur=g.t==k,hum=!p.bot&&!p.away,lt=p.bot?'B'+((p.name.match(/\d+/)||[''])[0]):(p.name.trim()[0]||'?').toLocaleUpperCase('tr');
  return `<div class="av2${cur?' cur':''}${me_?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="left:${x-d/2}px;top:${y-d/2}px;width:${d}px;height:${d}px;--g:linear-gradient(135deg,${AVG[k%4]})"><svg viewBox="0 0 100 100"><circle class="rg" cx="50" cy="50" r="47" ${cur&&hum?'data-tm':''}/></svg><span>${lt}</span>${hum?'<i class="on"></i>':''}${me_&&cur&&hum?'<b class="tm" data-tt></b>':''}</div>`}
@@ -382,11 +387,11 @@ function drawT(){
  <button class="deck${can?' go':''}" ${can?'data-a="draw"':''}>${g.pile.length}</button>
  <div class="gst">${g.ind!=null?tb(g.ind):''}<small>gösterge</small></div>
  ${L>2?prT(tp,310,116,380,48):''}${L>1?prT(lf,286,168,146,72):''}${L>3?prT(rt,568,168,146,72):''}${prT(i,296,250,408,40)}
- ${m>=0?cntT(i):''}<div class="rk" id="rack">${rack.map((t,s)=>`<div class="sl" data-s="${s}">${t!=null?tb(t,sel.includes(t)?'s':''):''}</div>`).join('')}</div>`;
- if(m>=0){h+=`<button class="bt3 d" data-a="sn">Diz</button>`;
+ ${m>=0&&ui.say?cntT(i):''}<div class="rk" id="rack">${rack.map((t,s)=>`<div class="sl" data-s="${s}">${t!=null?tb(t,sel.includes(t)?'s':''):''}</div>`).join('')}</div>`;
+ if(m>=0){if(ui.diz)h+=`<button class="bt3 d" data-a="sn">Diz</button>`;
   h+=!my?`<button class="bt3 c off">Sıra: ${g.p[g.t].name}</button>`:!g.d?`<button class="bt3 c go" data-a="draw">Taş Çek</button>`:`<button class="bt3 c" data-a="open">${g.o[i]?'Per Koy':'Aç'}</button>`;
   h+=my&&g.d?`<button class="bt3 o" data-a="disc">${g.h[i].length==1?'Bitir':'At'}</button>`:`<button class="bt3 o off">At</button>`;
-  const sp=[['ss','Skor tabelası',ss],['sp','Çifte diz']];
+  const sp=[['ss','Skor tabelası',ss]];if(ui.cift)sp.push(['sp','Çifte diz']);
   if(my&&g.d&&g.o[i]&&CF().okal)sp.push(['okm',okm?'Okey al: açık':'Okey al',okm]);
   if(my&&g.d&&g.dd!=null&&!g.ly)sp.push(['ub','Taşı geri bırak']);
   h+=sp.map((b,k)=>`<button class="sp2${b[2]?' on':''}" data-a="${b[0]}" style="top:${300+k*30}px">${b[1]}</button>`).join('')}
@@ -398,7 +403,7 @@ function drawT(){
  let md='';
  if(g.sm&&smh!=g.sm.n)md=smHtml();
  else if(ss)md=`<h3>Skor tabelası</h3>${histTable()}<p>Bu elde yazılan: ${g.p.map((p,k)=>p.name+' '+g.pen[k]).join(' · ')}</p><button class="sp3" data-a="ss">Kapat</button>`;
- else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
+ else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br><p class="rl" style="margin:8px 0 0">Ekranda görünsün (sadece senin telefonunda):</p>${UIN.map(([k,n])=>`<button class="sp3 tg${ui[k]?'':' off'}" data-a="ui" data-k="${k}">${ui[k]?'✓':'✗'} ${n}</button>`).join('')}<br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
  if(md)h+=`<div class="shd"></div><div class="mdl">${md}</div>`;
  A.innerHTML=`<div class="stg${okm?' okm':''}" id="stg">${h}</div>`;fitStage();tick();
  const mine=my&&!g.d;if(mine&&!wasM){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}wasM=mine;document.title=mine?'● Sıra sende - 51 Okey':'51 Okey'}
