@@ -72,7 +72,9 @@ function deal() {
   g.ind = a.pop();
   { const k = K(g.ind); g.ok = k == 52 ? -1 : ((k / 13) | 0) * 13 + ((k % 13) + 1) % 13; }
   g.pile = a; g.ds = g.p.map(() => []); g.tb = []; g.o = g.p.map(() => 0); g.os = g.p.map(() => "");
-  g.pen = g.p.map(() => 0); g.cats = g.cats || {}; g.sahte = g.ok < 0 ? 1 : 0;
+  g.pen = g.p.map(() => 0); g.sahte = g.ok < 0 ? 1 : 0;
+  // Renk değerleri her elde baştan belirlenir: göstergenin rengi 1000, diğerleri açıldıkça sırayla 800, 600, 1000.
+  g.cats = g.sahte ? {} : { [C(g.ind)]: CAT[0] };
   g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.ph = "play";
 }
 function next() { if (G.n >= 11) G.ph = "end"; else { G.n++; deal(); } }
