@@ -134,3 +134,14 @@ test("el arasında hamle yapılamaz, süre dolunca yeni el dağıtılır", async
   assert.equal(room.g.ph, "play");
   assert.equal(room.g.n, 2);
 });
+
+test("yeni elde karıştırma animasyonu bitene kadar süre işlemez, bot da beklemez hamle yapmaz", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali");
+  let alarmAt = 0; room.ctx.storage.setAlarm = async (t) => { alarmAt = t; };
+  await send(a, { a: "start" });
+  assert.ok(room.g.gr > Date.now() + 1500);
+  assert.equal(room.g.ts, room.g.gr, "ilk oyuncunun sayacı animasyondan sonra başlar");
+  room.g.t = 1; await room.schedule();
+  assert.ok(alarmAt >= room.g.gr, "bot animasyon bitmeden oynamaz");
+});

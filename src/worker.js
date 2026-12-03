@@ -86,7 +86,7 @@ export class Room extends DurableObject {
   }
 
   async commit(stamp = true) {
-    if (this.g && stamp) this.g.ts = Date.now();
+    if (this.g && stamp) { this.g.ts = Date.now(); if (this.g.gr && this.g.ts < this.g.gr) this.g.ts = this.g.gr; }
     this.record();
     await this.ctx.storage.put({ g: this.g, pids: this.pids, chat: this.chat, st: this.st });
     this.sendAll(true);
@@ -98,7 +98,7 @@ export class Room extends DurableObject {
     if (g && g.ph == "ara") { await this.ctx.storage.setAlarm(g.au || Date.now()); return; } // el arası bitince yeni el
     if (!g || g.ph != "play") { await this.ctx.storage.deleteAlarm(); return; }
     useGame(g); const p = g.p[g.t];
-    const at = p.bot || p.away || p.off ? Date.now() + 900 : (g.ts || Date.now()) + CF().tl * 1000 + 300;
+    const at = p.bot || p.away || p.off ? Math.max(Date.now() + 900, (g.gr || 0) + 400) : (g.ts || Date.now()) + CF().tl * 1000 + 300;
     await this.ctx.storage.setAlarm(at);
   }
 

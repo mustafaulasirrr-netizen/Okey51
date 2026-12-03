@@ -176,6 +176,30 @@ html.pm .stg .bt3.c{left:410px;background:linear-gradient(#fff7e8,#ead5b2);color
 @keyframes deal{from{transform:translateY(-160px) scale(.6) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes bump{30%{transform:translateY(-4px) scale(1.06)}100%{transform:none}}
 @keyframes arIn{from{transform:translateY(18px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.fxs{background:none!important}
+.shf-pit{left:400px;top:120px;width:200px;height:150px;border-radius:50%;background:radial-gradient(#1a0508,#3d0c12 60%,transparent 72%);animation:shPit 2.3s ease both}
+@keyframes shPit{0%{transform:scale(.2);opacity:0}12%{transform:scale(1);opacity:1}78%{opacity:1}100%{opacity:0}}
+.shf-t{left:0;top:0;width:18px;height:26px;margin:-13px 0 0 -9px;border-radius:3px;background:linear-gradient(#fffaf0,#e6d8b6);box-shadow:0 1px 0 #b49a6a,0 2px 4px #0007;
+ animation:shT .55s cubic-bezier(.3,.6,.4,1) var(--d) both,shSink .35s ease-in .95s forwards}
+@keyframes shT{0%{transform:translate(var(--x0),var(--y0)) rotate(0);opacity:0}20%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:1}}
+@keyframes shSink{to{transform:translate(500px,195px) rotate(var(--r)) scale(.2);opacity:0}}
+.shf-lid{left:410px;top:130px;width:180px;height:130px;animation:shSpin 2.3s cubic-bezier(.5,0,.5,1) both}
+.shf-lid b{position:absolute;top:0;width:90px;height:130px;background:radial-gradient(circle at 100% 50%,#c4813d,#8a4a1e 70%,#5b2a10);box-shadow:inset 0 0 0 3px #e2a86155,0 6px 14px #000a}
+.shf-lid b.l{left:0;border-radius:90px 0 0 90px / 65px 0 0 65px;animation:shL 2.3s cubic-bezier(.5,0,.3,1) both}
+.shf-lid b.r{right:0;border-radius:0 90px 90px 0 / 0 65px 65px 0;animation:shR 2.3s cubic-bezier(.5,0,.3,1) both;background:radial-gradient(circle at 0 50%,#c4813d,#8a4a1e 70%,#5b2a10)}
+.shf-lid span{position:absolute;left:66px;top:41px;width:48px;height:48px;border-radius:50%;background:conic-gradient(#ffd27a,#b4461f,#ffd27a,#b4461f,#ffd27a);box-shadow:0 0 12px #ffd27a88;animation:shHub 2.3s both}
+@keyframes shL{0%,36%{transform:translateX(-170px);opacity:0}48%,66%{transform:none;opacity:1}75%,100%{transform:translateX(-30px) scale(.5);opacity:0}}
+@keyframes shR{0%,36%{transform:translateX(170px);opacity:0}48%,66%{transform:none;opacity:1}75%,100%{transform:translateX(30px) scale(.5);opacity:0}}
+@keyframes shHub{0%,44%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1);opacity:1}66%{transform:scale(1) rotate(540deg);opacity:1}74%,100%{transform:scale(0) rotate(720deg);opacity:0}}
+@keyframes shSpin{0%,48%{transform:rotate(0)}66%{transform:rotate(200deg)}100%{transform:rotate(200deg)}}
+@keyframes rise{from{transform:translateY(46px) scaleY(.2);opacity:0;filter:brightness(.4)}70%{opacity:1}to{transform:none;opacity:1;filter:none}}
+@keyframes riseS{from{clip-path:inset(100% 0 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes rise2{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.t.rise{animation:rise .42s cubic-bezier(.2,.8,.3,1) var(--d) both}
+.bkt.rise,.bkl.rise,.bkr.rise{animation:riseS .5s ease-out var(--d) both}
+.deck.rise2,.gst.rise2{animation:rise2 .35s ease-out var(--d) both}
+@media (prefers-reduced-motion:reduce){#fx{display:none}.t.rise,.bkt.rise,.bkl.rise,.bkr.rise,.deck.rise2,.gst.rise2{animation:none}}
 .t.fly{animation:fly .42s cubic-bezier(.2,.8,.3,1) both;z-index:30;position:relative}
 .t.pop{animation:pop .38s ease-out both}
 .t.deal{animation:deal .38s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d,0ms)}
@@ -391,7 +415,7 @@ const SPK=m=>`<svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5v-14L7 9.5z" fil
 const GEAR='<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M13.6 2.5l.4 2.4a7.6 7.6 0 0 1 1.9 1.1l2.3-.9 1.6 2.8-1.9 1.6a7.6 7.6 0 0 1 0 2.2l1.9 1.6-1.6 2.8-2.3-.9a7.6 7.6 0 0 1-1.9 1.1l-.4 2.4h-3.2l-.4-2.4a7.6 7.6 0 0 1-1.9-1.1l-2.3.9-1.6-2.8 1.9-1.6a7.6 7.6 0 0 1 0-2.2L4.2 8.9l1.6-2.8 2.3.9A7.6 7.6 0 0 1 10 5.9l.4-2.4zM12 15.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z"/></svg>';
 function fitStage(){const st=document.getElementById('stg');if(!st)return;const W=innerWidth,H=innerHeight,rot=W<H,w=rot?H:W,h=rot?W:H;st.style.setProperty('--s',Math.min(w/1000,h/500));st.style.setProperty('--r',rot?'90deg':'0deg')}
 function tick(){if(!g||!document.documentElement.classList.contains('pm'))return;
- if(g.ph=='ara'){const now=Date.now(),st=now<(g.at||0)?1:2;if(st!=araSt)return draw();const cd=Math.max(0,Math.ceil(((st==1?g.at:g.au)-now)/1000));document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=cd);return}const T=CF().tl,r=Math.max(0,T-(Date.now()-(g.ts||Date.now()))/1000);
+ if(g.ph=='ara'){const now=Date.now(),st=now<(g.at||0)?1:2;if(st!=araSt)return draw();const cd=Math.max(0,Math.ceil(((st==1?g.at:g.au)-now)/1000));document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=cd);return}const T=CF().tl,r=Math.min(T,Math.max(0,T-(Date.now()-(g.ts||Date.now()))/1000));
  document.querySelectorAll('[data-tm]').forEach(c=>c.style.strokeDashoffset=(295.3*(1-r/T)).toFixed(1));const sc=Math.ceil(r);document.querySelectorAll('[data-tt]').forEach(b=>b.textContent=String(sc/60|0).padStart(2,'0')+':'+String(sc%60).padStart(2,'0'));
  /* Süre bitmek üzere: son 5 saniyede her saniye bip, 5'te titreşim, sayaç kırmızı yanıp söner */
  const mine=g.ph=='play'&&g.t==mi(),hot=mine&&sc<=5&&sc>0;document.querySelectorAll('.av2.me').forEach(e=>e.classList.toggle('hurry',hot));
@@ -400,14 +424,36 @@ setInterval(tick,250);
 /* Animasyonlar: önceki çizimle karşılaştırılır, sadece yeni olan canlandırılır.
    Atılan taş atanın tarafından yere kayar, çekilen taş ıstakada belirir, yeni elde taşlar sırayla dağılır,
    masaya inen taşlar zıplar, deste sayısı değişince deste hafifçe sallanır. */
-let aPrev=null;
+let aPrev=null,shT=0;
+/* Otomatik masa gibi karıştırma: taşlar ortaya dökülür, kapak kapanıp döner, açılınca taşlar
+   her oyuncunun önünde masanın altından yükselir. Masa her güncellemede yeniden çizildiği için
+   sahne ayrı bir katmanda oynar. Toplam ~2 sn. */
+const SH_MS=2300,SH_RISE=1450;
+function shuffleFx(){shT=Date.now();const old=document.getElementById('fx');if(old)old.remove();
+ const st=document.getElementById('stg');if(!st)return;
+ const src=[[500,330],[500,70],[215,165],[785,165]],tl=[];
+ for(let k=0;k<52;k++){const [sx,sy]=src[k%4],a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random())*58;
+  tl.push(`<i class="shf-t" style="--x0:${sx+(Math.random()-.5)*160}px;--y0:${sy+(Math.random()-.5)*30}px;--x1:${500+Math.cos(a)*rr*1.35}px;--y1:${195+Math.sin(a)*rr*.8}px;--r:${(Math.random()*160-80)|0}deg;--d:${(Math.random()*380)|0}ms"></i>`)}
+ const fx=document.createElement('div');fx.id='fx';
+ fx.innerHTML=`<div class="stg fxs" style="--s:${st.style.getPropertyValue('--s')};--r:${st.style.getPropertyValue('--r')}"><div class="shf-pit"></div>${tl.join('')}<div class="shf-lid"><b class="l"></b><b class="r"></b><span></span></div></div>`;
+ document.body.appendChild(fx);setTimeout(()=>fx.remove(),SH_MS+100);shSnd()}
+function riseAll(st){const el=Date.now()-shT,dl=k=>(SH_RISE+k-el)+'ms';
+ st.querySelectorAll('#rack .t').forEach((t,k)=>{t.classList.remove('deal');t.style.setProperty('--d',dl(k*35));t.classList.add('rise')});
+ st.querySelectorAll('.bkt,.bkl,.bkr').forEach((b,k)=>{b.style.setProperty('--d',dl(k*90));b.classList.add('rise')});
+ st.querySelectorAll('.deck,.gst').forEach(b=>{b.style.setProperty('--d',dl(250));b.classList.add('rise2')})}
+function shSnd(){if(mu)return;for(let k=0;k<12;k++)setTimeout(()=>snd('t'),40+Math.random()*560);
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();const t=ac.currentTime+.75,o=ac.createOscillator(),gn=ac.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(140,t+.3);o.frequency.linearRampToValueAtTime(60,t+.6);
+  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=400;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.08,t+.08);gn.gain.exponentialRampToValueAtTime(.0001,t+.62);
+  o.connect(f);f.connect(gn);gn.connect(ac.destination);o.start(t);o.stop(t+.65)}catch(e){}}
 function anim(){const st=document.getElementById('stg');if(!st||!g.ds)return;const m=mi(),i=Math.max(0,m);
  const cur={id:window.RM+'/'+g.n+'/'+(g.hist||[]).length,ph:g.ph,ds:g.ds.map(d=>d.length),top:g.ds.map(d=>d.at(-1)),pc:g.pile.length,
   rk:new Set(m>=0?g.h[i]:[]),tb:new Set(g.tb.flatMap(p=>p.a))};
  const old=aPrev;aPrev=cur;if(!old||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const play=(el,c,vars)=>{if(!el)return;if(vars)for(const k in vars)el.style.setProperty(k,vars[k]);el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
  if(cur.ph=='play'&&(old.ph!='play'||old.id!=cur.id)){ // yeni el: taşlar ıstakaya dağılır
-  st.querySelectorAll('#rack .t').forEach((t,k)=>play(t,'deal',{'--d':(k*45)+'ms'}));return}
+  shuffleFx();riseAll(st);return}
+ if(Date.now()<shT+SH_MS)riseAll(st); // karıştırma sürerken yeniden çizimde de taşlar yükselmeye devam etsin
  if(cur.ph!='play')return;
  const ctr=el=>{let x=el.offsetWidth/2,y=el.offsetHeight/2;for(let e=el;e&&e!==st;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}return [x,y]};
  g.ds.forEach((d,k)=>{if(cur.ds[k]>old.ds[k]&&cur.top[k]!=null&&cur.top[k]!==old.top[k]){
