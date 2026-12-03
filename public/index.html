@@ -218,9 +218,9 @@ function ev(ts){const n=ts.length;if(n<3)return null;const rs=ts.filter(x=>!J(x)
 function pv(a){const[x,y]=a;if(J(x)&&J(y))return 0;if(J(x))return N(y);if(J(y))return N(x);return N(x)==N(y)&&C(x)==C(y)?N(x):0}
 function deal(){const a=[...Array(106).keys()];for(let i=105;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
  const n=g.p.length,s=(g.n-1)%n;g.h=g.p.map((_,i)=>a.splice(0,i==s?15:14));g.ind=a.pop();{const k=K(g.ind);g.ok=k==52?-1:(k/13|0)*13+(k%13+1)%13}g.pile=a;g.ds=g.p.map(()=>[]);g.tb=[];g.o=g.p.map(()=>0);g.os=g.p.map(()=>'');g.pen=g.p.map(()=>0);
- g.sahte=g.ok<0?1:0;g.cats=g.sahte?{}:{[C(g.ind)]:CAT[0]};g.tS=16.99;g.tP=25.5;g.t=s;g.d=1;g.dd=null;g.lk=null;g.ph='play';sel=[];stg=[]}
+ g.sahte=g.ok<0?1:0;g.cats=g.cats||{};if(!g.sahte&&g.cats[C(g.ind)]===undefined)g.cats[C(g.ind)]=CAT[Object.keys(g.cats).length];g.tS=16.99;g.tP=25.5;g.t=s;g.d=1;g.dd=null;g.lk=null;g.ph='play';sel=[];stg=[]}
 const next=()=>{if(g.n>=11)g.ph='end';else{g.n++;deal()}};
-function fin(w,t){const cat=g.sahte?2000:g.n==11?1000:(g.cats[C(t)]||1000);
+function fin(w,t){const cat=g.sahte?2000:g.n==11?1000:(g.cats[C(g.ind)]||1000);
  const x=(g.o.some((o,k)=>k!=w&&o)?1:2)*(g.o[w]=='p'?2:1)*(J(t)?2:1);
  const rows=g.p.map((p,k)=>{const ex=g.pen[k];let base=0,left=0;if(k!=w){left=g.h[k].reduce((s,y)=>s+(J(y)?25:N(y)),0);base=(g.o[k]?left*cat/100:cat)*x}else base=-cat/4;return{n:p.name,o:g.o[k]?1:0,left,base,ex,tot:ex+base}});
  rows.forEach((r,k)=>g.pen[k]=r.tot);g.sm={n:g.n,w:g.p[w].name,cat,x,rows};(g.hist=g.hist||[]).push({n:g.n,w,rows:rows.map(r=>r.tot)});g.p.forEach((_,k)=>g.tot[k]+=g.pen[k]);
@@ -258,7 +258,6 @@ function doOpen(i){const h=g.h[i],pers=stg.filter(x=>x.length>2),prs=stg.filter(
  else{if(prs.some(x=>!pv(x)))return err('Geçersiz çift var.');
   const S=[...new Set(prs.map(pv))].reduce((s,x)=>s+x,0);if(!op){if(S<=g.tP)return err(`Çift açılış en az ${nP()}, seninki ${S}.`);g.tP=S;g.tS=Math.max(g.tS,S*2/3);(g.os=g.os||[])[i]=S+' çift'}}
  if(!op&&g.dd!=null&&CF().sol10){const q=(i+g.p.length-1)%g.p.length,c=(J(g.dd)?25:N(g.dd))*10;g.pen[q]+=c;g.last=g.p[q].name+' için '+c+' ceza yazıldı (açmadan alınan taş).'}
- tiles.forEach(t=>{if(!J(t)&&g.cats[C(t)]===undefined)g.cats[C(t)]=CAT[Object.keys(g.cats).length]});
  stg.forEach(a=>g.tb.push({o:i,t:ty,a}));g.h[i]=h.filter(t=>!tiles.includes(t));g.o[i]=ty;g.ly=1;stg=[];sel=[];save()}
 function wsl(p){const ws=p.a.filter(J),rs=p.a.filter(t=>!J(t));if(!ws.length||!rs.length)return[];if(p.t=='p')return ws.map(w=>({w,n:N(rs[0]),cs:[C(rs[0])]}));
  const nn=new Set(rs.map(N)),cc=new Set(rs.map(C));
@@ -464,11 +463,11 @@ function drawT(){
  const L=g.p.length,m=mi(),i=Math.max(0,m),my=m>=0&&g.t==i,can=my&&!g.d,hide=stg.flat(),vis=m>=0?g.h[i].filter(t=>!hide.includes(t)):[];
  rack=rack.map(t=>t!=null&&vis.includes(t)?t:null);vis.forEach(t=>{if(!rack.includes(t))rack[rack.indexOf(null)]=t});
  const R=k=>(i+k)%L,rt=R(1),tp=R(2),lf=R(L-1),bk=k=>'<i></i>'.repeat(g.h[k].length);
- const chips=[0,1,2,3].map(c=>{const v=g.sahte?2000:g.n==11?1000:g.cats&&g.cats[c]!==undefined?g.cats[c]:'?';return `<span class="ch"><i style="background:${['#d8323a','#2f73c9','#2a2a2a','#f0a020'][c]}"></i>${v}</span>`}).join('');
+ const chips=[0,1,2,3].map(c=>{const v=g.cats&&g.cats[c]!==undefined?g.cats[c]:'?';return `<span class="ch"><i style="background:${['#d8323a','#2f73c9','#2a2a2a','#f0a020'][c]}"></i>${v}</span>`}).join('');
  const okT=g.ok>=0?`Okey <button class="t c${g.ok/13|0}">${g.ok%13+1}</button>`:'Okey: diğer sahte';
  let si='';
  let h=`<div class="felt" style="z-index:1"></div>
- <div class="inf"><b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''}<br>${chips} ${okT}${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
+ <div class="inf"><b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''}<br>${chips} · Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b> ${okT}${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
  <button class="ic" data-a="chat" style="left:828px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:884px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:940px" aria-label="Ayarlar">${GEAR}</button>
  ${L>2?avT(tp,432,42,62)+npT(tp,'l tp','left:452px;top:27px')+`<div class="bkt">${bk(tp)}</div>`:''}
  ${L>1?avT(lf,60,162,64)+npT(lf,'l','left:80px;top:182px;max-width:150px')+`<div class="bkl">${bk(lf)}</div>`:''}

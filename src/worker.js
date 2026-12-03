@@ -73,13 +73,15 @@ function deal() {
   { const k = K(g.ind); g.ok = k == 52 ? -1 : ((k / 13) | 0) * 13 + ((k % 13) + 1) % 13; }
   g.pile = a; g.ds = g.p.map(() => []); g.tb = []; g.o = g.p.map(() => 0); g.os = g.p.map(() => "");
   g.pen = g.p.map(() => 0); g.sahte = g.ok < 0 ? 1 : 0;
-  // Renk değerleri her elde baştan belirlenir: göstergenin rengi 1000, diğerleri açıldıkça sırayla 800, 600, 1000.
-  g.cats = g.sahte ? {} : { [C(g.ind)]: CAT[0] };
+  // Renk değeri göstergeden belirlenir ve 11 el boyunca kalır: gösterge olarak ilk gelen renk 1000,
+  // ikinci gelen 800, üçüncü 600, hiç gelmemiş/son renk 1000. O elin değeri göstergenin rengine göre.
+  g.cats = g.cats || {};
+  if (!g.sahte && g.cats[C(g.ind)] === undefined) g.cats[C(g.ind)] = CAT[Object.keys(g.cats).length];
   g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.ph = "play";
 }
 function next() { if (G.n >= 11) G.ph = "end"; else { G.n++; deal(); } }
 function fin(w, t) {
-  const g = G, cat = g.sahte ? 2000 : g.n == 11 ? 1000 : g.cats[C(t)] || 1000;
+  const g = G, cat = g.sahte ? 2000 : g.n == 11 ? 1000 : g.cats[C(g.ind)] || 1000;
   const x = (g.o.some((o, k) => k != w && o) ? 1 : 2) * (g.o[w] == "p" ? 2 : 1) * (J(t) ? 2 : 1);
   const rows = g.p.map((p, k) => {
     const ex = g.pen[k]; let base = 0, left = 0;
@@ -137,7 +139,6 @@ function doOpen(i, stg) {
     const q = (i + g.p.length - 1) % g.p.length, c = (J(g.dd) ? 25 : N(g.dd)) * 10;
     g.pen[q] += c; g.last = g.p[q].name + " için " + c + " ceza yazıldı (açmadan alınan taş).";
   }
-  tiles.forEach((t) => { if (!J(t) && g.cats[C(t)] === undefined) g.cats[C(t)] = CAT[Object.keys(g.cats).length]; });
   stg.forEach((a) => g.tb.push({ o: i, t: ty, a }));
   g.h[i] = h.filter((t) => !tiles.includes(t)); g.o[i] = ty; g.ly = 1;
 }
