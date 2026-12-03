@@ -18,6 +18,8 @@ const fm = (v) => { const m = Math.floor(v + 1e-9), y = Math.round((v - m) * 3);
 const nS = () => fm(Math.floor(G.tS * 3 + 1e-9) / 3 + 1 / 3);
 const nP = () => Math.floor(G.tP) + 1;
 const fail = (m) => { throw new Error(m); };
+// Elde yazılan ek cezayı nedeniyle kaydet (skor tabelasında kişi kişi gösterilir).
+const addPen = (k, c, why) => { G.pen[k] += c; (G.pl = G.pl || []).push({ k, c, w: why }); };
 
 function mk(a) {
   let b = null;
@@ -55,7 +57,7 @@ function deal(deck) { // deck: sınamalar için önceden dizilmiş taşlar (yoks
   g.ind = a.pop();
   { const k = K(g.ind); g.ok = k == 52 ? -1 : ((k / 13) | 0) * 13 + ((k % 13) + 1) % 13; }
   g.pile = a; g.ds = g.p.map(() => []); g.tb = []; g.o = g.p.map(() => 0); g.os = g.p.map(() => "");
-  g.pen = g.p.map(() => 0); g.sahte = g.ok < 0 ? 1 : 0;
+  g.pen = g.p.map(() => 0); g.pl = []; g.sahte = g.ok < 0 ? 1 : 0;
   // Renk değeri göstergeden belirlenir ve 11 el boyunca kalır: gösterge olarak ilk gelen renk 1000,
   // ikinci gelen 800, üçüncü 600, hiç gelmemiş/son renk 1000. O elin değeri göstergenin rengine göre.
   g.cats = g.cats || {};
@@ -77,7 +79,8 @@ function score(w, t) {
   });
   rows.forEach((r, k) => (g.pen[k] = r.tot));
   g.sm = { n: g.n, w: w < 0 ? null : g.p[w].name, cat, x, rows };
-  (g.hist = g.hist || []).push({ n: g.n, w, rows: rows.map((r) => r.tot) });
+  (g.hist = g.hist || []).push({ n: g.n, w, rows: rows.map((r) => r.tot), cat, x, sahte: g.sahte, ind: g.ind,
+    d: rows.map((r, k) => ({ o: g.o[k] || 0, l: r.left, b: r.base, e: r.ex })), pl: (g.pl || []).slice() });
   g.p.forEach((_, k) => (g.tot[k] += g.pen[k]));
   return { cat, x };
 }
@@ -96,7 +99,7 @@ function discard(i, t) {
   const g = G, h = g.h[i];
   h.splice(h.indexOf(t), 1); g.lk = null;
   // İşlek taş: 500 ceza yazılır, taş yerde kalır ve sonraki oyuncu onu alamaz, desteden çeker.
-  if (CF().isl && g.tb.some((p) => okPer(p, t))) { g.pen[i] += 500; g.lk = t; g.last = g.p[i].name + " işlek taş attı: 500 ceza. Taş yerde kalır, alınamaz."; }
+  if (CF().isl && g.tb.some((p) => okPer(p, t))) { addPen(i, 500, "işlek taş attı"); g.lk = t; g.last = g.p[i].name + " işlek taş attı: 500 ceza. Taş yerde kalır, alınamaz."; }
   g.ds[i].push(t); g.d = 0; g.dd = null; g.wk = {};
   if (!h.length) fin(i, t); else g.t = (i + 1) % g.p.length;
 }
@@ -126,7 +129,7 @@ function doOpen(i, stg) {
   }
   if (!op && g.dd != null && CF().sol10) {
     const q = (i + g.p.length - 1) % g.p.length, c = (J(g.dd) ? 25 : N(g.dd)) * 10;
-    g.pen[q] += c; g.last = g.p[q].name + " için " + c + " ceza yazıldı (açmadan alınan taş).";
+    addPen(q, c, g.p[i].name + " aldığı taşla açtı"); g.last = g.p[q].name + " için " + c + " ceza yazıldı (açmadan alınan taş).";
   }
   stg.forEach((a) => g.tb.push({ o: i, t: ty, a }));
   g.h[i] = h.filter((t) => !tiles.includes(t)); g.o[i] = ty; g.ly = 1;
@@ -154,7 +157,7 @@ function work(i, k, t) {
   const wc = (g.wk || {})[k] || 0;
   if (CF().lim2 && wc >= 2) fail("Bir pere bir turda en fazla 2 taş işlenebilir, fazlası sonraki tura kalsın.");
   (g.wk = g.wk || {})[k] = wc + 1;
-  if (p.o != i && CF().per10) { const c = (J(t) ? 25 : N(t)) * 10; g.pen[p.o] += c; g.last = g.p[p.o].name + " için " + c + " ceza yazıldı (perine taş işlendi)."; }
+  if (p.o != i && CF().per10) { const c = (J(t) ? 25 : N(t)) * 10; addPen(p.o, c, "perine " + g.p[i].name + " işledi"); g.last = g.p[p.o].name + " için " + c + " ceza yazıldı (perine taş işlendi)."; }
   p.a.push(t); g.h[i].splice(g.h[i].indexOf(t), 1); g.ly = 1;
 }
 function swapW(i, k, t) {
@@ -165,7 +168,7 @@ function swapW(i, k, t) {
   const sl = wsl(p).find((s) => !J(t) && N(t) == s.n && s.cs.includes(C(t)));
   if (!sl) fail("Bu taş perdeki okeyin yerine geçmiyor.");
   p.a[p.a.indexOf(sl.w)] = t; const h = g.h[i]; h.splice(h.indexOf(t), 1); h.push(sl.w);
-  const c = sl.n * 10; if (p.o != i) g.pen[p.o] += c;
+  const c = sl.n * 10; if (p.o != i) addPen(p.o, c, "perinden " + g.p[i].name + " okey aldı");
   g.last = g.p[i].name + " okeyi aldı" + (p.o != i ? ", " + g.p[p.o].name + " için " + c + " ceza yazıldı." : " (kendi perinden, ceza yok).");
   g.ly = 1;
 }

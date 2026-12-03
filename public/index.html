@@ -164,6 +164,8 @@ html.pm .rk .t .cr{font-size:12px;color:#1f9aa8}html.pm .rk .t .sk{font-size:24p
 .bt3.d{left:210px;background:linear-gradient(#ad2a30,#6e1418)}
 html.pm .stg .bt3.c{left:410px;background:linear-gradient(#fff7e8,#ead5b2);color:#4c1b12;border:0;padding:0;font-size:21px}
 .bt3.o{left:610px;background:linear-gradient(#e7783f,#b4461f)}
+.stb{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.stb button{border:1px solid #a8463f;background:#4e0f14;color:#f3c9a8;border-radius:16px;padding:5px 12px;font:700 13px 'Baloo 2',sans-serif;cursor:pointer}.stb button.on{background:linear-gradient(#e7783f,#b4461f);color:#fff;border-color:#f3a06a}
+.sb.hs td small,.sb.hs th small{display:block;font-size:10px;font-weight:500;opacity:.75;line-height:1.15}.sb.hs tr.cur td{color:#ffd9a0;font-style:italic}.sb.hs tr.tt td{border-top:2px solid #e8b84a}.sb .wn{color:#7dff9d}
 .tg.off{opacity:.6;text-decoration:line-through}.tg[disabled]{cursor:default}
 .bt3.off{opacity:.55;cursor:default}.bt3.c.off{font-size:16px!important}
 .bt3.go{animation:gl 1.4s infinite}@keyframes gl{50%{box-shadow:inset 0 2px 0 #fff6,0 4px 0 #0006,0 0 22px #ffd24a}}
@@ -342,7 +344,7 @@ A.addEventListener('click',e=>{const z=e.target.closest('.dz');if(z&&!e.target.c
  const sl=e.target.closest('.sl');if(sl&&!sl.querySelector('.t')){e.stopImmediatePropagation();const s0=+sl.dataset.s,mv=rack.map((t,k)=>t!=null&&sel.includes(t)?k:-1).filter(k=>k>=0);if(!mv.length)return;
   const tiles=mv.map(k=>rack[k]);mv.forEach(k=>rack[k]=null);const sp=[];for(let k=s0;k<22&&sp.length<tiles.length;k++)if(rack[k]==null)sp.push(k);
   if(sp.length<tiles.length){mv.forEach((k,j)=>rack[k]=tiles[j]);return err('Buraya sığmıyor.')}tiles.forEach((t,j)=>rack[sp[j]]=t);sel=[];snd('s');draw();return}
- const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}if(a=='ui'){e.stopImmediatePropagation();if(mi()!=0)return;const k=b.dataset.k;send({a:'ui',k,v:CF()[k]?0:1});return}
+ const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}if(a=='st'){e.stopImmediatePropagation();sst=b.dataset.k=='g'?'g':+b.dataset.k;draw();return}if(a=='ui'){e.stopImmediatePropagation();if(mi()!=0)return;const k=b.dataset.k;send({a:'ui',k,v:CF()[k]?0:1});return}
 if(a=='jr'){e.stopImmediatePropagation();$('#rm').value=b.dataset.r;join();return}
 if(a=='inv'){e.stopImmediatePropagation();const u=location.origin+'/?oda='+window.RM;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+window.RM,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}msg='Link kopyalandı: '+u;draw()}return}
 if(a=='vx'){e.stopImmediatePropagation();vLeave();draw();return}if(a=='vc'){e.stopImmediatePropagation();if(vs){vm=!vm;vs.getAudioTracks().forEach(t=>t.enabled=!vm);send({a:'vmute',m:vm?1:0});draw()}else voice();return}if(a=='sm'){e.stopImmediatePropagation();smh=g.sm.n;draw();return}if(a=='okm'){e.stopImmediatePropagation();okm=!okm;draw();return}if(a=='ss'){e.stopImmediatePropagation();ss=!ss;draw();return}if(a=='sn'||a=='sp'){e.stopImmediatePropagation();autoArr(a=='sp'?'p':'s');return}if(a!='sc')return;e.stopImmediatePropagation();
@@ -401,7 +403,7 @@ function drawT(){
  if(chp&&m>=0)h+=`<div class="qm">${QM.map((t,k)=>`<button data-a="say" data-m="${k}">${t}</button>`).join('')}</div>`;
  let md='';
  if(g.sm&&smh!=g.sm.n)md=smHtml();
- else if(ss)md=`<h3>Skor tabelası</h3>${histTable()}<p>Bu elde yazılan: ${g.p.map((p,k)=>p.name+' '+g.pen[k]).join(' · ')}</p><button class="sp3" data-a="ss">Kapat</button>`;
+ else if(ss)md=`<h3>Skor tabelası</h3>${histTable()}<button class="sp3" data-a="ss">Kapat</button>`;
  else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br>${uiHtml('sp3')}<br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
  if(md)h+=`<div class="shd"></div><div class="mdl">${md}</div>`;
  A.innerHTML=`<div class="stg${okm?' okm':''}" id="stg">${h}</div>`;fitStage();tick();
@@ -415,7 +417,23 @@ const CF=()=>Object.assign({tl:30,isl:1,per10:1,sol10:1,lim2:1,okal:1,diz:1,cift
 const CFN=[['isl','İşlek taş atana 500 ceza'],['per10','Perine taş işlenene taş ×10 ceza'],['sol10','Açmadan soldan alıp açana ×10 ceza'],['lim2','Bir pere turda en fazla 2 taş işlenir'],['okal','Perdeki okey değiştirilip alınabilir']];
 function cfgHtml(){const c=CF(),ed=mi()==0;return `<div class="bx cfg"><b>Ev kuralları</b> ${ed?'<small>dokunarak aç/kapat</small>':'<small>oda sahibi değiştirebilir</small>'}${CFN.map(([k,n])=>`<button class="b ${c[k]?'':'g off'}" ${ed?`data-a="cfg" data-k="${k}"`:''}>${c[k]?'✓':'✗'} ${n}</button>`).join('')}<div><small>Tur süresi (dolunca otomatik taş atılır):</small><br>${[20,30,45,60].map(v=>`<button class="b ${c.tl==v?'':'g'}" ${ed?`data-a="tl" data-v="${v}"`:''}>${v} sn</button>`).join('')}</div>${uiHtml('b')}</div>`}
 function cfgTxt(){const c=CF();return 'Ev kuralları: '+CFN.map(([k,n])=>(c[k]?'✓ ':'✗ ')+n).join(' · ')+' · Tur süresi '+c.tl+' sn'}
-function histTable(){const H=g.hist||[];return `<table class="sb"><tr><th>El</th>${g.p.map(p=>`<th>${p.name}</th>`).join('')}</tr>${H.map(x=>`<tr><td>${x.n}${x.w<0?' ⚖':''}</td>${x.rows.map((v,k)=>`<td class="${x.w==k?'wn':''}">${v}</td>`).join('')}</tr>`).join('')}<tr><td><b>Toplam</b></td>${g.p.map((_,k)=>`<td><b>${g.tot[k]??0}</b></td>`).join('')}</tr></table>`}
+/* Skor tabelası: "Genel" sekmesi el el herkesin puanı ve birikmiş toplamı; oyuncu sekmeleri o kişinin el el ayrıntısı. */
+let sst='g';
+function histTable(){const H=g.hist||[],L=g.p.length,live=g.ph=='play'&&g.pen;
+ const tabs=`<div class="stb">${[['g','Genel'],...g.p.map((p,k)=>[k,p.name])].map(([k,n])=>`<button class="${sst===k?'on':''}" data-a="st" data-k="${k}">${n}</button>`).join('')}</div>`;
+ const hd=x=>`${x.n}${x.w<0?' ⚖':''}${x.cat?`<small>${x.sahte?'sahte ':''}${x.cat}${x.x>1?' ×'+x.x:''}</small>`:''}`;
+ if(sst==='g'||sst>=L){const run=Array(L).fill(0);
+  const rows=H.map(x=>`<tr><td>${hd(x)}</td>${x.rows.map((v,k)=>{run[k]+=v;return `<td class="${x.w==k?'wn':''}"><b>${v}</b><small>Σ ${run[k]}</small></td>`}).join('')}</tr>`).join('');
+  const cur=live&&g.pen.some(v=>v)?`<tr class="cur"><td>${g.n}<small>sürüyor</small></td>${g.pen.map(v=>`<td>${v?'+'+v:'·'}</td>`).join('')}</tr>`:'';
+  return tabs+`<table class="sb hs"><tr><th>El</th>${g.p.map(p=>`<th>${p.name}</th>`).join('')}</tr>${rows}${cur}<tr class="tt"><td><b>Toplam</b></td>${g.p.map((_,k)=>`<td><b>${g.tot[k]??0}</b></td>`).join('')}</tr></table><p class="rl">Her hücrede o elin puanı, altında Σ ile o ana kadarki toplam. En az puan kazanır. ⚖ deste bitti.</p>`}
+ const k=+sst;let run=0;
+ const why=(pl,k)=>(pl||[]).filter(y=>y.k==k).map(y=>`<small>${y.w} ${y.c}</small>`).join('');
+ const rows=H.map(x=>{const d=x.d&&x.d[k],v=x.rows[k];run+=v;
+  const st=x.w==k?'<b class="wn">bitirdi</b>':d?(d.o?(d.o=='p'?'çift açtı':'düz açtı'):'açmadı'):'·';
+  return `<tr><td>${hd(x)}</td><td>${st}</td><td>${d&&x.w!=k&&d.o?d.l:'·'}</td><td>${d?d.b:'·'}</td><td>${d?(d.e||'·'):'·'}${why(x.pl,k)}</td><td><b>${v}</b></td><td>${run}</td></tr>`}).join('');
+ const cur=live?`<tr class="cur"><td>${g.n}<small>sürüyor</small></td><td>${g.o[k]?(g.o[k]=='p'?'çift açtı':'düz açtı'):'açmadı'}</td><td>·</td><td>·</td><td>${g.pen[k]||'·'}${why(g.pl,k)}</td><td>·</td><td>${run+(g.pen[k]||0)}</td></tr>`:'';
+ const wins=H.filter(x=>x.w==k).length,dr=H.filter(x=>x.w<0).length;
+ return tabs+`<p class="rl"><b>${g.p[k].name}</b> · toplam <b>${g.tot[k]??0}</b> · ${wins} el bitirdi${dr?' · '+dr+' el berabere':''}</p><table class="sb hs"><tr><th>El<small>değer</small></th><th>Durum</th><th>Elde kalan</th><th>El cezası</th><th>Ek ceza</th><th>El toplamı</th><th>Genel</th></tr>${rows}${cur}</table><p class="rl">El cezası: açan için elde kalan × değer/100, açmayan için elin değeri, bitiren için eksi. Ek ceza: işlek taş, perine işlenen taş, perinden alınan okey, soldan alıp açma.</p>`}
 function nightHtml(){const H=g.hist||[],o=g.p.map((_,k)=>k).sort((a,b)=>g.tot[a]-g.tot[b]),wins=g.p.map((_,k)=>H.filter(x=>x.w==k).length),pen=g.p.map((_,k)=>H.reduce((s,x)=>s+Math.max(0,x.rows[k]),0));
  let mx={v:0};H.forEach(x=>x.rows.forEach((v,k)=>{if(v>mx.v)mx={v,k,n:x.n}}));const pm=Math.max(...pen);
  return `<div class="bx ng"><h2>Gecenin özeti</h2><ol>${o.map((k,r)=>`<li>${r==0?'🏆 ':''}<b>${g.p[k].name}</b>: ${g.tot[k]} puan, ${wins[k]} el bitirdi</li>`).join('')}</ol>${mx.v>0?`<p>En ağır tek ceza: <b>${g.p[mx.k].name}</b>, ${mx.n}. elde ${mx.v} puan</p>`:''}${pm>0?`<p>En çok ceza yiyen: <b>${g.p[pen.indexOf(pm)].name}</b>, toplam ${pm} puan</p>`:''}${histTable()}<button class="b big" data-a="again">Rövanş (aynı kişilerle)</button> <button class="b g" data-a="new">Yeni oyun (bekleme odası)</button></div>${statsHtml()}`}

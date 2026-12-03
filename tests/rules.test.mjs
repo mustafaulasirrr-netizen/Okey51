@@ -140,3 +140,21 @@ test("deste biterse: açan elde kalan × değer/100, açmayan elin değeri, ek c
   assert.deepEqual(g.tot, [120, 800, 716, 800]);
   assert.equal(g.hist.at(-1).w, -1);
 });
+
+test("el geçmişi kişi kişi ayrıntı ve ceza nedenlerini tutar", () => {
+  const g = newGame();
+  dealWith(g, tile(BLACK, 1));
+  g.tb = [{ o: 1, t: "s", a: [tile(RED, 3), tile(RED, 4), tile(RED, 5)] }];
+  g.h[0] = [tile(RED, 6), tile(BLUE, 11), tile(YELLOW, 2)]; g.t = 0; g.d = 1;
+  discard(0, tile(RED, 6)); // işlek
+  g.o = [0, "s", 0, 0];
+  g.h[1] = [tile(BLUE, 4)];
+  const cats = { ...g.cats };
+  endDraw(); g.cats = cats;
+  const h = g.hist.at(-1);
+  assert.equal(h.cat, 1000);
+  assert.deepEqual(h.d[0], { o: 0, l: 13, b: 1000, e: 500 });
+  assert.deepEqual(h.d[1], { o: "s", l: 4, b: 40, e: 0 });
+  assert.deepEqual(h.pl, [{ k: 0, c: 500, w: "işlek taş attı" }]);
+  assert.deepEqual(g.pl, [], "yeni elde ceza listesi boş başlar");
+});
