@@ -12,10 +12,10 @@ Arkadaşlarla telefondan oynanan, ev kurallı 51 Okey. Cloudflare'in ücretsiz p
 ## Cloudflare'e kurulum (telefondan, bir kez)
 
 1. **dash.cloudflare.com** adresinden ücretsiz hesap aç.
-2. Sol menüden **Compute (Workers)** → **Workers & Pages** → **Create** → **Import a repository** seç.
-3. GitHub'ı bağla ve **Okey51** deposunu seç.
-4. Ayarları olduğu gibi bırak (deploy komutu: `npx wrangler deploy`) ve **Deploy** de.
-5. Bitince sana `https://okey51.<hesap-adın>.workers.dev` gibi bir adres verir. Oyunun linki bu.
+2. **Workers & Pages** sayfasına git → **Create application** → **GitHub**.
+3. İsterse GitHub ile giriş yap ve izin ver, listeden **Okey51** deposunu seç.
+4. Proje adı **okey51** olmalı (`wrangler.toml` içindeki adla aynı). Diğer ayarları olduğu gibi bırak → **Save and Deploy**.
+5. Bitince oyun `https://okey51.<hesap-adın>.workers.dev` adresinde açılır. Arkadaşlarına bu linki at.
 
 Bu depoya gönderilen her güncelleme otomatik olarak yeniden yayınlanır.
 
