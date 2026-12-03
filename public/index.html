@@ -308,7 +308,7 @@ async function join(){const nm=($('#nm').value.trim()||'Oyuncu'),rm=($('#rm').va
  if(g.ph=='lobby'&&!g.p.some(p=>p.id==me)&&g.p.length<4){g.p.push({id:me,name:nm});await save()}
  idxSet(rm);chatSub();ref.onSnapshot(x=>{if(x.exists){g=JSON.parse(x.data().s);draw()}})}
 function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getItem('okn')||''}catch(e){}
- a.innerHTML=`<div class="bx"><small>Adın</small><input id="nm" value="${n}"><small>Oda kodu (yeni oda için boş bırak)</small><input id="rm" value="" placeholder="Örn. K7M2Q" autocapitalize="characters"><button class="b" data-a="join">Odaya gir</button></div>${rules}`;return}
+ a.innerHTML=`<div class="bx"><small>Adın</small><input id="nm" value="${n}"><small>Oda kodu (yeni oda için boş bırak)</small><input id="rm" value="" placeholder="Örn. K7M2Q" autocapitalize="characters"><button class="b" data-a="join">Odaya gir</button><button class="b g" data-a="newroom">Yeni oda kur</button><br><small>Kendi masanı kurmak için “Yeni oda kur”a bas, sonra davet linkini istediğin kişilere gönder.</small></div>${rules}`;return}
  const i=mi(),L=g.p.length;let h=`<div class="sc">${g.p.map((p,k)=>`<span class="${g.ph=='play'&&g.t==k?'on':''}">${p.name}${p.id=='me'?' (sen)':''}${p.away?' · bağlantı yok':''}${g.ph=='lobby'&&k==0?' 👑':''}<b>${g.ph=='lobby'?'':g.tot[k]??0}</b></span>`).join('')}</div>`;
  if(g.ph=='lobby'){h+=`<div class="bx">Oyuncular: ${L}/4. ${i<0?'Oda dolu veya oyun başladı.':'Bekleniyor…'}<br>${i==0?'<button class="b big" data-a="start">Oyunu başlat · '+L+' kişi'+(L<4?' + '+(4-L)+' bot':'')+'</button>'+(L<2?'<br><small>Arkadaşın henüz gelmedi. Davet linkini at, gelince adı burada görünür.</small>':''):'<small>Oyunu ilk giren başlatır.</small>'}</div>`}
  else if(g.ph=='end'){h+=nightHtml()}
@@ -361,7 +361,7 @@ function stgInfo(){const i=Math.max(0,mi()),pers=stg.filter(x=>x.length>2),prs=s
  if(prs.length){if(!prs.every(pv))return '<b>Geçersiz çift var.</b>';const S=[...new Set(prs.map(pv))].reduce((a,x)=>a+x,0);
   s+=(s?'<br>':'')+`Çift toplam: <b>${S}</b>`+(g.o[i]?'':` · açmak için en az ${nP()}`)}
  return s}
-const invHtml=()=>`<div class="bx"><b>Oda kodu: ${window.RM}</b><br><small>Davet linkine tıklayan arkadaşın adını yazıp doğrudan bu odaya girer.</small><br><button class="b" data-a="inv">Davet gönder</button></div>`;
+const invHtml=()=>`<div class="bx"><b>Oda kodu: ${window.RM}</b><br><small>Davet linkine tıklayan arkadaşın adını yazıp doğrudan bu odaya girer.</small><br><button class="b" data-a="inv">Davet gönder</button> <button class="b g" data-a="newroom">Başka oda kur</button></div>`;
 async function idxSet(rm){try{const d=db.doc('idx/rooms'),s=await d.get(),o=s.exists?JSON.parse(s.data().s):{};o[rm]={n:g.p.map(p=>p.name),ph:g.ph,ts:Date.now()};Object.keys(o).forEach(k=>{if(Date.now()-o[k].ts>21600000)delete o[k]});await d.set({s:JSON.stringify(o)})}catch(e){}}
 async function loadRooms(){const h=location.hash.slice(1).replace(/[^\w-]/g,'');if(h&&$('#rm'))$('#rm').value=h;
  try{const s=await db.doc('idx/rooms').get();if(!s.exists||ref)return;const o=JSON.parse(s.data().s),ks=Object.keys(o).filter(k=>o[k].ph=='lobby'&&Date.now()-o[k].ts<21600000);
@@ -543,8 +543,11 @@ function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',cod
    if(!m.g&&nw.length&&g&&g.ph=='play'){snd('s');if(nw.some(x=>x.k!=mi())){try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}draw()}}
   if(m.g){const v=m.g;v.pile=Array(v.pc||0).fill(0);if(v.ts&&m.now)v.ts+=Date.now()-m.now;if(v.ph!='play'){sel=[];stg=[]}g=v;draw()}};
  ws.onclose=()=>{const d=Math.min(8000,800*(++wsTry));setTimeout(()=>connect(code,name),d)}}
+function newRoom(){const nm=(($('#nm')&&$('#nm').value.trim())||(()=>{try{return localStorage.getItem('okn')}catch(e){return ''}})()||'Oyuncu').slice(0,14);try{localStorage.setItem('okn',nm)}catch(e){}
+ if(ws){ws.onclose=null;ws.onmessage=null;try{ws.close()}catch(e){}ws=null}g=null;sel=[];stg=[];chMs=[];msg='';connect(mkCode(),nm)}
 join=function(){const nm=(($('#nm')&&$('#nm').value.trim())||'Oyuncu').slice(0,14),rm=((($('#rm')&&$('#rm').value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))||mkCode();try{localStorage.setItem('okn',nm)}catch(e){}connect(rm,nm)};
 act=function(a,el){if(a=='join')return join();
+ if(a=='newroom')return newRoom();
  if(['start','new','draw','take','ub'].includes(a)){if(a!='start'&&a!='new'){sel=[];}return send({a})}
  if(a=='disc'){if(sel.length!=1)return err('Atmak için 1 taş seç.');const t=sel[0];sel=[];return send({a:'disc',t})}
  if(a=='open'){const i=mi();if(i<0)return;const c=rackPers(),ps=c.filter(x=>x.length>2),pr=c.filter(x=>x.length==2),o=g.o[i];let u=o=='s'?ps:o=='p'?pr:null;
