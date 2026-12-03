@@ -328,7 +328,8 @@ export class Room extends DurableObject {
   voiceList(skip) {
     const socks = this.ctx.getWebSockets().filter((o) => o !== skip && o.readyState === 1);
     const vc = [...new Set(socks.filter((o) => (o.deserializeAttachment() || {}).v).map((o) => this.seatOf(o)).filter((k) => k >= 0))];
-    const msg = JSON.stringify({ vc });
+    const vm = [...new Set(socks.filter((o) => { const a = o.deserializeAttachment() || {}; return a.v && a.m; }).map((o) => this.seatOf(o)).filter((k) => k >= 0))];
+    const msg = JSON.stringify({ vc, vm });
     for (const o of socks) { try { o.send(msg); } catch (e) {} }
   }
 
@@ -378,8 +379,9 @@ export class Room extends DurableObject {
       await this.ctx.storage.put("chat", this.chat); this.sendAll(false); return;
     }
     if (i < 0) fail("İzleyicisin, oyuna katılamazsın.");
-    if (m.a == "vjoin" || m.a == "vleave") {
-      ws.serializeAttachment(Object.assign({}, ws.deserializeAttachment() || {}, { v: m.a == "vjoin" ? 1 : 0 }));
+    if (m.a == "vjoin" || m.a == "vleave" || m.a == "vmute") {
+      const at = ws.deserializeAttachment() || {};
+      ws.serializeAttachment(Object.assign({}, at, m.a == "vmute" ? { m: m.m ? 1 : 0 } : { v: m.a == "vjoin" ? 1 : 0, m: 0 }));
       this.voiceList(); return;
     }
     if (m.a == "rtc") {

@@ -137,6 +137,9 @@ html.pm #app{position:fixed;inset:0;overflow:hidden}
 .av2 svg{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);transform:rotate(-90deg);overflow:visible;pointer-events:none}
 .av2 .rg{fill:none;stroke:#3ddc6c;stroke-width:5;stroke-linecap:round;stroke-dasharray:295.3;stroke-dashoffset:0;opacity:0;transition:stroke-dashoffset .5s linear}
 .av2.cur .rg{opacity:1}.av2.cur{box-shadow:0 0 18px #3ddc6c99,0 4px 12px #000a}
+.av2.spk{animation:spk .7s ease-in-out infinite alternate}@keyframes spk{from{box-shadow:0 0 0 3px #7fd3ff,0 0 10px #7fd3ffaa}to{box-shadow:0 0 0 7px #7fd3ff,0 0 26px #7fd3ff}}
+.mc{font-size:12px;margin:0 3px 0 0;filter:grayscale(1) brightness(1.6);font-weight:400}.mc.off{filter:none;opacity:.8}.spk .mc{filter:none;animation:mcp .45s ease-in-out infinite alternate}@keyframes mcp{to{transform:scale(1.35)}}
+.np.spk{border-color:#7fd3ff;box-shadow:0 0 12px #7fd3ff,inset 0 1px 0 #ffffff26}.sc span.spk{outline:2px solid #7fd3ff}
 .av2 .on{position:absolute;right:1px;bottom:3px;width:14px;height:14px;border-radius:50%;background:#38d160;border:2px solid #fff}
 .av2 .tm{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:800 15px/1 'Baloo 2',sans-serif;color:#fff;text-shadow:0 1px 3px #000}
 .np{height:30px;display:flex;align-items:center;gap:6px;white-space:nowrap;background:linear-gradient(#7c1e24,#55111a);border:1px solid #a8463f;box-shadow:inset 0 1px 0 #ffffff26,0 3px 6px #0008;font:700 16px/1 'Baloo 2',sans-serif;z-index:4}
@@ -309,7 +312,7 @@ async function join(){const nm=($('#nm').value.trim()||'Oyuncu'),rm=($('#rm').va
  idxSet(rm);chatSub();ref.onSnapshot(x=>{if(x.exists){g=JSON.parse(x.data().s);draw()}})}
 function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getItem('okn')||''}catch(e){}
  a.innerHTML=`<div class="bx"><small>Adın</small><input id="nm" value="${n}"><small>Oda kodu (yeni oda için boş bırak)</small><input id="rm" value="" placeholder="Örn. K7M2Q" autocapitalize="characters"><button class="b" data-a="join">Odaya gir</button><button class="b g" data-a="newroom">Yeni oda kur</button><br><small>Kendi masanı kurmak için “Yeni oda kur”a bas, sonra davet linkini istediğin kişilere gönder.</small></div>${rules}`;return}
- const i=mi(),L=g.p.length;let h=`<div class="sc">${g.p.map((p,k)=>`<span class="${g.ph=='play'&&g.t==k?'on':''}">${p.name}${p.id=='me'?' (sen)':''}${p.away?' · bağlantı yok':''}${g.ph=='lobby'&&k==0?' 👑':''}<b>${g.ph=='lobby'?'':g.tot[k]??0}</b></span>`).join('')}</div>`;
+ const i=mi(),L=g.p.length;let h=`<div class="sc">${g.p.map((p,k)=>`<span class="${g.ph=='play'&&g.t==k?'on':''}${spk.has(k)?' spk':''}" data-sk="${k}">${micB(k)}${p.name}${p.id=='me'?' (sen)':''}${p.away?' · bağlantı yok':''}${g.ph=='lobby'&&k==0?' 👑':''}<b>${g.ph=='lobby'?'':g.tot[k]??0}</b></span>`).join('')}</div>`;
  if(g.ph=='lobby'){h+=`<div class="bx">Oyuncular: ${L}/4. ${i<0?'Oda dolu veya oyun başladı.':'Bekleniyor…'}<br>${i==0?'<button class="b big" data-a="start">Oyunu başlat · '+L+' kişi'+(L<4?' + '+(4-L)+' bot':'')+'</button>'+(L<2?'<br><small>Arkadaşın henüz gelmedi. Davet linkini at, gelince adı burada görünür.</small>':''):'<small>Oyunu ilk giren başlatır.</small>'}</div>`}
  else if(g.ph=='end'){h+=nightHtml()}
  else{const my=g.t==i;h+=`<small>El ${g.n}/11 · destede ${g.pile.length} · düz en az ${nS()} · çift en az ${nP()}${g.sahte?' · <b>2000’lik el</b>':''}</small>`;
@@ -376,7 +379,15 @@ function snd(k){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAu
  if(!s){const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(90,t+.05);og.gain.setValueAtTime(.4,t);og.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.08)}}catch(e){}}
 function evSnd(){const s=g.ds.reduce((a,x)=>a+x.length,0)+'-'+g.tb.reduce((a,p)=>a+p.a.length,0)+'-'+g.pile.length;if(ls&&s!=ls)snd('t');ls=s}
 A.addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
-let vs=null,pcs={},vt=0,vm=0,vcl=[];
+let vs=null,pcs={},vt=0,vm=0,vcl=[],vmu=[],spk=new Set(),ans={};
+const micB=k=>vcl.includes(k)?`<b class="mc${vmu.includes(k)?' off':''}" title="${vmu.includes(k)?'Mikrofonu kapalı':'Sesli sohbette'}">${vmu.includes(k)?'🔇':'🎤'}</b>`:'';
+/* Kim konuşuyor: her sesin şiddeti ölçülür, eşiği geçen oyuncunun resmi ve ismi işaretlenir. */
+function vMeter(k,stream){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);ans[k]={an,buf:new Uint8Array(an.fftSize),hot:0}}catch(e){}}
+setInterval(()=>{if(!vs){if(spk.size){spk.clear();vPaint()}return}const i=mi();let ch=0;
+ for(const k in ans){const x=ans[k],kk=+k;let on=0;if(!(kk==i&&vm)){x.an.getByteTimeDomainData(x.buf);let s=0;for(const v of x.buf){const d=v-128;s+=d*d}on=Math.sqrt(s/x.buf.length)>6}
+  if(on)x.hot=4;else if(x.hot)x.hot--;const sp=x.hot>0&&vcl.includes(kk)&&!vmu.includes(kk);if(sp!=spk.has(kk)){sp?spk.add(kk):spk.delete(kk);ch=1}}
+ if(ch)vPaint()},120);
+function vPaint(){document.querySelectorAll('[data-sk]').forEach(e=>e.classList.toggle('spk',spk.has(+e.dataset.sk)))}
 async function voice(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
  try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){vs=null;return err('Mikrofon açılamadı ('+(e.name||e.message)+'). Bu sayfada mikrofon izni verilmemiş olabilir; linki tarayıcıda (Safari/Chrome) açmayı dene.')}
  vt=Date.now();await db.doc('rtc/'+RM+'-p'+i).set({t:vt});
@@ -443,13 +454,13 @@ A.addEventListener('click',e=>{const z=e.target.closest('.dz');if(z&&!e.target.c
  const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}
 if(a=='jr'){e.stopImmediatePropagation();$('#rm').value=b.dataset.r;join();return}
 if(a=='inv'){e.stopImmediatePropagation();const u=location.origin+'/?oda='+window.RM;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+window.RM,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}msg='Link kopyalandı: '+u;draw()}return}
-if(a=='vx'){e.stopImmediatePropagation();vLeave();draw();return}if(a=='vc'){e.stopImmediatePropagation();if(vs){vm=!vm;vs.getAudioTracks().forEach(t=>t.enabled=!vm);draw()}else voice();return}if(a=='sm'){e.stopImmediatePropagation();smh=g.sm.n;draw();return}if(a=='okm'){e.stopImmediatePropagation();okm=!okm;draw();return}if(a=='ss'){e.stopImmediatePropagation();ss=!ss;draw();return}if(a=='sn'||a=='sp'){e.stopImmediatePropagation();autoArr(a=='sp'?'p':'s');return}if(a!='sc')return;e.stopImmediatePropagation();
+if(a=='vx'){e.stopImmediatePropagation();vLeave();draw();return}if(a=='vc'){e.stopImmediatePropagation();if(vs){vm=!vm;vs.getAudioTracks().forEach(t=>t.enabled=!vm);send({a:'vmute',m:vm?1:0});draw()}else voice();return}if(a=='sm'){e.stopImmediatePropagation();smh=g.sm.n;draw();return}if(a=='okm'){e.stopImmediatePropagation();okm=!okm;draw();return}if(a=='ss'){e.stopImmediatePropagation();ss=!ss;draw();return}if(a=='sn'||a=='sp'){e.stopImmediatePropagation();autoArr(a=='sp'?'p':'s');return}if(a!='sc')return;e.stopImmediatePropagation();
  const v=rack.filter(t=>t!=null).sort(a=='sc'?(x,y)=>C(x)-C(y)||N(x)-N(y):(x,y)=>N(x)-N(y)||C(x)-C(y));rack=Array(22).fill(null);v.forEach((t,k)=>rack[k]=t);draw()});
 let menu=0;
 const AVG=['#f0a35e,#a4471f','#6cb0e0,#25507a','#e48ab0,#7a2a52','#9ccc6e,#3d6a22'];
 function avT(k,x,y,d,me_){const p=g.p[k],cur=g.t==k,hum=!p.bot&&!p.away,lt=p.bot?'B'+((p.name.match(/\d+/)||[''])[0]):(p.name.trim()[0]||'?').toLocaleUpperCase('tr');
- return `<div class="av2${cur?' cur':''}${me_?' me':''}" style="left:${x-d/2}px;top:${y-d/2}px;width:${d}px;height:${d}px;--g:linear-gradient(135deg,${AVG[k%4]})"><svg viewBox="0 0 100 100"><circle class="rg" cx="50" cy="50" r="47" ${cur&&hum?'data-tm':''}/></svg><span>${lt}</span>${hum?'<i class="on"></i>':''}${me_&&cur&&hum?'<b class="tm" data-tt></b>':''}</div>`}
-function npT(k,cls,st){return `<div class="np ${cls}${g.t==k?' cur':''}" style="${st}"><span>${g.p[k].name}</span><small>${g.tot[k]??0}</small>${g.p[k].away?'<em>bağlantı yok · bot oynuyor</em>':g.o[k]?`<em>açtı ${(g.os||[])[k]||''}</em>`:''}</div>`}
+ return `<div class="av2${cur?' cur':''}${me_?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="left:${x-d/2}px;top:${y-d/2}px;width:${d}px;height:${d}px;--g:linear-gradient(135deg,${AVG[k%4]})"><svg viewBox="0 0 100 100"><circle class="rg" cx="50" cy="50" r="47" ${cur&&hum?'data-tm':''}/></svg><span>${lt}</span>${hum?'<i class="on"></i>':''}${me_&&cur&&hum?'<b class="tm" data-tt></b>':''}</div>`}
+function npT(k,cls,st){return `<div class="np ${cls}${g.t==k?' cur':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="${st}"><span>${g.p[k].name}</span>${micB(k)}<small>${g.tot[k]??0}</small>${g.p[k].away?'<em>bağlantı yok · bot oynuyor</em>':g.o[k]?`<em>açtı ${(g.os||[])[k]||''}</em>`:''}</div>`}
 function fitPr(k,W,H){const ps=g.tb.filter(p=>p.o==k);for(let tw=22;tw>=11;tw--){const th=tw*1.35+7;let rows=1,x=0;for(const p of ps){const w=p.a.length*(tw+1)+5;if(x&&x+w>W){rows++;x=0}x+=w+5}if(rows*th<=H)return tw}return 11}
 const prT=(k,x,y,W,H)=>`<div class="pr" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px;--tw:${fitPr(k,W,H)}px">${persOf(k)}</div>`;
 function dsT(k,x,y,take){const t=g.ds[k].at(-1);if(t==null)return `<div class="dc emp" style="left:${x}px;top:${y}px"></div>`;let h=tb(t,g.ds[k].length>1?'stk':'');if(take)h=h.replace('<button','<button data-a="take"');return `<div class="dc${take?' tk':''}" style="left:${x}px;top:${y}px">${h}</div>`}
@@ -536,10 +547,10 @@ function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else err('Ba
 function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',code)}catch(e){}try{history.replaceState(null,'','/?oda='+code)}catch(e){}
  ref=ref||{};if(!g){g={ph:'lobby',p:[],n:1,tot:[],cfg:{}};}draw();
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(code));
- ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name}));if(vs)ws.send(JSON.stringify({a:'vjoin'}))};
+ ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name}));if(vs){ws.send(JSON.stringify({a:'vjoin'}));if(vm)ws.send(JSON.stringify({a:'vmute',m:1}))}};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err){err(m.err);return}
-  if(m.vc){vcl=m.vc;vSync();draw();return}
+  if(m.vc){vcl=m.vc;vmu=m.vm||[];vSync();draw();return}
   if(m.rtc){vRtc(m.rtc.from,m.rtc.d);return}
   if(m.chat){const nw=m.chat.filter(x=>!chMs.some(y=>y.id==x.id));const first=!chMs.length&&!!m.g;chMs=m.chat;
    if(!m.g&&nw.length&&g&&g.ph=='play'){snd('s');if(nw.some(x=>x.k!=mi())){try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}draw()}}
@@ -569,13 +580,13 @@ const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudfla
 voice=async function(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return err('Bu tarayıcı mikrofonu desteklemiyor. Linki Chrome veya Safari’de aç.');
  try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){vs=null;return err('Mikrofon açılamadı. Tarayıcıda mikrofon izni ver (adres çubuğundaki kilit simgesi) ve tekrar dene.')}
- vm=0;send({a:'vjoin'});draw()};
-function vLeave(){if(vs){vs.getTracks().forEach(t=>t.stop());vs=null}Object.keys(pcs).forEach(vDrop);vm=0;if(ws&&ws.readyState==1)ws.send(JSON.stringify({a:'vleave'}))}
-function vDrop(j){const x=pcs[j];if(x){try{x.pc.close()}catch(e){}delete pcs[j]}const a=document.getElementById('au'+j);if(a)a.remove()}
+ vm=0;vMeter(i,vs);send({a:'vjoin'});draw()};
+function vLeave(){ans={};spk.clear();if(vs){vs.getTracks().forEach(t=>t.stop());vs=null}Object.keys(pcs).forEach(vDrop);vm=0;if(ws&&ws.readyState==1)ws.send(JSON.stringify({a:'vleave'}))}
+function vDrop(j){delete ans[j];spk.delete(j);const x=pcs[j];if(x){try{x.pc.close()}catch(e){}delete pcs[j]}const a=document.getElementById('au'+j);if(a)a.remove()}
 function vPc(j){if(pcs[j])return pcs[j];const pc=new RTCPeerConnection(ICE),x={pc,q:[]};pcs[j]=x;
  vs.getTracks().forEach(t=>pc.addTrack(t,vs));
  pc.onicecandidate=e=>{if(e.candidate)send({a:'rtc',to:j,d:{ice:e.candidate.toJSON()}})};
- pc.ontrack=e=>{let a=document.getElementById('au'+j);if(!a){a=document.createElement('audio');a.id='au'+j;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}a.srcObject=e.streams[0];a.play().catch(()=>{})};
+ pc.ontrack=e=>{let a=document.getElementById('au'+j);if(!a){a=document.createElement('audio');a.id='au'+j;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}a.srcObject=e.streams[0];a.play().catch(()=>{});vMeter(j,e.streams[0])};
  pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed'){vDrop(j);vSync()}};
  return x}
 async function vOffer(j){const x=vPc(j),o=await x.pc.createOffer();await x.pc.setLocalDescription(o);send({a:'rtc',to:j,d:{sdp:x.pc.localDescription.toJSON()}})}
