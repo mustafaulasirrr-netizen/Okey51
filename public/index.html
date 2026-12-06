@@ -238,9 +238,10 @@ html.pm .dc.tk .t{box-shadow:0 0 0 3px #ffd24a,0 0 16px #ffd24a,0 4px 6px #0007;
 html.pm .stg .dz{width:54px;height:82px;border:2px dashed #ffe7c488;border-radius:9px;padding:3px 0 0;text-align:center;background:#00000022;z-index:3}
 html.pm .dz .t{width:42px;height:56px;font-size:26px;pointer-events:none}.dz small{position:absolute;left:0;right:0;bottom:2px;font:700 11px/1 'Baloo 2',sans-serif;color:#ffe7c4}
 .pr{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:3px 5px;overflow:hidden;z-index:3}
-html.pm .pr .per{display:flex;gap:1px;margin:0;padding:2px;border-radius:5px;background:#00000038;cursor:pointer}
-html.pm .pr .t{width:var(--tw);height:calc(var(--tw)*1.35);font-size:calc(var(--tw)*.66);border-radius:3px;box-shadow:0 2px 0 #c8b68a,0 2px 3px #0006}
-html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-size:calc(var(--tw)*.6)}
+html.pm .pr .per{display:flex;gap:2px;margin:0;padding:2px;border-radius:5px;background:#00000055;cursor:pointer}
+html.pm .pr .t{width:var(--tw);height:calc(var(--tw)*1.25);font-size:calc(var(--tw)*.84);letter-spacing:-.06em;border-radius:3px;background:linear-gradient(#fff,#f3ead6);box-shadow:0 2px 0 #b8a272,0 2px 4px #0008}
+html.pm .pr .c0{color:#c4101c}html.pm .pr .c1{color:#0d4fb0}html.pm .pr .c2{color:#000}html.pm .pr .c3{color:#c96f00}
+html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-size:calc(var(--tw)*.72)}
 .okm .pr .per{outline:1px dashed #ffd24a}
 .yt{left:16px;top:312px;padding:3px 10px;border-radius:10px;background:#3ddc6c;color:#0d3a1a;font:800 13px/1.2 'Baloo 2',sans-serif;z-index:6;animation:gl2 1.2s infinite}@keyframes gl2{50%{opacity:.7}}
 .tst{left:500px;top:256px;transform:translateX(-50%);max-width:600px;padding:7px 16px;border-radius:14px;background:#2a080cee;border:1px solid #f3a06a;color:#ffe3cc;font:700 14px/1.3 'Baloo 2',sans-serif;text-align:center;z-index:30;box-shadow:0 8px 20px #000a;animation:fo 7s forwards;pointer-events:none}
@@ -443,7 +444,7 @@ const AVG=['#f0a35e,#a4471f','#6cb0e0,#25507a','#e48ab0,#7a2a52','#9ccc6e,#3d6a2
 function avT(k,x,y,d,me_){const p=g.p[k],cur=g.t==k,hum=!p.bot&&!p.away,lt=p.bot?'B'+((p.name.match(/\d+/)||[''])[0]):(p.name.trim()[0]||'?').toLocaleUpperCase('tr');
  return `<div class="av2${cur?' cur':''}${me_?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="left:${x-d/2}px;top:${y-d/2}px;width:${d}px;height:${d}px;--g:linear-gradient(135deg,${AVG[k%4]})"><svg viewBox="0 0 100 100"><circle class="rg" cx="50" cy="50" r="47" ${cur&&hum?'data-tm':''}/></svg><span>${lt}</span>${hum?'<i class="on"></i>':''}${me_&&cur&&hum?'<b class="tm" data-tt></b>':''}</div>`}
 function npT(k,cls,st){return `<div class="np ${cls}${g.t==k?' cur':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="${st}"><span>${g.p[k].name}</span>${micB(k)}<small>${g.tot[k]??0}</small>${g.p[k].away?'<em>bağlantı yok · bot oynuyor</em>':g.o[k]?`<em>açtı ${(g.os||[])[k]||''}</em>`:''}</div>`}
-function fitPr(k,W,H){const ps=g.tb.filter(p=>p.o==k);for(let tw=22;tw>=11;tw--){const th=tw*1.35+7;let rows=1,x=0;for(const p of ps){const w=p.a.length*(tw+1)+5;if(x&&x+w>W){rows++;x=0}x+=w+5}if(rows*th<=H)return tw}return 11}
+function fitPr(k,W,H){const ps=g.tb.filter(p=>p.o==k);for(let tw=28;tw>=11;tw--){const th=tw*1.25+6;let rows=1,x=0;for(const p of ps){const w=p.a.length*(tw+2)+5;if(x&&x+w>W){rows++;x=0}x+=w+5}if(rows*th<=H)return tw}return 11}
 const prT=(k,x,y,W,H)=>`<div class="pr" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px;--tw:${fitPr(k,W,H)}px">${persOf(k)}</div>`;
 function dsT(k,x,y,take){const t=g.ds[k].at(-1);if(t==null)return `<div class="dc emp" data-ds="${k}" style="left:${x}px;top:${y}px"></div>`;let h=tb(t,g.ds[k].length>1?'stk':'');if(take)h=h.replace('<button','<button data-a="take"');return `<div class="dc${take?' tk':''}" data-ds="${k}" style="left:${x}px;top:${y}px">${h}</div>`}
 const SPK=m=>`<svg viewBox="0 0 24 24"><path d="M3 9.5v5h4l5 4.5v-14L7 9.5z" fill="currentColor"/>${m?'<path d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'}</svg>`;
