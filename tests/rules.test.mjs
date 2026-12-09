@@ -76,6 +76,19 @@ test("işlek taş: 500 ceza, taş yerde kalır ve kilitlenir", () => {
   assert.equal(g.t, 1);
 });
 
+test("son taşı işlek de olsa atıp biten ceza yemez", () => {
+  const g = newGame();
+  dealWith(g, tile(BLACK, 1));
+  g.tb = [{ o: 1, t: "s", a: [tile(RED, 3), tile(RED, 4), tile(RED, 5)] }];
+  g.o = ["s", "s", 0, 0];
+  const t = tile(RED, 6);
+  g.h[0] = [t]; g.t = 0; g.d = 1;
+  discard(0, t);
+  assert.equal(g.lk, null, "taş kilitlenmez");
+  assert.ok(!(g.hist.at(-1).pl || []).some((x) => x.k == 0 && /işlek/.test(x.w)));
+  assert.equal(g.ph, "ara", "el bitti");
+});
+
 test("işlek olmayan taş cezasız, kilit kalkar", () => {
   const g = newGame();
   dealWith(g, tile(BLACK, 1));

@@ -105,8 +105,8 @@ const okPer = (p, t) => (p.t == "s" ? ev(p.a.concat(t)) : p.a.length < 4 && pv([
 function discard(i, t) {
   const g = G, h = g.h[i];
   h.splice(h.indexOf(t), 1); g.lk = null;
-  // İşlek taş: 500 ceza yazılır, taş yerde kalır ve sonraki oyuncu onu alamaz, desteden çeker.
-  if (CF().isl && g.tb.some((p) => okPer(p, t))) { addPen(i, 500, "işlek taş attı"); g.lk = t; g.last = g.p[i].name + " işlek taş attı: 500 ceza. Taş yerde kalır, alınamaz."; }
+  // İşlek taş: 500 ceza, taş yerde kalır ve sonraki oyuncu onu alamaz. Son taşı atıp bitiren için ceza yok.
+  if (CF().isl && h.length && g.tb.some((p) => okPer(p, t))) { addPen(i, 500, "işlek taş attı"); g.lk = t; g.last = g.p[i].name + " işlek taş attı: 500 ceza. Taş yerde kalır, alınamaz."; }
   g.ds[i].push(t); g.d = 0; g.dd = null; g.wk = {};
   if (!h.length) fin(i, t); else g.t = (i + 1) % g.p.length;
 }
