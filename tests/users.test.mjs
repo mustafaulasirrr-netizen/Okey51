@@ -78,3 +78,13 @@ test("arkadaş bir odadaysa oyunda görünür", async () => {
   await send(b, { a: "rm", r: "" });
   assert.equal(last(a).fr[0].pl, 0);
 });
+
+test("profil aktarma linki tek kullanımlık", async () => {
+  const { open, send, last } = makeUsers();
+  const a = await open("pidaaaaaaaaaaaa1", "Ali"), ca = last(a).me.c;
+  await send(a, { a: "tok" }); const t = a.out.find((m) => m.tok).tok;
+  const n = await open("pidnnnnnnnnnnnn1", "");
+  assert.equal(await send(n, { a: "claim", t }), undefined);
+  assert.deepEqual(n.out.find((m) => m.claim), { claim: { pid: "pidaaaaaaaaaaaa1", n: "Ali", c: ca } });
+  assert.match(await send(n, { a: "claim", t }), /süresi dolmuş/);
+});

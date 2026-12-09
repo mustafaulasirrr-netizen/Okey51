@@ -348,7 +348,19 @@ export class Users extends DurableObject {
         } else if (p && nm && nm != p.name) { p.name = nm; await this.ctx.storage.put("p:" + pid, p); }
         await this.push(pid); await this.pushFriends(p); return;
       }
+      if (m.a == "claim") { // profil aktarma linki: yeni cihaz, linkteki tek kullanımlık anahtarla profile bağlanır
+        const k = "t:" + String(m.t || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 20), t = await this.ctx.storage.get(k);
+        if (!t || Date.now() > t.exp) fail("Aktarma linkinin süresi dolmuş ya da kullanılmış. Eski cihazdan yeni link oluştur.");
+        await this.ctx.storage.delete(k);
+        const tp = await this.prof(t.pid); if (!tp) fail("Profil bulunamadı.");
+        ws.send(JSON.stringify({ claim: { pid: t.pid, n: tp.name, c: tp.code } })); return;
+      }
       const pid = at.pid, p = await this.prof(pid); if (!p) fail("Önce profilini oluştur.");
+      if (m.a == "tok") { // aktarma linki için tek kullanımlık, 15 dakikalık anahtar
+        let t; do { t = Array.from({ length: 12 }, () => FC[rnd(FC.length)]).join(""); } while (await this.ctx.storage.get("t:" + t));
+        await this.ctx.storage.put("t:" + t, { pid, exp: Date.now() + INV_MS });
+        ws.send(JSON.stringify({ tok: t })); return;
+      }
       if (m.a == "ph") { // profil fotoğrafı: istemci 96 piksellik JPEG gönderir, boşsa silinir
         const d = String(m.d || ""), pre = "data:image/jpeg;base64,";
         if (d && (!d.startsWith(pre) || d.length > 60000 || !/^[A-Za-z0-9+/=]+$/.test(d.slice(pre.length)))) fail("Fotoğraf yüklenemedi.");

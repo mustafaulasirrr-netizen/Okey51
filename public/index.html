@@ -811,12 +811,18 @@ let sitM=0;const frS=()=>g&&g.p?g.p.map((p,k)=>p.fr?k:-1).filter(k=>k>=0):[];
    ?arkadas=KOD linkiyle eklersin, ikiniz de birbirinizin listesine düşersiniz.
    Oda kurunca bekleme masasından arkadaşını çağırırsın; davet ona anında bildirim olarak gider. */
 let phSent=0,U={me:null,fr:[],iv:[]},uws=null,uT=0,uTry=0,uQ=[],pendInv=[],lMd='';
+let pendClaim=(new URLSearchParams(location.search).get('profil')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 let pendAdd=(new URLSearchParams(location.search).get('arkadas')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
-function uConn(){if(uws||!myName())return;clearTimeout(uT);
+function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
  const s=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/u');uws=s;
- s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||''}));uQ.forEach(x=>s.send(x));uQ=[]};
+ s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||''}));if(pendClaim)s.send(JSON.stringify({a:'claim',t:pendClaim}));uQ.forEach(x=>s.send(x));uQ=[]};
  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(m.err)toast(m.err);if(m.ok)toast(m.ok);
+  if(m.err){if(pendClaim){pendClaim='';try{history.replaceState(null,'','/')}catch(x){}}toast(m.err)}if(m.ok)toast(m.ok);
+  if(m.tok){hMd=xferHtml(m.tok);draw()}
+  if(m.claim){const c=m.claim;pendClaim='';try{history.replaceState(null,'','/')}catch(x){}
+   if(c.pid==PID)return toast('Bu profil zaten bu cihazda açık.');
+   if(myName()&&!confirm('Bu tarayıcıdaki profilin'+(U.me?' ('+U.me.n+', kod '+U.me.c+')':'')+' yerine '+c.n+' (kod '+c.c+') profili açılsın mı?'))return;
+   lsSet('okpid',c.pid);lsSet('okn',c.n);['okfc','okroom','okph'].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});location.replace('/');return}
   if('me' in m){U={me:m.me,fr:m.fr||[],iv:m.iv||[]};
    if(m.me&&m.me.c!=ls_('okfc','')){lsSet('okfc',m.me.c);if(ws&&ws.readyState==1&&g)ws.send(JSON.stringify({a:'hello',pid:PID,name:myName()||'Oyuncu',fc:m.me.c}))}
    if(m.me&&pendAdd){const c=pendAdd;pendAdd='';if(!window.RM)try{history.replaceState(null,'','/')}catch(x){}if(c!=m.me.c)uSend({a:'add',c});else toast('Bu senin kendi arkadaş linkin. Arkadaşına gönder.')}
@@ -830,6 +836,7 @@ function phUp(){const src=myPhoto();if(!src)return;phSent=1;const im=new Image()
  c.getContext('2d').drawImage(im,(96-im.width*z)/2,(96-im.height*z)/2,im.width*z,im.height*z);uSend({a:'ph',d:c.toDataURL('image/jpeg',.8)})};im.src=src}
 const phUrl=(c,pv)=>U.me&&c==U.me.c?myPhoto():pv?'/uph?c='+c+'&v='+pv:'';
 const fav=f=>{const u=phUrl(f.c,f.pv);return `<span class="fa">${u?`<img src="${u}" alt="">`:`<b>${(f.n||'?')[0].toLocaleUpperCase('tr')}</b>`}<i class="${f.on?'on':''}"></i></span>`};
+const xferHtml=t=>{const u=location.origin+'/?profil='+t;return `<h3>Başka cihazda oyna</h3><p>Bu linki yeni telefonda ya da tarayıcıda aç: adın, arkadaş kodun ve arkadaş listen oraya taşınır. Bu cihazda da açık kalır.</p><input type="text" id="xfl" readonly value="${u}"><button class="hb" data-a="hxcp" data-u="${u}">Linki kopyala / paylaş</button><button class="hb g" data-a="hx">Kapat</button><p><small>Link 15 dakika geçerli ve bir kez kullanılır. Kimseyle paylaşma: linki açan profiline girer.</small></p>`};
 function lInv(c,n){if(!window.RM)return;uSend({a:'inv',c,r:window.RM});send({a:'winv',c,n})}
 // Yeni durum gelince ekranı tazele (giriş ekranı ve bekleme masası); yazılan kutular silinmesin
 function uDraw(){uBan();if(ref&&!(g&&g.ph=='lobby'))return;
@@ -938,12 +945,14 @@ function drawHome(){A.innerHTML=homeHtml();fitHome();if(!myName()&&!hMd)setTimeo
 addEventListener('resize',fitHome);
 function hToast(t){hMsg=t;clearTimeout(hMsgT);hMsgT=setTimeout(()=>{hMsg='';if(!ref||(g&&g.ph=='lobby'))draw()},2600);draw()}
 const toast=t=>{if(!ref||(g&&g.ph=='lobby'))hToast(t);else err(t)};
-const profHtml=first=>`<h3>${first?'Hoş geldin! Adın ne?':'Profil'}</h3><label for="nm">Adın (masada görünür)</label><input type="text" id="nm" maxlength="14" value="${myName()}" autocomplete="nickname"><label for="hpf">Fotoğrafın (arkadaşların da görür)</label><input type="file" id="hpf" accept="image/*"><br><button class="hb" data-a="hsave">Kaydet</button>${myPhoto()&&ls_('okph','')?'<button class="hb g" data-a="hphx">Fotoğrafı kaldır</button>':''}${first?'':'<button class="hb g" data-a="hx">Kapat</button>'}`;
+const profHtml=first=>`<h3>${first?'Hoş geldin! Adın ne?':'Profil'}</h3><label for="nm">Adın (masada görünür)</label><input type="text" id="nm" maxlength="14" value="${myName()}" autocomplete="nickname"><label for="hpf">Fotoğrafın (arkadaşların da görür)</label><input type="file" id="hpf" accept="image/*"><br><button class="hb" data-a="hsave">Kaydet</button>${myPhoto()&&ls_('okph','')?'<button class="hb g" data-a="hphx">Fotoğrafı kaldır</button>':''}${first?'':'<button class="hb g" data-a="hx">Kapat</button><p><small>Başka telefonda ya da tarayıcıda da aynı profille oynamak için:</small><br><button class="hb g" data-a="hxfer">Profilimi başka cihaza aktar</button></p>'}`;
 function needName(){if(myName())return false;hMd=profHtml(1);drawHome();return true}
 function hShare(code){const u=location.origin+'/?oda='+code;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+code+' — gel masaya otur!',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}}}
 function hGo(code,auto){if(needName())return;hAuto=auto||'';lMd='';if((U.iv||[]).some(x=>x.r==code))uSend({a:'ix',r:code});hMd='';closeWs();g=null;sel=[];stg=[];chMs=[];msg='';connect(code,myName())}
 function hAct(a,el){
  if(a=='hx'){hMd='';return draw()}
+ if(a=='hxfer'){if(!U.me)return toast('Profil sunucusuna bağlanılıyor, biraz sonra tekrar dene.');hMd='<h3>Başka cihazda oyna</h3><p>Link hazırlanıyor…</p>';uSend({a:'tok'});return draw()}
+ if(a=='hxcp'){const u=el.dataset.u;if(navigator.share)navigator.share({title:'51 Okey profilim',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u);hToast('Link kopyalandı')}catch(x){const f=$('#xfl');if(f){f.select()}}}return}
  if(a=='hfr'){if(needName())return;uConn();hMd='FR';return draw()}
  if(a=='hfsh'){if(!U.me)return;const u=location.origin+'/?arkadas='+U.me.c;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey’da beni arkadaş olarak ekle! Kodum: '+U.me.c,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}hToast('Arkadaş linkin kopyalandı')}return}
  if(a=='hfadd'){const c=(($('#fca')&&$('#fca').value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<6)return toast('6 haneli arkadaş kodunu yaz.');$('#fca').value='';uSend({a:'add',c});return}
