@@ -212,3 +212,22 @@ test("emoji tepkisi herkese anlık gider, kaydedilmez, izleyici gönderemez", as
   assert.ok(!a.out.some((m) => m.rx), "listede olmayan emoji yok sayılır");
   assert.match(await send(c, { a: "rx", e: "😂", to: 0 }), /İzleyiciler/);
 });
+
+test("alıştırma masası: ipucu sadece orada ve sırası gelene verilir", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali");
+  await send(a, { a: "start", prac: 1 });
+  assert.equal(room.g.cfg.hint, 1); assert.equal(room.g.cfg.tl, 60);
+  room.g.t = 0; room.g.d = 0;
+  assert.equal(await send(a, { a: "hint" }), undefined);
+  const h = a.out.find((m) => m.hint).hint;
+  assert.ok("tk" in h, "çekme önerisi"); assert.equal(h.d, 0);
+  room.g.d = 1; room.g.h[0].push(room.g.pile.pop());
+  await send(a, { a: "hint" });
+  const h2 = a.out.find((m) => m.hint).hint;
+  assert.ok(room.g.h[0].includes(h2.ds), "atılacak taş elde");
+  room.g.t = 1; assert.match(await send(a, { a: "hint" }), /Sıra/);
+  const { connect: c2, send: s2 } = await makeRoom();
+  const b = await c2("pidbbbbbbbb1", "Veli"); await s2(b, { a: "start" });
+  assert.match(await s2(b, { a: "hint" }), /alıştırma|Sıra/);
+});

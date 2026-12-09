@@ -420,6 +420,23 @@ function botMove(i) {
   if (g.h[i].length == 1) return discard(i, g.h[i][0]);
   discard(i, pickDiscard(i));
 }
+// Alıştırma ipucu: botun aklıyla oyuncuya ne yapması gerektiğini söyler (oyunu değiştirmez).
+function hintFor(i) {
+  const g = G, h = g.h[i], q = (i + g.p.length - 1) % g.p.length, out = {};
+  if (!g.d) { out.tk = shouldTake(i) ? g.ds[q].at(-1) : null; return out; }
+  try {
+    if (!g.o[i]) { const pl = openPlan(i, h); if (pl && (g.dd == null || g.ly || pl.some((m) => m.includes(g.dd)))) out.op = pl; }
+    else {
+      const lp = layPlan(i, h); if (lp.length) out.lp = lp;
+      const w = []; for (const t of h) { if (J(t)) continue; const k = g.tb.findIndex((p) => okPer(p, t)); if (k >= 0 && h.length - w.length > 2) w.push([t, k]); }
+      if (w.length) out.wk = w.slice(0, 4);
+    }
+  } catch (e) {}
+  const used = (out.op || out.lp || []).flat().concat((out.wk || []).map((x) => x[0]));
+  if (g.dd != null && !g.ly && !used.includes(g.dd)) out.ub = 1; // soldan aldığın taşı kullanamıyorsan geri bırak
+  if (h.length > 1) out.ds = pickDiscard(i);
+  return out;
+}
 function autoMove(i) {
   const g = G, p = g.p[i], h = g.h[i];
   p.to = (p.to || 0) + 1; if (p.to >= 2) p.away = 1;
@@ -431,4 +448,4 @@ function autoMove(i) {
   discard(i, pickDiscard(i));
 }
 
-export { K, E, J, C, N, CAT, DEF, CF, fail, ev, pv, rnd, deal, next, nextHand, ARA_SONUC, ARA_TABLO, fin, endDraw, okPer, discard, doOpen, wsl, work, swapW, melds, worst, bestSplit, pairSplit, pickDiscard, botMove, autoMove };
+export { K, E, J, C, N, CAT, DEF, CF, fail, ev, pv, rnd, deal, next, nextHand, ARA_SONUC, ARA_TABLO, fin, endDraw, okPer, discard, doOpen, wsl, work, swapW, melds, worst, bestSplit, pairSplit, pickDiscard, botMove, autoMove, hintFor };

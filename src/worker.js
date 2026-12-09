@@ -2,7 +2,7 @@
 // Taşları sunucu karıştırır ve dağıtır, hamleleri sunucu doğrular.
 // Her oyuncuya yalnızca kendi eli gönderilir.
 import { DurableObject } from "cloudflare:workers";
-import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, endDraw, botMove, autoMove } from "./rules.js";
+import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, endDraw, botMove, autoMove, hintFor } from "./rules.js";
 
 const CODE_RE = /[^A-Z0-9]/g;
 
@@ -238,6 +238,7 @@ export class Room extends DurableObject {
       for (const k of UI_KEYS) if ((g.cfg || {})[k] !== undefined) out[k] = g.cfg[k];
       out.tl = [20, 30, 45, 60].includes(+c.tl) ? +c.tl : 30;
       out.bd = [1, 3, 5, 8].includes(+c.bd) ? +c.bd : 5; // botların düşünme süresi (sn)
+      if ((g.cfg || {}).hint) out.hint = 1;
       g.cfg = out; return this.commit(false);
     }
     if (m.a == "winv" || m.a == "winx") { // bekleme odası: davet edilen arkadaşlar listesi
@@ -252,6 +253,7 @@ export class Room extends DurableObject {
       const wait = (g.inv || []).filter((x) => !g.p.some((p) => p.fc == x.c));
       if (wait.length && !m.force) fail("Davet ettiğin arkadaşlar henüz gelmedi: " + wait.map((x) => x.n).join(", ") + ".");
       g.inv = [];
+      if (m.prac && g.p.length == 1) g.cfg = { ...(g.cfg || {}), hint: 1, tl: 60 }; // alıştırma: ipuçlu, bol süreli
       while (g.p.length < 4) { g.p.push({ name: "Bot " + g.p.length, bot: 1 }); this.pids.push("bot" + g.p.length + "-" + rnd(1e9)); }
       g.tot = g.p.map(() => 0); g.n = 1; g.last = ""; g.cats = {}; g.hist = []; g.sm = null;
       deal(); return this.commit(true);
@@ -270,6 +272,10 @@ export class Room extends DurableObject {
     if (g.ph == "ara") fail("Yeni el dağıtılıyor, biraz bekle.");
     if (g.ph != "play") fail("Oyun başlamadı.");
     if (g.t != i) fail("Sıra sende değil.");
+    if (m.a == "hint") {
+      if (!(g.cfg || {}).hint) fail("İpucu sadece alıştırma masasında var.");
+      ws.send(JSON.stringify({ hint: { ...hintFor(i), n: g.n, d: g.d, c: g.h[i].length } })); return;
+    }
     const p = g.p[i], h = g.h[i]; p.away = 0; p.to = 0; p.off = 0;
     const q = (i + g.p.length - 1) % g.p.length;
     switch (m.a) {
