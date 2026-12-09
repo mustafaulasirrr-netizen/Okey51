@@ -10,8 +10,8 @@ test("profil oluşur, arkadaş kodla karşılıklı eklenir, çevrimiçi görün
   assert.match(await send(a, { a: "add", c: ca }), /kendi kodun/);
   assert.match(await send(a, { a: "add", c: "ZZZZZZ" }), /bulunamadı/);
   assert.equal(await send(a, { a: "add", c: cb.toLowerCase() }), undefined);
-  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1 }]);
-  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1 }], "karşı taraf da listede görür");
+  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pv: 0 }]);
+  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pv: 0 }], "karşı taraf da listede görür");
   await close(b);
   assert.equal(last(a).fr[0].on, 0, "çıkınca çevrimdışı görünür");
   const b2 = await open("pidbbbbbbbbbbbb1", "Veli");
@@ -52,4 +52,19 @@ test("oda sahibi isterse beklemeden başlatır", async () => {
   await send(a, { a: "winv", c: "BBBBBB", n: "Veli" });
   assert.equal(await send(a, { a: "start", force: 1 }), undefined);
   assert.equal(room.g.ph, "play");
+});
+
+test("profil fotoğrafı arkadaşlara sürümüyle görünür, silinebilir", async () => {
+  const { users, open, send, last } = makeUsers();
+  const a = await open("pidaaaaaaaaaaaa1", "Ali"), b = await open("pidbbbbbbbbbbbb1", "Veli");
+  await send(a, { a: "add", c: last(b).me.c });
+  assert.match(await send(a, { a: "ph", d: "data:image/png;base64,AAAA" }), /yüklenemedi/);
+  assert.equal(await send(a, { a: "ph", d: "data:image/jpeg;base64,/9j/AAAA" }), undefined);
+  const pv = last(a).me.pv; assert.ok(pv > 0);
+  assert.equal(last(b).fr[0].pv, pv, "arkadaş da yeni sürümü görür");
+  const r = await users.fetch(new Request("http://x/uph?c=" + last(a).me.c));
+  assert.equal(r.status, 200); assert.equal(r.headers.get("content-type"), "image/jpeg");
+  await send(a, { a: "ph", d: "" });
+  assert.equal(last(a).me.pv, 0);
+  assert.equal((await users.fetch(new Request("http://x/uph?c=" + last(a).me.c))).status, 404);
 });

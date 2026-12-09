@@ -16,6 +16,7 @@ export default {
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
       return stub.fetch(req);
     }
+    if (url.pathname === "/uph") return env.USERS.get(env.USERS.idFromName("all")).fetch(req); // arkadaş listesindeki profil fotoğrafı
     if (url.pathname === "/u") { // profiller ve arkadaşlar: tek bir Durable Object
       if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket gerekli", { status: 426 });
       return env.USERS.get(env.USERS.idFromName("all")).fetch(req);
@@ -301,6 +302,14 @@ const FC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const INV_MS = 15 * 60 * 1000;
 export class Users extends DurableObject {
   async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === "/uph") { // küçük profil fotoğrafı (arkadaş koduyla); v= değişince tarayıcı yenisini alır
+      const fp = await this.ctx.storage.get("c:" + String(url.searchParams.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6));
+      const d = fp && (await this.ctx.storage.get("f:" + fp));
+      if (!d) return new Response("Yok", { status: 404 });
+      const b = Uint8Array.from(atob(d), (ch) => ch.charCodeAt(0));
+      return new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -314,11 +323,11 @@ export class Users extends DurableObject {
     const fr = [];
     for (const c of p.fr || []) {
       const fp = await this.ctx.storage.get("c:" + c); const f = fp && (await this.prof(fp));
-      if (f) fr.push({ c, n: f.name, on: this.socks(fp).length ? 1 : 0 });
+      if (f) fr.push({ c, n: f.name, on: this.socks(fp).length ? 1 : 0, pv: f.pv || 0 });
     }
     fr.sort((a, b) => b.on - a.on || a.n.localeCompare(b.n, "tr"));
     const now = Date.now(), iv = (p.iv || []).filter((x) => now - x.ts < INV_MS);
-    return { me: { n: p.name, c: p.code }, fr, iv };
+    return { me: { n: p.name, c: p.code, pv: p.pv || 0 }, fr, iv };
   }
   async push(pid) { const ss = this.socks(pid); if (!ss.length) return; const msg = JSON.stringify(await this.state(pid)); for (const o of ss) { try { o.send(msg); } catch (e) {} } }
   async pushFriends(p) { for (const c of (p && p.fr) || []) { const fp = await this.ctx.storage.get("c:" + c); if (fp) await this.push(fp); } }
@@ -339,6 +348,12 @@ export class Users extends DurableObject {
         await this.push(pid); await this.pushFriends(p); return;
       }
       const pid = at.pid, p = await this.prof(pid); if (!p) fail("Önce profilini oluştur.");
+      if (m.a == "ph") { // profil fotoğrafı: istemci 96 piksellik JPEG gönderir, boşsa silinir
+        const d = String(m.d || ""), pre = "data:image/jpeg;base64,";
+        if (d && (!d.startsWith(pre) || d.length > 60000 || !/^[A-Za-z0-9+/=]+$/.test(d.slice(pre.length)))) fail("Fotoğraf yüklenemedi.");
+        if (d) { await this.ctx.storage.put("f:" + pid, d.slice(pre.length)); p.pv = Date.now(); } else { await this.ctx.storage.delete("f:" + pid); p.pv = 0; }
+        await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
+      }
       if (m.a == "add") {
         const c = String(m.c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6), fp = await this.ctx.storage.get("c:" + c);
         if (!fp) fail("Bu kodla bir oyuncu bulunamadı."); if (fp == pid) fail("Bu senin kendi kodun.");
