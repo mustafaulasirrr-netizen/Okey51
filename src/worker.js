@@ -298,6 +298,7 @@ export class Room extends DurableObject {
 /* Davetler arkadaşın açık bağlantılarına anında gider; kapalıysa       */
 /* uygulamayı açınca görür (15 dakika geçerli).                         */
 /* ------------------------------------------------------------------ */
+const cleanRoom = (r) => String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 const FC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const INV_MS = 15 * 60 * 1000;
 export class Users extends DurableObject {
@@ -323,7 +324,7 @@ export class Users extends DurableObject {
     const fr = [];
     for (const c of p.fr || []) {
       const fp = await this.ctx.storage.get("c:" + c); const f = fp && (await this.prof(fp));
-      if (f) fr.push({ c, n: f.name, on: this.socks(fp).length ? 1 : 0, pv: f.pv || 0 });
+      if (f) { const ss = this.socks(fp); fr.push({ c, n: f.name, on: ss.length ? 1 : 0, pl: ss.some((o) => (o.deserializeAttachment() || {}).r) ? 1 : 0, pv: f.pv || 0 }); }
     }
     fr.sort((a, b) => b.on - a.on || a.n.localeCompare(b.n, "tr"));
     const now = Date.now(), iv = (p.iv || []).filter((x) => now - x.ts < INV_MS);
@@ -337,7 +338,7 @@ export class Users extends DurableObject {
       const at = ws.deserializeAttachment() || {};
       if (m.a == "hi") {
         const pid = String(m.pid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (pid.length < 12) fail("Geçersiz kimlik.");
-        ws.serializeAttachment({ pid });
+        ws.serializeAttachment({ pid, r: cleanRoom(m.r) });
         let p = await this.prof(pid);
         const nm = m.n ? cleanName(m.n) : "";
         if (!p && nm) {
@@ -353,6 +354,9 @@ export class Users extends DurableObject {
         if (d && (!d.startsWith(pre) || d.length > 60000 || !/^[A-Za-z0-9+/=]+$/.test(d.slice(pre.length)))) fail("Fotoğraf yüklenemedi.");
         if (d) { await this.ctx.storage.put("f:" + pid, d.slice(pre.length)); p.pv = Date.now(); } else { await this.ctx.storage.delete("f:" + pid); p.pv = 0; }
         await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
+      }
+      if (m.a == "rm") { // hangi odada: arkadaşlar "oyunda" görür
+        ws.serializeAttachment({ pid, r: cleanRoom(m.r) }); await this.pushFriends(p); return;
       }
       if (m.a == "add") {
         const c = String(m.c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6), fp = await this.ctx.storage.get("c:" + c);

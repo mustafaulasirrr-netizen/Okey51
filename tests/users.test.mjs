@@ -10,8 +10,8 @@ test("profil oluşur, arkadaş kodla karşılıklı eklenir, çevrimiçi görün
   assert.match(await send(a, { a: "add", c: ca }), /kendi kodun/);
   assert.match(await send(a, { a: "add", c: "ZZZZZZ" }), /bulunamadı/);
   assert.equal(await send(a, { a: "add", c: cb.toLowerCase() }), undefined);
-  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pv: 0 }]);
-  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pv: 0 }], "karşı taraf da listede görür");
+  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pl: 0, pv: 0 }]);
+  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pl: 0, pv: 0 }], "karşı taraf da listede görür");
   await close(b);
   assert.equal(last(a).fr[0].on, 0, "çıkınca çevrimdışı görünür");
   const b2 = await open("pidbbbbbbbbbbbb1", "Veli");
@@ -67,4 +67,14 @@ test("profil fotoğrafı arkadaşlara sürümüyle görünür, silinebilir", asy
   await send(a, { a: "ph", d: "" });
   assert.equal(last(a).me.pv, 0);
   assert.equal((await users.fetch(new Request("http://x/uph?c=" + last(a).me.c))).status, 404);
+});
+
+test("arkadaş bir odadaysa oyunda görünür", async () => {
+  const { open, send, last } = makeUsers();
+  const a = await open("pidaaaaaaaaaaaa1", "Ali"), b = await open("pidbbbbbbbbbbbb1", "Veli");
+  await send(a, { a: "add", c: last(b).me.c });
+  await send(b, { a: "rm", r: "k7m2q" });
+  assert.equal(last(a).fr[0].pl, 1);
+  await send(b, { a: "rm", r: "" });
+  assert.equal(last(a).fr[0].pl, 0);
 });

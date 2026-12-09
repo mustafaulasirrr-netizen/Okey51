@@ -771,7 +771,7 @@ const PID=(()=>{let p='';try{p=localStorage.getItem('okpid')||''}catch(e){}if(!/
 const mkCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 me='me';
 function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else err('Bağlantı yok, yeniden bağlanılıyor…')}
-function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',code)}catch(e){}navGuard('/?oda='+code);
+function connect(code,name){window.RM=code;if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'rm',r:code}));try{localStorage.setItem('okroom',code)}catch(e){}navGuard('/?oda='+code);
  ref=ref||{};if(!g){g={ph:'lobby',p:[],n:1,tot:[],cfg:{}};}draw();
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(code));
  ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name,fc:ls_('okfc','')}));if(vs){ws.send(JSON.stringify({a:'vjoin'}));if(vm)ws.send(JSON.stringify({a:'vmute',m:1}))}};
@@ -797,7 +797,7 @@ addEventListener('popstate',e=>{const st=e.state||{};
 function closeWs(){vLeave();vcl=[];clearTimeout(wsT);if(ws){ws.onclose=null;ws.onmessage=null;try{ws.close()}catch(e){}ws=null}}
 function leaveRoom(sure){if(!sure&&g&&g.ph=='play'&&mi()>=0&&!confirm('Oyundan çıkmak istiyor musun? Senin yerine bot oynar, aynı linkle geri dönebilirsin.'))return;
  const live=g&&(g.ph=='play'||g.ph=='ara')&&mi()>=0; // oyun sürüyorsa giriş ekranında "Masaya dön" çıksın
- closeWs();if(!live)try{localStorage.removeItem('okroom')}catch(e){}try{history.replaceState(null,'','/')}catch(e){}
+ closeWs();if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'rm',r:''}));if(!live)try{localStorage.removeItem('okroom')}catch(e){}try{history.replaceState(null,'','/')}catch(e){}
  g=null;ref=null;window.RM='';menu=0;chp=0;sel=[];stg=[];chMs=[];msg='';draw()}
 function newRoom(){const nm=(($('#nm')&&$('#nm').value.trim())||(()=>{try{return localStorage.getItem('okn')}catch(e){return ''}})()||'Oyuncu').slice(0,14);try{localStorage.setItem('okn',nm)}catch(e){}
  closeWs();g=null;sel=[];stg=[];chMs=[];msg='';connect(mkCode(),nm)}
@@ -814,7 +814,7 @@ let phSent=0,U={me:null,fr:[],iv:[]},uws=null,uT=0,uTry=0,uQ=[],pendInv=[],lMd='
 let pendAdd=(new URLSearchParams(location.search).get('arkadas')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 function uConn(){if(uws||!myName())return;clearTimeout(uT);
  const s=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/u');uws=s;
- s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName()}));uQ.forEach(x=>s.send(x));uQ=[]};
+ s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||''}));uQ.forEach(x=>s.send(x));uQ=[]};
  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err)toast(m.err);if(m.ok)toast(m.ok);
   if('me' in m){U={me:m.me,fr:m.fr||[],iv:m.iv||[]};
@@ -824,7 +824,7 @@ function uConn(){if(uws||!myName())return;clearTimeout(uT);
    uDraw()}};
  s.onclose=()=>{if(uws!==s)return;uws=null;uT=setTimeout(uConn,Math.min(15000,1000*++uTry))}}
 function uSend(o){const t=JSON.stringify(o);if(uws&&uws.readyState==1)uws.send(t);else{uQ.push(t);uConn()}}
-function uHi(){if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'hi',pid:PID,n:myName()}));else uConn()}
+function uHi(){if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||''}));else uConn()}
 // Profil fotoğrafının küçük (96 px) kopyası sunucuya gider, arkadaşlar listede görür
 function phUp(){const src=myPhoto();if(!src)return;phSent=1;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=96/Math.min(im.width,im.height);c.width=c.height=96;
  c.getContext('2d').drawImage(im,(96-im.width*z)/2,(96-im.height*z)/2,im.width*z,im.height*z);uSend({a:'ph',d:c.toDataURL('image/jpeg',.8)})};im.src=src}
@@ -850,7 +850,7 @@ function frHtml(){if(!U.me)return `<h3>Arkadaşlar</h3><p>${myName()?'Bağlanıy
  const inL=ref&&g&&g.ph=='lobby'&&mi()>=0,inv=(g&&g.inv)||[];
  return `<h3>Arkadaşlar</h3><p>Senin arkadaş kodun:</p><span class="fcd">${U.me.c}</span> <button class="hb g" data-a="hfsh">Kodumu paylaş</button>
 <label for="fca">Arkadaş ekle</label><div class="frr"><input type="text" id="fca" maxlength="6" placeholder="Arkadaşının kodu" autocapitalize="characters" autocomplete="off"><button class="hb" data-a="hfadd">Ekle</button></div>
-<div class="frl">${U.fr.length?U.fr.map(f=>`<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${f.on?'çevrimiçi':'çevrimdışı'} · ${f.c}</small></span>${inL&&g.p.some(p=>p.fc==f.c)?'<span class="ok2">Masada ✓</span>':inL&&inv.some(x=>x.c==f.c)?'<span class="ok2">Davet edildi</span>':`<button data-a="hfinv" data-k="${f.c}">${inL?'Davet et':'Masaya çağır'}</button>`}<button class="g" data-a="hfdel" data-k="${f.c}" aria-label="${f.n} arkadaşını sil">Sil</button></div>`).join(''):'<p>Henüz arkadaşın yok. Kodunu arkadaşına gönder; o ekleyince ikiniz de birbirinizin listesinde görünürsünüz.</p>'}</div>
+<div class="frl">${U.fr.length?U.fr.map(f=>`<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${!f.on?'çevrimdışı':f.pl?'çevrimiçi · oyunda':'çevrimiçi'} · ${f.c}</small></span>${inL&&g.p.some(p=>p.fc==f.c)?'<span class="ok2">Masada ✓</span>':inL&&inv.some(x=>x.c==f.c)?'<span class="ok2">Davet edildi</span>':f.on?`<button data-a="hfinv" data-k="${f.c}">${inL?'Davet et':'Masaya çağır'}</button>`:''}<button class="g" data-a="hfdel" data-k="${f.c}" aria-label="${f.n} arkadaşını sil">Sil</button></div>`).join(''):'<p>Henüz arkadaşın yok. Kodunu arkadaşına gönder; o ekleyince ikiniz de birbirinizin listesinde görünürsünüz.</p>'}</div>
 <button class="hb g" data-a="hx">Kapat</button>`}
 /* Bekleme masası: oda kurulunca buraya gelinir. Davet edilen arkadaşların hepsi gelince "Oyunu başlat" açılır. */
 function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=>p.fc==c),wait=inv.filter(x=>!here(x.c)),base=i>=0?i:0,pos=['ls0','ls3','ls2','ls1'];let wq=wait.slice();
@@ -864,8 +864,8 @@ function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=
  else go=`<button class="lgo" disabled>${i>0?'Oda sahibi başlatacak':'Oda dolu'}<small>${i>0?(g.p[0]?g.p[0].name:'Oda sahibi')+' başlatınca masaya geçersin':'İzleyici olarak bekliyorsun'}</small></button>`;
  const fr=U.fr||[];
  const frs=!myName()?'':!U.me?'<p>Arkadaş listen yükleniyor…</p>':fr.length?`<div class="frl">${fr.map(f=>{const inR=here(f.c),iv=inv.some(x=>x.c==f.c);
-  return `<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${inR?'masada':iv?'davet edildi':f.on?'çevrimiçi':'çevrimdışı'}</small></span>${inR?'<span class="ok2">Masada ✓</span>':i<0?'':iv?`<button class="g" data-a="linv" data-k="${f.c}">Tekrar çağır</button><button class="g" data-a="lunv" data-k="${f.c}" aria-label="Daveti iptal et">×</button>`:`<button data-a="linv" data-k="${f.c}"${L>=4?' disabled':''}>Davet et</button>`}</div>`}).join('')}</div>`
-  :'<p>Henüz ekli arkadaşın yok. “Arkadaş ekle”ye bas, kodunu paylaş ya da arkadaşının kodunu yaz.</p>';
+  return `<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${inR?'masada':iv?'davet edildi':!f.on?'çevrimdışı':f.pl?'çevrimiçi · oyunda':'çevrimiçi'}</small></span>${inR?'<span class="ok2">Masada ✓</span>':i<0?'':iv?`${f.on?`<button class="g" data-a="linv" data-k="${f.c}">Tekrar çağır</button>`:''}<button class="g" data-a="lunv" data-k="${f.c}" aria-label="Daveti iptal et">×</button>`:f.on?`<button data-a="linv" data-k="${f.c}"${L>=4?' disabled':''}>Davet et</button>`:''}</div>`}).join('')}</div>`
+  :'<p>Henüz ekli arkadaşın yok. “Arkadaş ekle”ye bas, kodunu paylaş ya da arkadaşının kodunu yaz.</p><p><small>Arkadaş listesi bu tarayıcıdaki profiline bağlı. Arkadaşlarını başka bir tarayıcıda (ör. WhatsApp/Instagram içinden açılan sayfada) eklediysen orada görünür.</small></p>';
  const lm=lMd=='lcfg'?`<h3>Oda ayarları</h3>${cfgHtml()}<button class="hb" data-a="lmx">Kapat</button>`:lMd=='lst'?`${statsHtml()||'<p>Bu odada henüz biten oyun yok.</p>'}<button class="hb" data-a="lmx">Kapat</button>`:'';
  A.innerHTML=`<div class="lw">
 <header class="lh"><button class="lbk" data-a="leave" aria-label="Ana sayfaya dön">←<span> Ana sayfa</span></button><div class="lrc">Oda <b>${window.RM}</b><button data-a="inv"><i>Linki </i>Paylaş</button></div><span class="lpc">${L}/4 oyuncu</span></header>
