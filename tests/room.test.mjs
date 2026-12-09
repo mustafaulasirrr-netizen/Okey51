@@ -193,3 +193,22 @@ test("bot süresi oda sahibince her an değişir, botlar o kadar bekler", async 
   room.g.t = 2; room.g.ts = Date.now(); room.g.gr = 0; await room.schedule();
   assert.ok(at - room.g.ts >= 7900 && at - room.g.ts <= 8100, "bot 8 sn bekler");
 });
+
+test("emoji tepkisi herkese anlık gider, kaydedilmez, izleyici gönderemez", async () => {
+  const { room, connect, send, store } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "start" });
+  const c = await connect("pidccccccc01", "Can");
+  b.out.length = 0; c.out.length = 0;
+  assert.equal(await send(a, { a: "rx", e: "👏", to: 1, pk: 99 }), undefined);
+  const r = b.out.find((m) => m.rx).rx;
+  assert.equal(r.f, 0); assert.equal(r.e, "👏"); assert.equal(r.to, 1); assert.equal(r.pk, -1);
+  assert.ok(c.out.some((m) => m.rx), "izleyici de görür");
+  assert.ok(!JSON.stringify(store).includes("👏"), "kaydedilmez");
+  b.out.length = 0;
+  await send(a, { a: "rx", e: "👏", to: 1 });
+  assert.ok(!b.out.some((m) => m.rx), "çok hızlı tekrar yok sayılır");
+  await send(b, { a: "rx", e: "<script>", to: 0 });
+  assert.ok(!a.out.some((m) => m.rx), "listede olmayan emoji yok sayılır");
+  assert.match(await send(c, { a: "rx", e: "😂", to: 0 }), /İzleyiciler/);
+});

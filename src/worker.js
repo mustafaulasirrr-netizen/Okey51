@@ -186,6 +186,19 @@ export class Room extends DurableObject {
       this.chat.push({ id: Date.now() + "-" + rnd(1e6), k: i, t, ts: Date.now() }); this.chat = this.chat.slice(-8);
       await this.ctx.storage.put("chat", this.chat); this.sendAll(false); return;
     }
+    // Masaya emoji tepkisi: kaydedilmez, sadece anlık yayınlanır
+    if (m.a == "rx") {
+      if (i < 0) fail("İzleyiciler tepki gönderemez.");
+      const e = RX.includes(m.e) ? m.e : null; if (!e) return;
+      const to = Number.isInteger(m.to) && m.to >= 0 && m.to < g.p.length ? m.to : -1;
+      const pk = Number.isInteger(m.pk) && m.pk >= 0 && m.pk < (g.tb || []).length ? m.pk : -1;
+      const now = Date.now(), at = ws.deserializeAttachment() || {};
+      if (now - (at.rxt || 0) < 600) return;
+      ws.serializeAttachment({ ...at, rxt: now });
+      const out = JSON.stringify({ rx: { f: i, e, to, pk, id: now + "-" + rnd(1e6) } });
+      for (const o of this.ctx.getWebSockets()) { try { if (o.readyState === 1) o.send(out); } catch (x) {} }
+      return;
+    }
     // Sesli sohbet: izleyiciler de katılabilir
     if (m.a == "vjoin" || m.a == "vleave" || m.a == "vmute") {
       const at = ws.deserializeAttachment() || {};
@@ -306,6 +319,7 @@ export class Room extends DurableObject {
 /* ------------------------------------------------------------------ */
 const cleanRoom = (r) => String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 const FC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const RX = ["👏", "😂", "😡", "🔥", "😮", "👍", "🙈", "😭"];
 const INV_MS = 15 * 60 * 1000;
 export class Users extends DurableObject {
   async fetch(req) {
