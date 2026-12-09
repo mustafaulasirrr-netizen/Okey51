@@ -1,5 +1,5 @@
 import { useGame, deal } from "../src/rules.js";
-import { Room } from "../src/worker.js";
+import { Room, Users } from "../src/worker.js";
 
 // Taş numarası: renk 0 kırmızı, 1 mavi, 2 siyah, 3 sarı; sayı 1-13; her taştan 2 tane (kopya 0/1). Sahte okey: 52 ve 105.
 export const tile = (color, num, copy = 0) => copy * 53 + color * 13 + (num - 1);
@@ -26,13 +26,34 @@ export async function makeRoom() {
   };
   const room = new Room(ctx, {});
   await new Promise((r) => setTimeout(r, 0));
-  const connect = async (pid, name) => {
+  const connect = async (pid, name, fc) => {
     const ws = { readyState: 1, att: null, out: [], serializeAttachment(a) { this.att = a; }, deserializeAttachment() { return this.att; }, send(m) { this.out.push(JSON.parse(m)); }, close() { this.readyState = 3; } };
     socks.push(ws);
-    await room.webSocketMessage(ws, JSON.stringify({ a: "hello", pid, name }));
+    await room.webSocketMessage(ws, JSON.stringify({ a: "hello", pid, name, fc }));
     return ws;
   };
   const send = async (ws, msg) => { ws.out.length = 0; await room.webSocketMessage(ws, JSON.stringify(msg)); return ws.out.find((m) => m.err)?.err; };
   const leave = async (ws) => { ws.readyState = 3; await room.webSocketClose(ws); };
   return { room, connect, send, leave, store };
+}
+
+// Profiller/arkadaşlar Durable Object'i için aynı türden taklit.
+export function makeUsers() {
+  const socks = [], store = {};
+  const ctx = {
+    acceptWebSocket: () => {},
+    storage: { get: async (k) => store[k], put: async (k, v) => (typeof k == "string" ? (store[k] = v) : Object.assign(store, k)) },
+    getWebSockets: () => socks.filter((s) => s.readyState === 1),
+  };
+  const users = new Users(ctx, {});
+  const open = async (pid, n) => {
+    const ws = { readyState: 1, att: { pid: "" }, out: [], serializeAttachment(a) { this.att = a; }, deserializeAttachment() { return this.att; }, send(m) { this.out.push(JSON.parse(m)); }, close() { this.readyState = 3; } };
+    socks.push(ws);
+    await users.webSocketMessage(ws, JSON.stringify({ a: "hi", pid, n }));
+    return ws;
+  };
+  const send = async (ws, msg) => { ws.out.length = 0; await users.webSocketMessage(ws, JSON.stringify(msg)); return ws.out.find((m) => m.err)?.err; };
+  const last = (ws) => ws.out.filter((m) => "me" in m).at(-1);
+  const close = async (ws) => { ws.readyState = 3; await users.webSocketClose(ws); };
+  return { users, open, send, last, close, store };
 }

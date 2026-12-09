@@ -181,6 +181,53 @@ html.hm #iab{position:fixed;top:0;left:0;right:0;z-index:70}
  .hc6{grid-template-columns:repeat(3,minmax(0,1fr))}.hc6 button{height:80px;font-size:14px}
  .hbt{position:fixed;left:0;right:0;bottom:0;height:68px;padding:0 8px;gap:4px}.hbt button{font-size:13px;flex-direction:column;gap:2px;height:56px}
 }
+/* Profil kodu, arkadaşlar, davet bildirimi */
+.hfc{display:block;font-size:13px;color:#e8b9a8;margin-top:2px;white-space:nowrap}.hfc b{color:#f3c35b;letter-spacing:1px;font-size:15px}
+.fcd{display:inline-block;font:800 26px/1 'Baloo 2';letter-spacing:3px;color:#f3c35b;background:#26080c;border:1px dashed #f3c35b;border-radius:10px;padding:6px 12px}
+.frr{display:flex;gap:8px}.frr input{flex:1}.frr .hb{margin:0;height:46px}
+.frl{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.frw{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#26080c;border:1px solid #8a2f3788}
+.frw>i{width:10px;height:10px;border-radius:50%;background:#6b5a5c;flex:none}.frw>i.on{background:#7fe0a0;box-shadow:0 0 6px #7fe0a0}
+.frw>span{flex:1;min-width:0;line-height:1.15}.frw>span b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frw>span small{color:#e8b9a8;font-size:12px}
+.frw button{height:36px;padding:0 12px;border-radius:10px;border:0;background:#d9692f;color:#fff;font:800 14px 'Baloo 2';cursor:pointer;white-space:nowrap}
+.frw button.g{background:#5c141c;border:1px solid #a3383f}.frw button:disabled{opacity:.6;cursor:default}.frw .ok2{color:#7fe0a0;font-weight:800;font-size:14px;white-space:nowrap}
+#uinv{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:90;width:min(520px,calc(100% - 16px));display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#2b4a36;border:2px solid #7fe0a0;color:#fbeee0;font:600 15px/1.25 'Baloo 2',sans-serif;box-shadow:0 8px 24px #000a;animation:uin .35s ease-out}
+#uinv span{flex:1}#uinv b{color:#fff}#uinv button{height:40px;padding:0 14px;border-radius:10px;border:0;background:#4f8a63;color:#fff;font:800 15px 'Baloo 2';cursor:pointer}#uinv button.g{background:#0003;border:1px solid #7fe0a088}
+@keyframes uin{from{transform:translate(-50%,-30px);opacity:0}}
+/* Bekleme masası: oda kurunca açılan sayfa */
+html.lb,html.lb body{height:100%;overflow:hidden}
+html.lb body{margin:0;padding:0;max-width:none;background:#2a070b;font-family:'Baloo 2',system-ui,sans-serif}
+html.lb #app{position:fixed;inset:0;overflow:auto}
+.lw{min-height:100%;color:#fbeee0;font-family:'Baloo 2',system-ui,sans-serif;background:radial-gradient(ellipse at 40% 40%,#7a1e28 0%,#4a0f16 55%,#2a070b 100%);display:flex;flex-direction:column;padding:12px 16px 16px;box-sizing:border-box;gap:12px}
+.lw *{box-sizing:border-box}.lw button{font-family:inherit;cursor:pointer}
+.lh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lh .lbk{height:42px;padding:0 14px;border-radius:12px;border:1px solid #a3383f;background:#5c141c;color:#fbeee0;font-weight:800;font-size:15px}
+.lh .lrc{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:800;min-width:0}.lh .lrc b{color:#f3c35b;letter-spacing:2px}
+.lh .lrc button{height:36px;padding:0 12px;border-radius:10px;border:0;background:#d9692f;color:#fff;font-weight:800;font-size:14px}
+.lh .lpc{padding:6px 12px;border-radius:999px;background:#0004;border:1px solid #f3c35b66;font-weight:700;font-size:15px}
+.lm{flex:1;display:flex;gap:16px;align-items:stretch}
+.lt{flex:1.3;min-height:320px;display:grid;grid-template-columns:1fr 1.6fr 1fr;grid-template-rows:1fr 1.3fr 1fr;grid-template-areas:'. s2 .' 's1 tb s3' '. s0 .';gap:8px;align-items:center;justify-items:center}
+.ltb{grid-area:tb;width:100%;height:100%;min-height:130px;border-radius:40%/50%;background:radial-gradient(ellipse at center,#3f9a52,#1f6a34 70%);border:10px solid #8a5a2b;box-shadow:0 0 0 4px #4a2a12,inset 0 0 40px #0007;display:grid;place-items:center;text-align:center;color:#fff;font-weight:700;font-size:15px;padding:10px}
+.ltb b{display:block;font-size:30px;letter-spacing:3px;color:#ffe9a8}
+.lst{width:100%;max-width:190px;min-height:96px;border-radius:18px;background:#3a1015;border:1px solid #8a2f37;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;line-height:1.15}
+.lst .av2{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#f1d38a;color:#3b1d0a;font-weight:800;font-size:22px;border:3px solid #e8b84a;position:relative}
+.lst .av2 i{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:#7fe0a0;border:2px solid #3a1015}.lst .av2 i.off{background:#8a7a7c}
+.lst b{font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lst small{font-size:12px;color:#e8b9a8}
+.lst.me{border:2px solid #f3c35b}.lst.spk{box-shadow:0 0 0 3px #7fe0a0}
+.lst.em{background:#0002;border:2px dashed #fbeee055}.lst.em .av2{background:#0003;border:2px dashed #fbeee077;color:#fbeee0}
+.lst.wt{border:2px dashed #f3c35b}.lst.wt .av2{background:#0003;color:#f3c35b;border-color:#f3c35b;animation:pl 1.2s infinite}
+.ls0{grid-area:s0}.ls1{grid-area:s1}.ls2{grid-area:s2}.ls3{grid-area:s3}
+.lp{flex:1;max-width:440px;display:flex;flex-direction:column;gap:10px}
+.lgo{min-height:74px;border-radius:20px;border:0;background:linear-gradient(135deg,#e47a3a,#c4521f);box-shadow:0 6px 0 #8f3514;color:#fff;font-size:26px;font-weight:800;line-height:1.05;padding:8px 14px}
+.lgo small{display:block;font-size:14px;font-weight:600;color:#fff}.lgo:disabled{background:#5c141c;box-shadow:0 6px 0 #2a070b;color:#e8b9a8;cursor:default}.lgo:disabled small{color:#e8b9a8}
+.lfx{align-self:center;background:none;border:0;color:#e8b9a8;text-decoration:underline;font-size:14px}
+.lbx{border-radius:18px;background:#3a1015;border:1px solid #8a2f37;padding:12px}
+.lbx h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;align-items:center}.lbx h3 button{height:32px;padding:0 10px;border-radius:9px;border:1px solid #a3383f;background:#5c141c;color:#fbeee0;font-size:13px;font-weight:700}
+.lbx p{margin:4px 0;font-size:14px;color:#e8b9a8}
+.lrw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lrw button{min-height:52px;border-radius:14px;border:1px solid #a3383f;background:#5c141c;color:#fbeee0;font-weight:700;font-size:14px;line-height:1.1;padding:4px}.lrw button.on{background:#2f8a4c;border-color:#7fe0a0}
+.lw .er{margin:0}
+.hmd .b{font-family:'Baloo 2',sans-serif}.hmd .b.off{opacity:.75}.hmd .bx{background:none;padding:0}.hmd .ng h2{font-size:20px;margin:6px 0}
+@media (max-width:760px),(max-aspect-ratio:1/1){.lw{padding:10px}.lh .lrc{order:3;flex-basis:100%;font-size:18px}.lh .lpc{margin-left:auto}.lm{flex-direction:column}.lp{max-width:none}.lt{min-height:300px;flex:none}.lst{min-height:84px}.lst .av2{width:38px;height:38px;font-size:18px}}
 /* oyun masası */
 html.pm,html.pm body{height:100%;overflow:hidden}
 html.pm body{margin:0;padding:0;max-width:none;background:radial-gradient(ellipse at 50% 42%,#8e2b31,#5c141b 58%,#360a10);font-family:'Baloo 2','Trebuchet MS',sans-serif}
@@ -401,7 +448,7 @@ function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getIte
    h+=`<div><button class="b g" data-a="sn">Sayıya diz</button>${my&&g.d?'<button class="b" data-a="perm">Per yap</button><button class="b" data-a="open">'+(g.o[i]?'Perleri koy':'Aç')+'</button><button class="b" data-a="disc">At</button>':''}</div>${my&&g.d&&g.o[i]?'<small>Taşı işlemek için bir taş seç, masadaki pere dokun.</small>':''}`}}
  a.innerHTML=h+(msg?`<p class="er">${msg}</p>`:'')+rules}
 let rack=Array(22).fill(null),dr=null,ss=0,wasM=0,smh=0,okm=0;const A=$('#app');
-function draw(){if(dr&&dr.mv){dPend=1;return}const pm=!!(ref&&g&&(g.ph=='play'||g.ph=='ara'));document.documentElement.classList.toggle('pm',pm);document.documentElement.classList.toggle('hm',!ref);if(pm){drawT();evSnd();return}{aPrev=g&&ref?{ph:g.ph,id:''}:null;if(!ref){drawHome();return}drawOld();if(g&&g.ph=='lobby'){A.insertAdjacentHTML('afterbegin',invHtml());A.insertAdjacentHTML('beforeend',cfgHtml()+statsHtml())}if(g&&g.ph=='end'&&g.sm)A.insertAdjacentHTML('afterbegin',smHtml());if(g&&g.ph=='end')A.insertAdjacentHTML('beforeend','<button class="b g" data-a="leave">← Ana sayfaya dön</button>');return}}
+function draw(){if(dr&&dr.mv){dPend=1;return}const pm=!!(ref&&g&&(g.ph=='play'||g.ph=='ara'));document.documentElement.classList.toggle('pm',pm);document.documentElement.classList.toggle('hm',!ref);const lb=!!(ref&&g&&g.ph=='lobby');document.documentElement.classList.toggle('lb',lb);if(lb){aPrev={ph:'lobby',id:''};drawLobby();return}if(pm){drawT();evSnd();return}{aPrev=g&&ref?{ph:g.ph,id:''}:null;if(!ref){drawHome();return}drawOld();if(g&&g.ph=='lobby'){A.insertAdjacentHTML('afterbegin',invHtml());A.insertAdjacentHTML('beforeend',cfgHtml()+statsHtml())}if(g&&g.ph=='end'&&g.sm)A.insertAdjacentHTML('afterbegin',smHtml());if(g&&g.ph=='end')A.insertAdjacentHTML('beforeend','<button class="b g" data-a="leave">← Ana sayfaya dön</button>');return}}
 
 
 
@@ -683,7 +730,7 @@ function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else err('Ba
 function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',code)}catch(e){}navGuard('/?oda='+code);
  ref=ref||{};if(!g){g={ph:'lobby',p:[],n:1,tot:[],cfg:{}};}draw();
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(code));
- ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name}));if(vs){ws.send(JSON.stringify({a:'vjoin'}));if(vm)ws.send(JSON.stringify({a:'vmute',m:1}))}};
+ ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name,fc:ls_('okfc','')}));if(vs){ws.send(JSON.stringify({a:'vjoin'}));if(vm)ws.send(JSON.stringify({a:'vmute',m:1}))}};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err){err(m.err);return}
   if(m.vc){if(m.me!=null&&m.me!==vMe){const o=vMe;vMe=m.me;if(vs){Object.keys(pcs).forEach(vDrop);if(ans[o]){ans[vMe]=ans[o];delete ans[o]}}}vcl=m.vc;vmu=m.vm||[];vnm=m.vn||{};vSync();draw();return}
@@ -691,7 +738,8 @@ function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',cod
   if(m.chat){const nw=m.chat.filter(x=>!chMs.some(y=>y.id==x.id));chMs=m.chat;
    if(!m.g&&nw.length&&g&&g.ph=='play'){snd('s');if(nw.some(x=>x.k!=mi())){try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}draw()}}
   if(m.g){const v=m.g;v.pile=Array(v.pc||0).fill(0);if(m.now){const dt=Date.now()-m.now;if(v.ts)v.ts+=dt;if(v.at)v.at+=dt;if(v.au)v.au+=dt}if(v.ph!='play'){sel=[];stg=[]}g=v;if(v.ph=='end')recLocal(v);draw();
-  if(hAuto&&v.ph=='lobby'&&mi()>=0){const x=hAuto;hAuto='';if(x=='start'&&mi()==0)send({a:'start'});else if(x=='voice')voice()}}};
+  if(hAuto&&v.ph=='lobby'&&mi()>=0){const x=hAuto;hAuto='';if(x=='start'&&mi()==0)send({a:'start'});else if(x=='voice')voice()}
+  if(pendInv.length&&v.ph=='lobby'&&mi()>=0){const P=pendInv;pendInv=[];P.forEach(f=>lInv(f.c,f.n))}}};
  const w0=ws;ws.onclose=()=>{if(ws!==w0)return;const d=Math.min(8000,800*(++wsTry));clearTimeout(wsT);wsT=setTimeout(()=>{if(window.RM==code&&!ws)connect(code,name)},d);ws=null}}
 /* Telefonun geri tuşu: odadayken geçmişe bir "bekçi" kaydı eklenir. Geri basılınca önce açık menü
    kapanır; oyundaysa çıkmak için onay istenir; bekleme odasında ana sayfaya dönülür. */
@@ -712,6 +760,72 @@ function newRoom(){const nm=(($('#nm')&&$('#nm').value.trim())||(()=>{try{return
 function join(){const nm=(($('#nm')&&$('#nm').value.trim())||myName()||'Oyuncu').slice(0,14),rm=((($('#rm')&&$('#rm').value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))||mkCode();try{localStorage.setItem('okn',nm)}catch(e){}connect(rm,nm)};
 /* İzleyici: oyun sürerken gelen kişi önce izler, boş yere (bot ya da bağlantısı kopan oyuncu) kendisi oturur */
 let sitM=0;const frS=()=>g&&g.p?g.p.map((p,k)=>p.fr?k:-1).filter(k=>k>=0):[];
+
+
+/* ---- Profil, arkadaşlar ve davetler (sunucuda tek "Users" odası) ----
+   Herkesin bu cihazda bir profili olur (ad + 6 haneli arkadaş kodu). Arkadaşı kodla ya da
+   ?arkadas=KOD linkiyle eklersin, ikiniz de birbirinizin listesine düşersiniz.
+   Oda kurunca bekleme masasından arkadaşını çağırırsın; davet ona anında bildirim olarak gider. */
+let U={me:null,fr:[],iv:[]},uws=null,uT=0,uTry=0,uQ=[],pendInv=[],lMd='';
+let pendAdd=(new URLSearchParams(location.search).get('arkadas')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+function uConn(){if(uws||!myName())return;clearTimeout(uT);
+ const s=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/u');uws=s;
+ s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName()}));uQ.forEach(x=>s.send(x));uQ=[]};
+ s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.err)toast(m.err);if(m.ok)toast(m.ok);
+  if('me' in m){U={me:m.me,fr:m.fr||[],iv:m.iv||[]};
+   if(m.me&&m.me.c!=ls_('okfc','')){lsSet('okfc',m.me.c);if(ws&&ws.readyState==1&&g)ws.send(JSON.stringify({a:'hello',pid:PID,name:myName()||'Oyuncu',fc:m.me.c}))}
+   if(m.me&&pendAdd){const c=pendAdd;pendAdd='';if(!window.RM)try{history.replaceState(null,'','/')}catch(x){}if(c!=m.me.c)uSend({a:'add',c});else toast('Bu senin kendi arkadaş linkin. Arkadaşına gönder.')}
+   uDraw()}};
+ s.onclose=()=>{if(uws!==s)return;uws=null;uT=setTimeout(uConn,Math.min(15000,1000*++uTry))}}
+function uSend(o){const t=JSON.stringify(o);if(uws&&uws.readyState==1)uws.send(t);else{uQ.push(t);uConn()}}
+function uHi(){if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'hi',pid:PID,n:myName()}));else uConn()}
+function lInv(c,n){if(!window.RM)return;uSend({a:'inv',c,r:window.RM});send({a:'winv',c,n})}
+// Yeni durum gelince ekranı tazele (giriş ekranı ve bekleme masası); yazılan kutular silinmesin
+function uDraw(){uBan();if(ref&&!(g&&g.ph=='lobby'))return;
+ const keep=[...A.querySelectorAll('input[type=text][id]')].map(x=>[x.id,x.value,document.activeElement===x]);draw();
+ keep.forEach(([id,v,f])=>{const x=document.getElementById(id);if(x){x.value=v;if(f)x.focus()}})}
+// Davet bildirimi: oyunun her yerinde üstte çıkar
+function uBan(){let d=document.getElementById('uinv');const iv=(U.iv||[]).filter(x=>x.r!=window.RM).at(-1);
+ if(!iv){if(d)d.remove();return}
+ if(!d){d=document.createElement('div');d.id='uinv';d.setAttribute('role','alert');document.body.appendChild(d);
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.r;
+   if(b.dataset.u=='go'&&g&&g.ph=='play'&&mi()>=0&&!confirm('Oyundan çıkıp davete gitmek istiyor musun? Senin yerine bot oynar.'))return;
+   uSend({a:'ix',r});U.iv=U.iv.filter(x=>x.r!=r);uBan();
+   if(b.dataset.u=='go'){if(window.RM)leaveRoom(1);hGo(r)}}}
+ const k=iv.r+':'+iv.c+':'+iv.ts;if(d.dataset.k==k)return;d.dataset.k=k;
+ d.innerHTML=`<span>🃏 <b>${iv.n}</b> seni masaya çağırıyor · Oda ${iv.r}</span><button data-u="go" data-r="${iv.r}">Katıl</button><button class="g" data-u="x" data-r="${iv.r}">Reddet</button>`;
+ try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}
+function frHtml(){if(!U.me)return `<h3>Arkadaşlar</h3><p>${myName()?'Bağlanıyor…':'Önce adını yaz.'}</p><button class="hb g" data-a="hx">Kapat</button>`;
+ const inL=ref&&g&&g.ph=='lobby'&&mi()>=0,inv=(g&&g.inv)||[];
+ return `<h3>Arkadaşlar</h3><p>Senin arkadaş kodun:</p><span class="fcd">${U.me.c}</span> <button class="hb g" data-a="hfsh">Kodumu paylaş</button>
+<label for="fca">Arkadaş ekle</label><div class="frr"><input type="text" id="fca" maxlength="6" placeholder="Arkadaşının kodu" autocapitalize="characters" autocomplete="off"><button class="hb" data-a="hfadd">Ekle</button></div>
+<div class="frl">${U.fr.length?U.fr.map(f=>`<div class="frw"><i class="${f.on?'on':''}"></i><span><b>${f.n}</b><small>${f.on?'çevrimiçi':'çevrimdışı'} · ${f.c}</small></span>${inL&&g.p.some(p=>p.fc==f.c)?'<span class="ok2">Masada ✓</span>':inL&&inv.some(x=>x.c==f.c)?'<span class="ok2">Davet edildi</span>':`<button data-a="hfinv" data-k="${f.c}">${inL?'Davet et':'Masaya çağır'}</button>`}<button class="g" data-a="hfdel" data-k="${f.c}" aria-label="${f.n} arkadaşını sil">Sil</button></div>`).join(''):'<p>Henüz arkadaşın yok. Kodunu arkadaşına gönder; o ekleyince ikiniz de birbirinizin listesinde görünürsünüz.</p>'}</div>
+<button class="hb g" data-a="hx">Kapat</button>`}
+/* Bekleme masası: oda kurulunca buraya gelinir. Davet edilen arkadaşların hepsi gelince "Oyunu başlat" açılır. */
+function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=>p.fc==c),wait=inv.filter(x=>!here(x.c)),base=i>=0?i:0,pos=['ls0','ls3','ls2','ls1'];let wq=wait.slice();
+ const seat=k=>{const c=pos[(k-base+4)%4];
+  if(k<L){const p=g.p[k];return `<div class="lst ${c}${p.id=='me'?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}"><span class="av2">${(p.name||'?')[0].toLocaleUpperCase('tr')}<i class="${p.away?'off':''}"></i></span><b>${k==0?'👑 ':''}${p.name}</b><small>${p.id=='me'?'sen':p.away?'bağlantı yok':k==0?'oda sahibi':'masada'}${vcl.includes(k)?' · 🎤':''}</small></div>`}
+  const w=wq.shift();if(w)return `<div class="lst wt ${c}"><span class="av2">?</span><b>${w.n}</b><small>davet edildi · bekleniyor</small></div>`;
+  return `<div class="lst em ${c}"><span class="av2">+</span><b>Boş yer</b><small>başlayınca bot oturur</small></div>`};
+ let go;
+ if(i==0)go=wait.length?`<button class="lgo" disabled>Davetliler bekleniyor<small>${wait.map(x=>x.n).join(', ')} gelince başlayabilirsin</small></button><button class="lfx" data-a="lforce">Beklemeden başlat</button>`
+  :`<button class="lgo" data-a="start">OYUNU BAŞLAT<small>${L} kişi${L<4?' + '+(4-L)+' bot':''}</small></button>`;
+ else go=`<button class="lgo" disabled>${i>0?'Oda sahibi başlatacak':'Oda dolu'}<small>${i>0?(g.p[0]?g.p[0].name:'Oda sahibi')+' başlatınca masaya geçersin':'İzleyici olarak bekliyorsun'}</small></button>`;
+ const fr=U.fr||[];
+ const frs=!myName()?'':!U.me?'<p>Arkadaş listen yükleniyor…</p>':fr.length?`<div class="frl">${fr.map(f=>{const inR=here(f.c),iv=inv.some(x=>x.c==f.c);
+  return `<div class="frw"><i class="${f.on?'on':''}"></i><span><b>${f.n}</b><small>${inR?'masada':iv?'davet edildi':f.on?'çevrimiçi':'çevrimdışı'}</small></span>${inR?'<span class="ok2">Masada ✓</span>':i<0?'':iv?`<button class="g" data-a="linv" data-k="${f.c}">Tekrar çağır</button><button class="g" data-a="lunv" data-k="${f.c}" aria-label="Daveti iptal et">×</button>`:`<button data-a="linv" data-k="${f.c}"${L>=4?' disabled':''}>Davet et</button>`}</div>`}).join('')}</div>`
+  :'<p>Henüz ekli arkadaşın yok. “Arkadaş ekle”ye bas, kodunu paylaş ya da arkadaşının kodunu yaz.</p>';
+ const lm=lMd=='lcfg'?`<h3>Oda ayarları</h3>${cfgHtml()}<button class="hb" data-a="lmx">Kapat</button>`:lMd=='lst'?`${statsHtml()||'<p>Bu odada henüz biten oyun yok.</p>'}<button class="hb" data-a="lmx">Kapat</button>`:'';
+ A.innerHTML=`<div class="lw">
+<header class="lh"><button class="lbk" data-a="leave">← Ana sayfa</button><div class="lrc">Oda <b>${window.RM}</b><button data-a="inv">Linki paylaş</button></div><span class="lpc">${L}/4 oyuncu</span></header>
+${msg?`<p class="er">${msg}</p>`:''}
+<main class="lm">
+<section class="lt" aria-label="Masa">${[0,1,2,3].map(seat).join('')}<div class="ltb"><span>51 OKEY<b>${window.RM}</b>${wait.length?wait.length+' davetli bekleniyor':L<4?'Arkadaşlarını çağır':'Masa hazır'}</span></div></section>
+<aside class="lp">${go}
+<div class="lbx"><h3>Arkadaşlarını davet et <button data-a="hfr">+ Arkadaş ekle</button></h3>${frs}</div>
+<div class="lrw"><button class="${vs?'on':''}" data-a="vc">${vs?(vm?'🔇 Mikrofon kapalı':'🎤 Sesli sohbettesin'):'🎤 Sesli sohbet'}${vcl.length?' · '+vcl.length:''}</button>${vs?'<button data-a="vx">Sesliden çık</button>':''}<button data-a="lcfg">⚙️ Oda ayarları</button>${g.st&&g.st.games&&g.st.games.length?'<button data-a="lst">🏆 Odanın puanları</button>':''}<button data-a="mu">${mu?'🔇 Oyun sesi kapalı':'🔊 Oyun sesi açık'}</button></div>
+</aside></main></div>${lm&&!hMd?`<div class="hmd"><div>${lm}</div></div>`:''}${mdWrap()}`}
 
 /* ---- Giriş ekranı: tasarımdaki "İşlevli menü" ---- */
 const ls_=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -747,7 +861,7 @@ function homeHtml(){const n=myName(),ph=myPhoto(),S=myStats(),inv=urlCode(),last
 <main class="hmn">
 <aside class="hpr">
 ${ph?`<img class="hph" src="${ph}" alt="${n||'Profil'} fotoğrafı">`:`<div class="hph ini" aria-hidden="true">${(n||'?')[0].toLocaleUpperCase('tr')}</div>`}
-<div class="hnm"><b>${HI.crown}${n||'Adını yaz'}</b><small>${/^ula[sş][iı]r$/i.test(n)?'Masanın kralı · ':''}${navigator.onLine===false?'çevrimdışı':'çevrimiçi'}</small></div>
+<div class="hnm"><b>${HI.crown}${n||'Adını yaz'}</b><small>${/^ula[sş][iı]r$/i.test(n)?'Masanın kralı · ':''}${navigator.onLine===false?'çevrimdışı':'çevrimiçi'}</small>${U.me?`<span class="hfc">Arkadaş kodun: <b>${U.me.c}</b></span>`:''}</div>
 <div class="hsl"><span><em>Oynanan oyun</em><b>${S.n||0}</b></span><span><em>Birincilik</em><b>${S.w||0}</b></span></div>
 <button class="hed" data-a="hprof">${HI.pen}Adını / fotoğrafını değiştir</button>
 </aside>
@@ -759,40 +873,52 @@ ${big('newroom',' or',HI.table,'ODA KUR','Kod oluşur, davet linki hazır')}
 <div class="hcd jn"><label for="rm"><b>ODAYA KATIL</b><small>Arkadaşının kodunu yaz</small></label><div class="hjr"><input id="rm" placeholder="KOD" maxlength="6" autocapitalize="characters" autocomplete="off" value="${inv&&inv!=last?inv:''}"><button data-a="join">GİR</button></div></div>
 ${big('hbot','',HI.bot,'HIZLI OYUN','Hemen başla · 1 kişi + 3 bot')}
 </div>
-<div class="hc6">${sm('hscore',HI.bars,'Skor tablosu')}${sm('hhist',HI.clock,'Geçmiş oyunlar')}${sm('hinv',HI.ppl,'Arkadaşlar')}${sm('hvoice',HI.mic,'Sesli sohbet')}${sm('hrules',HI.book,'Kurallar')}${sm('hset',HI.snd,'Ses / ayarlar')}</div>
+<div class="hc6">${sm('hscore',HI.bars,'Skor tablosu')}${sm('hhist',HI.clock,'Geçmiş oyunlar')}${sm('hfr',HI.ppl,'Arkadaşlar'+((U.fr||[]).some(f=>f.on)?' · '+U.fr.filter(f=>f.on).length+' çevrimiçi':''))}${sm('hvoice',HI.mic,'Sesli sohbet')}${sm('hrules',HI.book,'Kurallar')}${sm('hset',HI.snd,'Ses / ayarlar')}</div>
 </section>
 </main>
 <nav class="hbt" aria-label="Alt menü"><button class="on" data-a="hhome">${HI.home}Ana sayfa</button><button data-a="hrooms">${HI.rooms}Odalarım</button><button data-a="hinv">${HI.send}Davet linki</button><button data-a="hprof">${HI.user}Profil</button></nav>
-</div>${hMd?`<div class="hmd"><div>${hMd}</div></div>`:''}${hMsg?`<div class="hmsg">${hMsg}</div>`:''}`}
+</div>${mdWrap()}`}
+const mdWrap=()=>{const md=hMd=='FR'?frHtml():hMd;return (md?`<div class="hmd"><div>${md}</div></div>`:'')+(hMsg?`<div class="hmsg">${hMsg}</div>`:'')};
 function fitHome(){const w=$('#hw');if(!w)return;w.style.setProperty('--hs',Math.min(innerWidth/1280,innerHeight/600))}
 function drawHome(){A.innerHTML=homeHtml();fitHome();if(!myName()&&!hMd)setTimeout(()=>{if(!ref&&!myName()&&!hMd){hMd=profHtml(1);drawHome()}},0)}
 addEventListener('resize',fitHome);
-function hToast(t){hMsg=t;clearTimeout(hMsgT);hMsgT=setTimeout(()=>{hMsg='';if(!ref)drawHome()},2600);drawHome()}
+function hToast(t){hMsg=t;clearTimeout(hMsgT);hMsgT=setTimeout(()=>{hMsg='';if(!ref||(g&&g.ph=='lobby'))draw()},2600);draw()}
+const toast=t=>{if(!ref||(g&&g.ph=='lobby'))hToast(t);else err(t)};
 const profHtml=first=>`<h3>${first?'Hoş geldin! Adın ne?':'Profil'}</h3><label for="nm">Adın (masada görünür)</label><input type="text" id="nm" maxlength="14" value="${myName()}" autocomplete="nickname"><label for="hpf">Fotoğrafın (sadece bu cihazda görünür)</label><input type="file" id="hpf" accept="image/*"><br><button class="hb" data-a="hsave">Kaydet</button>${myPhoto()&&ls_('okph','')?'<button class="hb g" data-a="hphx">Fotoğrafı kaldır</button>':''}${first?'':'<button class="hb g" data-a="hx">Kapat</button>'}`;
 function needName(){if(myName())return false;hMd=profHtml(1);drawHome();return true}
 function hShare(code){const u=location.origin+'/?oda='+code;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+code+' — gel masaya otur!',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}}}
-function hGo(code,auto){if(needName())return;hAuto=auto||'';hMd='';closeWs();g=null;sel=[];stg=[];chMs=[];msg='';connect(code,myName())}
+function hGo(code,auto){if(needName())return;hAuto=auto||'';lMd='';if((U.iv||[]).some(x=>x.r==code))uSend({a:'ix',r:code});hMd='';closeWs();g=null;sel=[];stg=[];chMs=[];msg='';connect(code,myName())}
 function hAct(a,el){
- if(a=='hx'){hMd='';return drawHome()}
- if(a=='hhome'){hMd='';return drawHome()}
- if(a=='hprof'){hMd=profHtml(0);return drawHome()}
- if(a=='hsave'){const v=($('#nm').value||'').trim().slice(0,14);if(!v){return hToast('Bir ad yaz.')}lsSet('okn',v);const f=$('#hpf').files&&$('#hpf').files[0];
-  if(f){const im=new Image(),r=new FileReader();r.onload=()=>{im.onload=()=>{const c=document.createElement('canvas'),z=Math.min(1,320/Math.max(im.width,im.height));c.width=im.width*z|0;c.height=im.height*z|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);lsSet('okph',c.toDataURL('image/jpeg',.82));hMd='';drawHome()};im.src=r.result};r.readAsDataURL(f);return}
-  hMd='';return drawHome()}
- if(a=='hphx'){try{localStorage.removeItem('okph')}catch(e){}hMd=profHtml(0);return drawHome()}
+ if(a=='hx'){hMd='';return draw()}
+ if(a=='hfr'){if(needName())return;uConn();hMd='FR';return draw()}
+ if(a=='hfsh'){if(!U.me)return;const u=location.origin+'/?arkadas='+U.me.c;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey’da beni arkadaş olarak ekle! Kodum: '+U.me.c,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}hToast('Arkadaş linkin kopyalandı')}return}
+ if(a=='hfadd'){const c=(($('#fca')&&$('#fca').value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<6)return toast('6 haneli arkadaş kodunu yaz.');$('#fca').value='';uSend({a:'add',c});return}
+ if(a=='hfdel'){const f=(U.fr||[]).find(x=>x.c==el.dataset.k);if(f&&confirm(f.n+' arkadaş listenden çıkarılsın mı?'))uSend({a:'del',c:f.c});return}
+ if(a=='hfinv'){const f=(U.fr||[]).find(x=>x.c==el.dataset.k);if(!f)return;if(ref&&g&&g.ph=='lobby'&&mi()>=0){lInv(f.c,f.n);return}pendInv=[f];return hGo(mkCode())}
+ if(a=='hhome'){hMd='';return draw()}
+ if(a=='hprof'){hMd=profHtml(0);return draw()}
+ if(a=='hsave'){const v=($('#nm').value||'').trim().slice(0,14);if(!v){return hToast('Bir ad yaz.')}lsSet('okn',v);uHi();const f=$('#hpf').files&&$('#hpf').files[0];
+  if(f){const im=new Image(),r=new FileReader();r.onload=()=>{im.onload=()=>{const c=document.createElement('canvas'),z=Math.min(1,320/Math.max(im.width,im.height));c.width=im.width*z|0;c.height=im.height*z|0;c.getContext('2d').drawImage(im,0,0,c.width,c.height);lsSet('okph',c.toDataURL('image/jpeg',.82));hMd='';draw()};im.src=r.result};r.readAsDataURL(f);return}
+  hMd='';return draw()}
+ if(a=='hphx'){try{localStorage.removeItem('okph')}catch(e){}hMd=profHtml(0);return draw()}
  if(a=='hback')return hGo(el.dataset.k);
  if(a=='hbot')return hGo(mkCode(),'start');
  if(a=='hvoice')return hGo(mkCode(),'voice');
  if(a=='hinv'){if(needName())return;const c=mkCode();hShare(c);return hGo(c)}
- if(a=='hrules'){hMd=`<h3>Kurallar</h3>${rules.replace("<details>","<details open>")}<button class="hb" data-a="hx">Kapat</button>`;return drawHome()}
+ if(a=='hrules'){hMd=`<h3>Kurallar</h3>${rules.replace("<details>","<details open>")}<button class="hb" data-a="hx">Kapat</button>`;return draw()}
  if(a=='hset'){mu=!mu;return hToast('Oyun sesleri '+(mu?'kapalı':'açık'))}
  if(a=='hscore'||a=='hhist'||a=='hrooms'){const S=myStats(),G=S.g||[];
   if(a=='hscore')hMd=`<h3>Skor tablon</h3><table><tr><td>Oynanan oyun</td><th>${S.n||0}</th></tr><tr><td>Birincilik</td><th>${S.w||0}</th></tr><tr><td>Toplam puan (düşük iyidir)</td><th>${S.n?S.pt:'—'}</th></tr><tr><td>Oyun başına ortalama</td><th>${S.n?Math.round(S.pt/S.n):'—'}</th></tr></table><p><small>Bu cihazda bitirdiğin oyunlardan hesaplanır. Odanın kendi puan tablosu oyunun içinde, Skor düğmesinde.</small></p><button class="hb" data-a="hx">Kapat</button>`;
   else if(a=='hhist')hMd=`<h3>Geçmiş oyunlar</h3>${G.length?`<table><tr><th>Tarih</th><th>Oda</th><th>Sıra</th><th>Puan</th></tr>${G.map(x=>`<tr><td>${new Date(x.d).toLocaleDateString('tr-TR')}</td><td>${x.r}</td><td>${x.k}.</td><td>${x.p}</td></tr>`).join('')}</table>`:'<p>Henüz bitirdiğin oyun yok.</p>'}<button class="hb" data-a="hx">Kapat</button>`;
   else{const rs=[...new Set([ls_('okroom','')].concat(G.map(x=>x.r)).filter(Boolean))].slice(0,6);hMd=`<h3>Odalarım</h3>${rs.length?rs.map(r=>`<button class="hb g" data-a="hback" data-k="${r}">Oda ${r}</button>`).join(''):'<p>Henüz bir odaya girmedin.</p>'}<br><button class="hb" data-a="hx">Kapat</button>`}
-  return drawHome()}
+  return draw()}
  return 'x'}
 function act(a,el){if(a&&a[0]=='h'){const r=hAct(a,el);if(r!=='x')return}
+ if(a=='linv'){const f=(U.fr||[]).find(x=>x.c==el.dataset.k);if(f)lInv(f.c,f.n);return}
+ if(a=='lunv')return send({a:'winx',c:el.dataset.k});
+ if(a=='lforce'){if(confirm('Davet ettiğin arkadaşları beklemeden başlansın mı? Boş yerlere bot oturur.'))send({a:'start',force:1});return}
+ if(a=='lcfg'||a=='lst'){lMd=a;return draw()}
+ if(a=='lmx'){lMd='';return draw()}
  if(a=='join'){if(!ref&&needName())return;return join()}
  if(a=='sitm'){const f=frS();if(f.length==1&&!sitM)return send({a:'sit',k:f[0]});sitM=!sitM;return draw()}
  if(a=='sit'){sitM=0;return send({a:'sit',k:+el.dataset.k})}
@@ -835,8 +961,8 @@ const urlCode=()=>((new URLSearchParams(location.search).get('oda'))||location.h
 function NET_INIT(){draw();let n='',r='';try{n=localStorage.getItem('okn')||'';r=localStorage.getItem('okroom')||''}catch(e){}
  const h=urlCode();if(h&&n&&h==r)connect(h,n);
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
-addEventListener('visibilitychange',()=>{if(!document.hidden&&window.RM&&ws&&ws.readyState>1){wsTry=0}});
-NET_INIT();
+addEventListener('visibilitychange',()=>{if(!document.hidden&&window.RM&&ws&&ws.readyState>1){wsTry=0}if(!document.hidden&&!uws){uTry=0;uConn()}});
+NET_INIT();uConn();
 /* ---- Uygulama içi tarayıcı uyarısı (Instagram, Facebook, Telegram vb.: mikrofon çalışmayabilir) ---- */
 const UA=navigator.userAgent||'',isAnd=/Android/i.test(UA),isIOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),
  isSA=(()=>{try{return navigator.standalone||matchMedia('(display-mode: standalone)').matches}catch(e){return false}})(),

@@ -16,6 +16,10 @@ export default {
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
       return stub.fetch(req);
     }
+    if (url.pathname === "/u") { // profiller ve arkadaşlar: tek bir Durable Object
+      if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket gerekli", { status: 426 });
+      return env.USERS.get(env.USERS.idFromName("all")).fetch(req);
+    }
     return env.ASSETS.fetch(req);
   },
 };
@@ -55,7 +59,8 @@ export class Room extends DurableObject {
   view(s) {
     const g = this.g; if (!g) return null;
     const v = JSON.parse(JSON.stringify(g));
-    v.p = g.p.map((p, k) => ({ name: p.name, bot: p.bot ? 1 : 0, away: p.away || p.off ? 1 : 0, id: k == s ? "me" : "p" + k,
+    v.p = g.p.map((p, k) => ({ name: p.name, bot: p.bot ? 1 : 0, away: p.away || p.off ? 1 : 0, id: k == s ? "me" : "p" + k, fc: p.fc || "",
+      on: this.online(this.pids[k]) ? 1 : 0,
       fr: g.ph != "lobby" && (p.bot || !this.online(this.pids[k])) ? 1 : 0 }));
     if (g.h) v.h = g.h.map((h, k) => (k == s ? h : Array(h.length).fill(null)));
     v.pc = g.pile ? g.pile.length : 0; delete v.pile;
@@ -149,7 +154,8 @@ export class Room extends DurableObject {
   async handle(ws, m) {
     if (m.a == "hello") {
       const pid = String(m.pid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (pid.length < 8) fail("Geçersiz oyuncu.");
-      ws.serializeAttachment({ pid, nm: cleanName(m.name), vi: 10 + rnd(1e6) });
+      const fc = String(m.fc || "").toUpperCase().replace(CODE_RE, "").slice(0, 6);
+      ws.serializeAttachment({ pid, nm: cleanName(m.name), vi: 10 + rnd(1e6), fc });
       if (!this.g) this.g = { ph: "lobby", p: [], n: 1, tot: [], cfg: {} };
       const g = this.g; let s = this.pids.indexOf(pid);
       if (s < 0 && g.ph == "lobby") { // aynı isimle başka telefondan/tarayıcıdan gelen: eski kaydının yerine geçer
@@ -167,7 +173,7 @@ export class Room extends DurableObject {
         const b = g.p.findIndex((p, k) => !p.bot && !this.online(this.pids[k]) && p.name.toLocaleLowerCase("tr") == nm);
         if (b >= 0) { this.pids[b] = pid; s = b; }
       }
-      if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü."; }
+      if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (fc) p.fc = fc; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü."; }
       await this.commit(false); this.voiceList(); return;
     }
     const g = this.g; if (!g) fail("Oda bulunamadı.");
@@ -197,7 +203,7 @@ export class Room extends DurableObject {
       if (!Number.isInteger(k) || !p) fail("Geçersiz yer.");
       if (!p.bot && this.online(this.pids[k])) fail("Bu yer dolu.");
       const at = ws.deserializeAttachment() || {}, nm = cleanName(at.nm), old = p.name;
-      g.p[k] = { name: nm }; this.pids[k] = at.pid; g.last = nm + " oyuna katıldı (" + old + " yerine).";
+      g.p[k] = { name: nm, fc: at.fc || "" }; this.pids[k] = at.pid; g.last = nm + " oyuna katıldı (" + old + " yerine).";
       await this.commit(g.t == k && g.ph == "play"); this.voiceList(); return;
     }
     if (i < 0) fail("İzleyicisin, oyuna katılmak için \"Oyuna otur\"a bas.");
@@ -214,8 +220,18 @@ export class Room extends DurableObject {
       out.tl = [20, 30, 45, 60].includes(+c.tl) ? +c.tl : 30;
       g.cfg = out; return this.commit(false);
     }
+    if (m.a == "winv" || m.a == "winx") { // bekleme odası: davet edilen arkadaşlar listesi
+      if (g.ph != "lobby") fail("Oyun başladı.");
+      const c = String(m.c || "").toUpperCase().replace(CODE_RE, "").slice(0, 6); if (!c) fail("Geçersiz davet.");
+      g.inv = (g.inv || []).filter((x) => x.c != c);
+      if (m.a == "winv") g.inv = g.inv.concat({ c, n: cleanName(m.n) }).slice(-6);
+      return this.commit(false);
+    }
     if (m.a == "start") {
       if (i != 0) fail("Oyunu oda sahibi başlatır."); if (g.ph != "lobby") fail("Oyun zaten başladı.");
+      const wait = (g.inv || []).filter((x) => !g.p.some((p) => p.fc == x.c));
+      if (wait.length && !m.force) fail("Davet ettiğin arkadaşlar henüz gelmedi: " + wait.map((x) => x.n).join(", ") + ".");
+      g.inv = [];
       while (g.p.length < 4) { g.p.push({ name: "Bot " + g.p.length, bot: 1 }); this.pids.push("bot" + g.p.length + "-" + rnd(1e9)); }
       g.tot = g.p.map(() => 0); g.n = 1; g.last = ""; g.cats = {}; g.hist = []; g.sm = null;
       deal(); return this.commit(true);
@@ -272,4 +288,87 @@ export class Room extends DurableObject {
     }
     return this.commit(true);
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Profiller ve arkadaşlar (tek Durable Object)                         */
+/* Hesap yok: cihazın gizli kimliği (pid) profilin anahtarıdır, herkese */
+/* görünen ise 6 haneli arkadaş kodudur. Arkadaşlık karşılıklıdır.      */
+/* Davetler arkadaşın açık bağlantılarına anında gider; kapalıysa       */
+/* uygulamayı açınca görür (15 dakika geçerli).                         */
+/* ------------------------------------------------------------------ */
+const FC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const INV_MS = 15 * 60 * 1000;
+export class Users extends DurableObject {
+  async fetch(req) {
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ pid: "" });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  socks(pid) { return this.ctx.getWebSockets().filter((o) => o.readyState === 1 && (o.deserializeAttachment() || {}).pid === pid); }
+  async prof(pid) { return pid ? (await this.ctx.storage.get("p:" + pid)) || null : null; }
+  async state(pid) {
+    const p = await this.prof(pid); if (!p) return { me: null };
+    const fr = [];
+    for (const c of p.fr || []) {
+      const fp = await this.ctx.storage.get("c:" + c); const f = fp && (await this.prof(fp));
+      if (f) fr.push({ c, n: f.name, on: this.socks(fp).length ? 1 : 0 });
+    }
+    fr.sort((a, b) => b.on - a.on || a.n.localeCompare(b.n, "tr"));
+    const now = Date.now(), iv = (p.iv || []).filter((x) => now - x.ts < INV_MS);
+    return { me: { n: p.name, c: p.code }, fr, iv };
+  }
+  async push(pid) { const ss = this.socks(pid); if (!ss.length) return; const msg = JSON.stringify(await this.state(pid)); for (const o of ss) { try { o.send(msg); } catch (e) {} } }
+  async pushFriends(p) { for (const c of (p && p.fr) || []) { const fp = await this.ctx.storage.get("c:" + c); if (fp) await this.push(fp); } }
+  async webSocketMessage(ws, raw) {
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    try {
+      const at = ws.deserializeAttachment() || {};
+      if (m.a == "hi") {
+        const pid = String(m.pid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (pid.length < 12) fail("Geçersiz kimlik.");
+        ws.serializeAttachment({ pid });
+        let p = await this.prof(pid);
+        const nm = m.n ? cleanName(m.n) : "";
+        if (!p && nm) {
+          let code; do { code = Array.from({ length: 6 }, () => FC[rnd(FC.length)]).join(""); } while (await this.ctx.storage.get("c:" + code));
+          p = { name: nm, code, fr: [], iv: [] };
+          await this.ctx.storage.put({ ["p:" + pid]: p, ["c:" + code]: pid });
+        } else if (p && nm && nm != p.name) { p.name = nm; await this.ctx.storage.put("p:" + pid, p); }
+        await this.push(pid); await this.pushFriends(p); return;
+      }
+      const pid = at.pid, p = await this.prof(pid); if (!p) fail("Önce profilini oluştur.");
+      if (m.a == "add") {
+        const c = String(m.c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6), fp = await this.ctx.storage.get("c:" + c);
+        if (!fp) fail("Bu kodla bir oyuncu bulunamadı."); if (fp == pid) fail("Bu senin kendi kodun.");
+        const f = await this.prof(fp); if ((p.fr || []).length >= 100) fail("Arkadaş listen dolu.");
+        if (!p.fr.includes(c)) p.fr.push(c); if (!f.fr.includes(p.code)) f.fr.push(p.code);
+        await this.ctx.storage.put({ ["p:" + pid]: p, ["p:" + fp]: f });
+        ws.send(JSON.stringify({ ok: f.name + " arkadaş olarak eklendi." }));
+        await this.push(pid); await this.push(fp); return;
+      }
+      if (m.a == "del") {
+        const c = String(m.c || ""), fp = await this.ctx.storage.get("c:" + c); p.fr = p.fr.filter((x) => x != c);
+        const put = { ["p:" + pid]: p };
+        if (fp) { const f = await this.prof(fp); if (f) { f.fr = f.fr.filter((x) => x != p.code); put["p:" + fp] = f; } }
+        await this.ctx.storage.put(put); await this.push(pid); if (fp) await this.push(fp); return;
+      }
+      if (m.a == "inv") { // arkadaşı odaya çağır
+        const c = String(m.c || ""), r = String(m.r || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+        if (!r || !p.fr.includes(c)) fail("Sadece arkadaşlarını davet edebilirsin.");
+        const fp = await this.ctx.storage.get("c:" + c), f = fp && (await this.prof(fp)); if (!f) fail("Arkadaş bulunamadı.");
+        const now = Date.now();
+        f.iv = (f.iv || []).filter((x) => now - x.ts < INV_MS && !(x.r == r && x.c == p.code)).concat({ n: p.name, c: p.code, r, ts: now }).slice(-5);
+        await this.ctx.storage.put("p:" + fp, f); await this.push(fp);
+        ws.send(JSON.stringify({ ok: f.name + " davet edildi." })); return;
+      }
+      if (m.a == "ix") { // daveti kapat
+        const r = String(m.r || ""); p.iv = (p.iv || []).filter((x) => x.r != r);
+        await this.ctx.storage.put("p:" + pid, p); await this.push(pid); return;
+      }
+    } catch (e) { try { ws.send(JSON.stringify({ err: e.message })); } catch (x) {} }
+  }
+  async webSocketClose(ws) { const a = ws.deserializeAttachment() || {}; if (a.pid && !this.socks(a.pid).some((o) => o !== ws)) { const p = await this.prof(a.pid); try { ws.close(); } catch (e) {} await this.pushFriends(p); } }
+  async webSocketError(ws) { return this.webSocketClose(ws); }
 }
