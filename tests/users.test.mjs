@@ -10,8 +10,8 @@ test("profil oluşur, arkadaş kodla karşılıklı eklenir, çevrimiçi görün
   assert.match(await send(a, { a: "add", c: ca }), /kendi kodun/);
   assert.match(await send(a, { a: "add", c: "ZZZZZZ" }), /bulunamadı/);
   assert.equal(await send(a, { a: "add", c: cb.toLowerCase() }), undefined);
-  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pl: 0, pv: 0 }]);
-  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pl: 0, pv: 0 }], "karşı taraf da listede görür");
+  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pl: 0, pv: 0, s: { n: 0, w: 0, pt: 0 } }]);
+  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pl: 0, pv: 0, s: { n: 0, w: 0, pt: 0 } }], "karşı taraf da listede görür");
   await close(b);
   assert.equal(last(a).fr[0].on, 0, "çıkınca çevrimdışı görünür");
   const b2 = await open("pidbbbbbbbbbbbb1", "Veli");
@@ -87,4 +87,17 @@ test("profil aktarma linki tek kullanımlık", async () => {
   assert.equal(await send(n, { a: "claim", t }), undefined);
   assert.deepEqual(n.out.find((m) => m.claim), { claim: { pid: "pidaaaaaaaaaaaa1", n: "Ali", c: ca } });
   assert.match(await send(n, { a: "claim", t }), /süresi dolmuş/);
+});
+
+test("oyun sonuçları profile yazılır, iki kez sayılmaz, arkadaş görür", async () => {
+  const { open, send, last } = makeUsers();
+  const a = await open("pidaaaaaaaaaaaa1", "Ali"), b = await open("pidbbbbbbbbbbbb1", "Veli");
+  await send(a, { a: "add", c: last(b).me.c });
+  await send(a, { a: "imp", st: { n: 3, w: 1, pt: 900, g: [] } });
+  await send(a, { a: "res", k: "R1:1:11", p: 120, rk: 1, c: 4, r: "R1", o: "Ali 120" });
+  const st = last(a).me.st;
+  await send(a, { a: "res", k: "R1:1:11", p: 120, rk: 1, c: 4, r: "R1", o: "Ali 120" });
+  assert.equal(last(a), undefined, "aynı oyun tekrar sayılmaz"); assert.deepEqual([st.n, st.w, st.pt, st.g.length], [4, 2, 1020, 1]);
+  assert.deepEqual(last(b).fr[0].s, { n: 4, w: 2, pt: 1020 });
+  await send(a, { a: "imp", st: { n: 50 } }); assert.equal(last(a), undefined, "aktarım bir kez");
 });

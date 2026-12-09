@@ -827,6 +827,7 @@ function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
    if(m.me&&m.me.c!=ls_('okfc','')){lsSet('okfc',m.me.c);if(ws&&ws.readyState==1&&g)ws.send(JSON.stringify({a:'hello',pid:PID,name:myName()||'Oyuncu',fc:m.me.c}))}
    if(m.me&&pendAdd){const c=pendAdd;pendAdd='';if(!window.RM)try{history.replaceState(null,'','/')}catch(x){}if(c!=m.me.c)uSend({a:'add',c});else toast('Bu senin kendi arkadaş linkin. Arkadaşına gönder.')}
    if(m.me&&!m.me.pv&&myPhoto()&&!phSent)phUp();
+   if(m.me&&m.me.st&&!m.me.st.n&&!ls_('okstimp','')){const L=localStats();if(L.n){uSend({a:'imp',st:L})}lsSet('okstimp','1')}
    uDraw()}};
  s.onclose=()=>{if(uws!==s)return;uws=null;uT=setTimeout(uConn,Math.min(15000,1000*++uTry))}}
 function uSend(o){const t=JSON.stringify(o);if(uws&&uws.readyState==1)uws.send(t);else{uQ.push(t);uConn()}}
@@ -837,6 +838,11 @@ function phUp(){const src=myPhoto();if(!src)return;phSent=1;const im=new Image()
 const phUrl=(c,pv)=>U.me&&c==U.me.c?myPhoto():pv?'/uph?c='+c+'&v='+pv:'';
 const fav=f=>{const u=phUrl(f.c,f.pv);return `<span class="fa">${u?`<img src="${u}" alt="">`:`<b>${(f.n||'?')[0].toLocaleUpperCase('tr')}</b>`}<i class="${f.on?'on':''}"></i></span>`};
 const xferHtml=t=>{const u=location.origin+'/?profil='+t;return `<h3>Başka cihazda oyna</h3><p>Bu linki yeni telefonda ya da tarayıcıda aç: adın, arkadaş kodun ve arkadaş listen oraya taşınır. Bu cihazda da açık kalır.</p><input type="text" id="xfl" readonly value="${u}"><button class="hb" data-a="hxcp" data-u="${u}">Linki kopyala / paylaş</button><button class="hb g" data-a="hx">Kapat</button><p><small>Link 15 dakika geçerli ve bir kez kullanılır. Kimseyle paylaşma: linki açan profiline girer.</small></p>`};
+// Arkadaş sıralaması: en çok birincilik, eşitse oyun başına en düşük ortalama
+function rankHtml(){if(!U.me||!(U.fr||[]).length)return '<p><small>Arkadaş ekleyince burada aranızdaki sıralama görünür.</small></p>';
+ const me=U.me.st||{},R=[{n:U.me.n+' (sen)',s:me,me:1}].concat(U.fr.map(f=>({n:f.n,s:f.s||{}}))),av=x=>x.s.n?x.s.pt/x.s.n:1e9;
+ R.sort((a,b)=>(b.s.w||0)-(a.s.w||0)||av(a)-av(b)||(b.s.n||0)-(a.s.n||0));
+ return `<h3 style="margin-top:14px;font-size:19px">Arkadaş sıralaması</h3><table><tr><th>#</th><th>Oyuncu</th><th>Oyun</th><th>Birincilik</th><th>Ort. puan</th></tr>${R.map((x,k)=>`<tr${x.me?' style="color:#f3c35b"':''}><td>${k+1}</td><td>${x.n}</td><td>${x.s.n||0}</td><td>${x.s.w||0}</td><td>${x.s.n?Math.round(x.s.pt/x.s.n):'—'}</td></tr>`).join('')}</table>`}
 function lInv(c,n){if(!window.RM)return;uSend({a:'inv',c,r:window.RM});send({a:'winv',c,n})}
 // Yeni durum gelince ekranı tazele (giriş ekranı ve bekleme masası); yazılan kutular silinmesin
 function uDraw(){uBan();if(ref&&!(g&&g.ph=='lobby'))return;
@@ -892,12 +898,16 @@ addEventListener('resize',fitLobby);
 const ls_=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const myName=()=>ls_('okn','').trim();
 const myPhoto=()=>ls_('okph','');
-const myStats=()=>{try{return JSON.parse(ls_('okst','{}'))||{}}catch(e){return{}}};
+const localStats=()=>{try{return JSON.parse(ls_('okst','{}'))||{}}catch(e){return{}}};
+// Skorlar profilde (sunucuda) tutulur; profil yüklenene kadar bu cihazdaki kayıt gösterilir
+const myStats=()=>U.me&&U.me.st?U.me.st:localStats();
 // Bu cihazda biten oyunları kaydet (oynanan, birincilik, toplam puan, son oyunlar)
 function recLocal(v){try{const me=v.p.findIndex(p=>p.id=='me');if(me<0||!window.RM)return;const key=window.RM+':'+(v.st&&v.st.n||0)+':'+(v.hist||[]).length;
- const S=myStats();S.seen=S.seen||[];if(S.seen.includes(key))return;S.seen=S.seen.concat(key).slice(-40);
- const t=v.tot[me]||0,rank=1+v.tot.filter(x=>x<t).length;S.n=(S.n||0)+1;if(rank==1)S.w=(S.w||0)+1;S.pt=(S.pt||0)+t;
- S.g=[{d:Date.now(),r:window.RM,p:t,k:rank,c:v.p.length,o:v.p.map((p,k)=>p.name+' '+v.tot[k]).join(' · ')}].concat(S.g||[]).slice(0,20);lsSet('okst',JSON.stringify(S))}catch(e){}}
+ const t=v.tot[me]||0,rank=1+v.tot.filter(x=>x<t).length,o=v.p.map((p,k)=>p.name+' '+v.tot[k]).join(' · ');
+ uSend({a:'res',k:key,p:t,rk:rank,c:v.p.length,r:window.RM,o});
+ const S=localStats();S.seen=S.seen||[];if(S.seen.includes(key))return;S.seen=S.seen.concat(key).slice(-40);
+ S.n=(S.n||0)+1;if(rank==1)S.w=(S.w||0)+1;S.pt=(S.pt||0)+t;
+ S.g=[{d:Date.now(),r:window.RM,p:t,k:rank,c:v.p.length,o}].concat(S.g||[]).slice(0,20);lsSet('okst',JSON.stringify(S))}catch(e){}}
 let hMd='',hMsg='',hAuto='',hMsgT=0;
 const HI={
  crown:'<svg width="20" height="20" viewBox="0 0 24 24" fill="#f3c35b" aria-hidden="true"><path d="M3 18h18l-1-10-5 4-3-7-3 7-5-4z"/></svg>',
@@ -971,7 +981,7 @@ function hAct(a,el){
  if(a=='hrules'){hMd=`<h3>Kurallar</h3>${rules.replace("<details>","<details open>")}<button class="hb" data-a="hx">Kapat</button>`;return draw()}
  if(a=='hset'){mu=!mu;return hToast('Oyun sesleri '+(mu?'kapalı':'açık'))}
  if(a=='hscore'||a=='hhist'||a=='hrooms'){const S=myStats(),G=S.g||[];
-  if(a=='hscore')hMd=`<h3>Skor tablon</h3><table><tr><td>Oynanan oyun</td><th>${S.n||0}</th></tr><tr><td>Birincilik</td><th>${S.w||0}</th></tr><tr><td>Toplam puan (düşük iyidir)</td><th>${S.n?S.pt:'—'}</th></tr><tr><td>Oyun başına ortalama</td><th>${S.n?Math.round(S.pt/S.n):'—'}</th></tr></table><p><small>Bu cihazda bitirdiğin oyunlardan hesaplanır. Odanın kendi puan tablosu oyunun içinde, Skor düğmesinde.</small></p><button class="hb" data-a="hx">Kapat</button>`;
+  if(a=='hscore')hMd=`<h3>Skor tablon</h3><table><tr><td>Oynanan oyun</td><th>${S.n||0}</th></tr><tr><td>Birincilik</td><th>${S.w||0}</th></tr><tr><td>Toplam puan (düşük iyidir)</td><th>${S.n?S.pt:'—'}</th></tr><tr><td>Oyun başına ortalama</td><th>${S.n?Math.round(S.pt/S.n):'—'}</th></tr></table>${rankHtml()}<p><small>Profiline kayıtlı; profilini başka cihaza aktarınca skorların da gelir. Odanın kendi puan tablosu oyunun içinde, Skor düğmesinde.</small></p><button class="hb" data-a="hx">Kapat</button>`;
   else if(a=='hhist')hMd=`<h3>Geçmiş oyunlar</h3>${G.length?`<table><tr><th>Tarih</th><th>Oda</th><th>Sıra</th><th>Puan</th></tr>${G.map(x=>`<tr><td>${new Date(x.d).toLocaleDateString('tr-TR')}</td><td>${x.r}</td><td>${x.k}.</td><td>${x.p}</td></tr>`).join('')}</table>`:'<p>Henüz bitirdiğin oyun yok.</p>'}<button class="hb" data-a="hx">Kapat</button>`;
   else{const rs=[...new Set([ls_('okroom','')].concat(G.map(x=>x.r)).filter(Boolean))].slice(0,6);hMd=`<h3>Odalarım</h3>${rs.length?rs.map(r=>`<button class="hb g" data-a="hback" data-k="${r}">Oda ${r}</button>`).join(''):'<p>Henüz bir odaya girmedin.</p>'}<br><button class="hb" data-a="hx">Kapat</button>`}
   return draw()}

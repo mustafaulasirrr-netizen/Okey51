@@ -330,11 +330,12 @@ export class Users extends DurableObject {
     const fr = [];
     for (const c of p.fr || []) {
       const fp = await this.ctx.storage.get("c:" + c); const f = fp && (await this.prof(fp));
-      if (f) { const ss = this.socks(fp); fr.push({ c, n: f.name, on: ss.length ? 1 : 0, pl: ss.some((o) => (o.deserializeAttachment() || {}).r) ? 1 : 0, pv: f.pv || 0 }); }
+      if (f) { const ss = this.socks(fp), st = f.st || {}; fr.push({ c, n: f.name, on: ss.length ? 1 : 0, pl: ss.some((o) => (o.deserializeAttachment() || {}).r) ? 1 : 0, pv: f.pv || 0, s: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0 } }); }
     }
     fr.sort((a, b) => b.on - a.on || a.n.localeCompare(b.n, "tr"));
     const now = Date.now(), iv = (p.iv || []).filter((x) => now - x.ts < INV_MS);
-    return { me: { n: p.name, c: p.code, pv: p.pv || 0 }, fr, iv };
+    const st = p.st || {};
+    return { me: { n: p.name, c: p.code, pv: p.pv || 0, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
   }
   async push(pid) { const ss = this.socks(pid); if (!ss.length) return; const msg = JSON.stringify(await this.state(pid)); for (const o of ss) { try { o.send(msg); } catch (e) {} } }
   async pushFriends(p) { for (const c of (p && p.fr) || []) { const fp = await this.ctx.storage.get("c:" + c); if (fp) await this.push(fp); } }
@@ -371,6 +372,22 @@ export class Users extends DurableObject {
         const d = String(m.d || ""), pre = "data:image/jpeg;base64,";
         if (d && (!d.startsWith(pre) || d.length > 60000 || !/^[A-Za-z0-9+/=]+$/.test(d.slice(pre.length)))) fail("Fotoğraf yüklenemedi.");
         if (d) { await this.ctx.storage.put("f:" + pid, d.slice(pre.length)); p.pv = Date.now(); } else { await this.ctx.storage.delete("f:" + pid); p.pv = 0; }
+        await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
+      }
+      if (m.a == "res") { // biten oyunun sonucu profile yazılır (aynı oyun iki kez sayılmaz)
+        const k = String(m.k || "").slice(0, 40), I = (x, a, b) => Math.max(a, Math.min(b, Math.round(+x) || 0));
+        const st = p.st || { n: 0, w: 0, pt: 0, g: [], seen: [] }; st.seen = st.seen || [];
+        if (!k || st.seen.includes(k)) return;
+        const rk = I(m.rk, 1, 4), pt = I(m.p, -100000, 100000);
+        st.seen = st.seen.concat(k).slice(-60); st.n = (st.n || 0) + 1; if (rk == 1) st.w = (st.w || 0) + 1; st.pt = (st.pt || 0) + pt;
+        st.g = [{ d: Date.now(), r: cleanRoom(m.r), p: pt, k: rk, c: I(m.c, 1, 4), o: String(m.o || "").replace(/[<>&"'`]/g, "").slice(0, 120) }].concat(st.g || []).slice(0, 20);
+        p.st = st; await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
+      }
+      if (m.a == "imp") { // bu cihazda önceden tutulan skorlar bir kez profile aktarılır
+        if (p.st && p.st.n) return;
+        const s = m.st || {}, I = (x, a, b) => Math.max(a, Math.min(b, Math.round(+x) || 0));
+        const g = (Array.isArray(s.g) ? s.g : []).slice(0, 20).map((x) => ({ d: I(x.d, 0, 9e15), r: cleanRoom(x.r), p: I(x.p, -100000, 100000), k: I(x.k, 1, 4), c: I(x.c, 1, 4), o: String(x.o || "").replace(/[<>&"'`]/g, "").slice(0, 120) }));
+        p.st = { n: I(s.n, 0, 100000), w: I(s.w, 0, 100000), pt: I(s.pt, -1e9, 1e9), g, seen: (Array.isArray(s.seen) ? s.seen : []).map((x) => String(x).slice(0, 40)).slice(-60) };
         await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
       }
       if (m.a == "rm") { // hangi odada: arkadaşlar "oyunda" görür
