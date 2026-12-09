@@ -415,7 +415,7 @@ html.pm .rk .sl{height:64px}html.pm .rk .sl .t{font-size:34px}html.pm .rk .t .sk
 .bt3{left:929px;width:152px;height:36px;border-radius:11px;font-size:18px}html.pm .stg .bt3.c{font-size:18px}
 .bt3.d{top:388px;height:42px}.bt3.c{top:440px;height:52px;font-size:21px!important}.bt3.o{top:440px;height:52px}
 .sp2{height:34px;font-size:13px}
-.ic.sk{width:60px;gap:3px;font-size:13px}html.pm .inf .t{width:13px;height:16px;font-size:11px;border-radius:3px}.inf{padding:3px 9px!important}
+.ic.sk{width:68px;gap:4px;font-size:13px;padding:0 6px;overflow:hidden;white-space:nowrap}html.pm .inf .t{width:13px;height:16px;font-size:11px;border-radius:3px}.inf{padding:3px 9px!important}
 .zn .cnt{position:static;transform:none;display:inline-flex;flex-direction:row;gap:5px;margin-left:8px;vertical-align:middle}.zn .cnt span{font-size:9px;padding:1px 6px;letter-spacing:0;text-transform:none}
 html.pm .stg .dz.go{border-color:#ffd24a;box-shadow:0 0 12px #ffd24a88;animation:gl 1.4s infinite}
 .cnt{left:56px;top:350px;transform:translateX(-50%);align-items:center}.yt{left:56px;top:394px;transform:translateX(-50%);white-space:nowrap}
@@ -674,13 +674,12 @@ function drawT(){
  rack=rack.map(t=>t!=null&&vis.includes(t)?t:null);vis.forEach(t=>{if(!rack.includes(t))rack[rack.indexOf(null)]=t});
  const R=k=>(i+k)%L,rt=R(1),tp=R(2),lf=R(L-1);
  const chips=[0,1,2,3].map(c=>{const v=g.cats&&g.cats[c]!==undefined?g.cats[c]:'?';return `<span class="ch"><i style="background:${['#d8323a','#2f73c9','#2a2a2a','#f0a020'][c]}"></i>${v}</span>`}).join('');
- const okT=g.ok>=0?`Okey <button class="t c${g.ok/13|0}">${g.ok%13+1}</button>`:'Okey: diğer sahte';
  let si='';
  const zn=(k,cls,x,y,w,hh)=>{if(k==null)return `<div class="zn ${cls}"></div>`;const ps=g.tb.some(p=>p.o==k),me_=k==i;
   return `<div class="zn ${cls}${g.t==k?' cur':''}"><b>${me_&&m>=0?'SEN'+(CF().say?cntT(i):''):g.p[k].name}${g.o[k]?' · açtı '+((g.os||[])[k]||''):''}</b>${ps?'':`<em>${me_&&m>=0?'açınca perlerin buraya':g.o[k]?'':'henüz açmadı'}</em>`}</div>`+(ps?prT(k,x,y,w,hh).replace('class="pr"','class="pr zp"'):'')};
  let h=`<div class="felt" style="z-index:1"></div>
-  <div class="inf"><b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''} <br>${chips}· Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b> ${okT}${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
-  <button class="ic sk${ss?' von':''}" data-a="ss" style="left:893px" aria-label="Skor tabelası">${CUP}<span>Skor</span></button><button class="ic${vs?' von':''}" data-a="vc" style="left:958px" aria-label="Sesli sohbet">${MIC(!!vs,vs&&vm)}${vcl.length?'<b class="vn">'+vcl.length+'</b>':''}</button><button class="ic" data-a="chat" style="left:991px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:1024px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:1057px" aria-label="Ayarlar">${GEAR}</button>
+  <div class="inf"><b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''} <br>${chips}· Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b>${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
+  <button class="ic sk${ss?' von':''}" data-a="ss" style="left:876px" aria-label="Skor tabelası">${CUP}<span>Skor</span></button><button class="ic${vs?' von':''}" data-a="vc" style="left:958px" aria-label="Sesli sohbet">${MIC(!!vs,vs&&vm)}${vcl.length?'<b class="vn">'+vcl.length+'</b>':''}</button><button class="ic" data-a="chat" style="left:991px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:1024px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:1057px" aria-label="Ayarlar">${GEAR}</button>
   <div class="brd"></div>
   ${zn(L>1?lf:null,'zl',109,84,212,244)}${zn(L>2?tp:null,'zt',333,84,364,112)}${zn(i,'zb',333,217,364,111)}${zn(L>3?rt:null,'zr',709,84,212,244)}
   ${L>2?opT(tp,'tp','left:550px;top:10px;transform:translateX(-50%)'):''}
