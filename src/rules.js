@@ -208,36 +208,202 @@ function melds(h) {
   }
   return m;
 }
-function worst(i) {
-  const hh = G.h[i];
-  const sc = (t) => (J(t) ? 99 : hh.filter((x) => x != t && !J(x) && ((N(x) == N(t) && C(x) != C(t)) || (C(x) == C(t) && Math.abs(N(x) - N(t)) < 3))).length * 10 - N(t));
-  return hh.reduce((b, t) => (sc(t) < sc(b) ? t : b), hh[0]);
+/* ------------------------------------------------------------------ */
+/* Bot: gerçek oyuncu gibi oynar                                         */
+/*  - Eldeki taşlardan (okeyler dahil) en iyi per dizilimini arar.       */
+/*  - Açabiliyorsa açar (düz ya da çift), açtıktan sonra yeni per koyar, */
+/*    masadaki perlere taş işler, perdeki okeyi alır.                    */
+/*  - Soldan gelen taşı ancak hemen kullanabiliyorsa alır.               */
+/*  - Atacağı taşı, elin geri kalanını en az bozacak şekilde seçer;      */
+/*    işlek taş atmaz, okeyi atmaz, ölü (eşi yerde görünen) taşları önce */
+/*    atar.                                                              */
+/* ------------------------------------------------------------------ */
+const ord = (a, b) => C(a) - C(b) || N(a) - N(b) || a - b;
+// Eli perlere böl: by "v" açılış değerini, "n" perlere giren taş sayısını en çoğa çıkarır.
+function bestSplit(h, by) {
+  const js = h.filter(J), rs = h.filter((t) => !J(t)).sort(ord), n = rs.length, full = (1 << n) - 1, memo = new Map();
+  const better = (x, y) => (by == "v" ? x.v - y.v || x.c - y.c : x.c - y.c || x.v - y.v) > 0;
+  const go = (mask, jl) => {
+    if (mask == full) return { c: 0, v: 0, m: [], jl };
+    const key = mask * 3 + jl; if (memo.has(key)) return memo.get(key);
+    let i = 0; while (mask & (1 << i)) i++;
+    const r = rs[i], c = C(r), x = N(r), bi = 1 << i;
+    let best = go(mask | bi, jl);
+    const tryM = (tiles, used, jn) => {
+      const e = ev(tiles); if (!e) return;
+      const sub = go(mask | used, jl - jn), cand = { c: sub.c + tiles.length, v: sub.v + e.v, m: [tiles, ...sub.m], jl: sub.jl };
+      if (better(cand, best)) best = cand;
+    };
+    // Düz: r rengin o anki en küçük taşı; altına sadece okey gelebilir.
+    for (let s = Math.max(1, x - jl); s <= x; s++) {
+      let jn = x - s, used = bi; const tiles = [];
+      for (let k = 0; k < jn; k++) tiles.push(js[k]);
+      tiles.push(r);
+      if (tiles.length >= 3) tryM(tiles.slice(), used, jn);
+      for (let p = x + 1; p <= 13; p++) {
+        let f = -1;
+        for (let k = i + 1; k < n; k++) if (!(mask & (1 << k)) && !(used & (1 << k)) && C(rs[k]) == c && N(rs[k]) == p) { f = k; break; }
+        if (f >= 0) { used |= 1 << f; tiles.push(rs[f]); }
+        else if (jn < jl) { tiles.push(js[jn]); jn++; }
+        else break;
+        if (tiles.length >= 3) tryM(tiles.slice(), used, jn);
+      }
+    }
+    // Çiftli olmayan per (aynı sayı, farklı renk): 3 ya da 4 taş.
+    const oth = [];
+    for (let k = i + 1; k < n; k++) if (!(mask & (1 << k)) && N(rs[k]) == x && C(rs[k]) != c && !oth.some((o) => C(rs[o]) == C(rs[k]))) oth.push(k);
+    for (let sm = 0; sm < 1 << oth.length; sm++) {
+      const pick = oth.filter((_, q) => sm & (1 << q)), base = 1 + pick.length;
+      for (let jn = 0; jn <= jl; jn++) {
+        const L = base + jn; if (L < 3 || L > 4) continue;
+        let used = bi; pick.forEach((k) => (used |= 1 << k));
+        tryM([r, ...pick.map((k) => rs[k]), ...js.slice(0, jn)], used, jn);
+      }
+    }
+    memo.set(key, best); return best;
+  };
+  const res = go(0, js.length);
+  // Okeyler en sondan verildiği için kullanılanlar js'in başından, kalanlar sonundan gelir; perlerde doğru taşları göster.
+  let ji = 0; const m = res.m.map((t) => t.map((x) => (J(x) ? js[ji++] : x)));
+  return { c: res.c, v: res.v, m, left: h.filter((t) => !m.some((q) => q.includes(t))) };
+}
+// Çiftler: aynı renk ve sayıdaki iki taş; okey, en yüksek tek taşla çift olur.
+function pairSplit(h) {
+  const js = h.filter(J), by = new Map(), prs = [], singles = [];
+  h.filter((t) => !J(t)).forEach((t) => { const k = E(t); if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
+  by.forEach((a) => { if (a.length >= 2) prs.push([a[0], a[1]]); a.slice(a.length >= 2 ? 2 : 0).forEach((t) => singles.push(t)); });
+  singles.sort((a, b) => N(b) - N(a));
+  const sl = singles.slice();
+  js.forEach((w) => { if (sl.length) prs.push([sl.shift(), w]); });
+  const S = [...new Set(prs.map(pv))].reduce((s, x) => s + x, 0);
+  return { prs, S, singles: sl, nat: prs.filter((p) => !p.some(J)).length };
+}
+// Yerde ya da masada görünen taşlar (eşi görünen tek taş "ölü"dür, çift olamaz).
+function seen() {
+  const s = new Map(), add = (t) => s.set(E(t), (s.get(E(t)) || 0) + 1);
+  G.ds.forEach((d) => d.forEach(add)); G.tb.forEach((p) => p.a.forEach((t) => !J(t) && add(t)));
+  return s;
+}
+const isIslek = (t) => G.tb.some((p) => okPer(p, t));
+// Kalan elin "potansiyeli": perlere girmeyen taşların birbirine ne kadar yakın olduğu.
+function potential(left, sn) {
+  let p = 0;
+  for (let a = 0; a < left.length; a++) for (let b = a + 1; b < left.length; b++) {
+    const x = left[a], y = left[b];
+    if (J(x) || J(y)) continue;
+    const dn = Math.abs(N(x) - N(y));
+    if (C(x) == C(y) && dn == 1) p += 3;
+    else if (C(x) == C(y) && dn == 2) p += 2;
+    else if (C(x) != C(y) && dn == 0) p += 2;
+  }
+  left.forEach((t) => { if (!J(t) && (sn.get(E(t)) || 0) >= 1) p -= 0.5; });
+  return p;
+}
+function wantPairs(i) {
+  const g = G, o = g.o[i];
+  if (o) return o == "p";
+  const h = g.h[i], ps = pairSplit(h);
+  if (ps.nat + h.filter(J).length < 5) return false;
+  return ps.prs.length * 2 >= bestSplit(h, "n").c + 3;
+}
+// Atılacak taşı seç (kim oynarsa oynasın: bot, süresi dolan ya da bağlantısı kopan oyuncu).
+function pickDiscard(i) {
+  const g = G, h = g.h[i], o = g.o[i], sn = seen(), pairs = wantPairs(i);
+  const cands = [...new Map(h.filter((t) => !J(t) && t !== g.dd).map((t) => [E(t), t])).values()];
+  if (!cands.length) return h.find((t) => t !== g.dd) ?? h[0];
+  let best = null, bs = -Infinity;
+  for (const t of cands) {
+    const rest = h.slice(); rest.splice(rest.indexOf(t), 1);
+    let sc;
+    if (pairs) {
+      const ps = pairSplit(rest);
+      sc = ps.prs.length * 40 + ps.S * (o ? 0 : 0.5) - (sn.get(E(t)) ? 0 : 3) - ps.singles.reduce((s, x) => s + (sn.get(E(x)) ? 2 : 0), 0) - (o ? ps.singles.reduce((s, x) => s + N(x), 0) * 0.2 : 0);
+    } else {
+      const sp = bestSplit(rest, o ? "n" : "v");
+      sc = o ? sp.c * 30 + potential(sp.left, sn) * 4 - sp.left.reduce((s, x) => s + (J(x) ? 0 : N(x)), 0) * 0.4
+        : Math.min(sp.v, g.tS + 2) * 4 + sp.c * 1 + potential(sp.left, sn) * 2 + N(t) * -0.05;
+    }
+    if (CF().isl && isIslek(t)) sc -= 10000; // işlek atmak 500 ceza
+    if (sc > bs) { bs = sc; best = t; }
+  }
+  return best;
+}
+function worst(i) { return pickDiscard(i); }
+// Açılmamış elde: şu taşlarla açılabilir mi? Açılacak perleri döndür.
+function openPlan(i, h) {
+  const g = G;
+  if (wantPairs(i)) {
+    const ps = pairSplit(h); if (ps.S > g.tP && h.length - ps.prs.length * 2 >= 1) return ps.prs;
+    return null;
+  }
+  let sp = bestSplit(h, "v");
+  if (sp.c >= h.length) { // hepsi pere giriyor: atmak için bir taş ayır (en düşük değer kaybıyla)
+    let b = null;
+    for (const t of new Set(h.filter((x) => !J(x)))) { const r = h.filter((x) => x !== t), q = bestSplit(r, "v"); if (q.c < h.length && (!b || q.v > b.v)) b = q; }
+    if (!b) return null; sp = b;
+  }
+  if (sp.m.length && sp.v > g.tS + 1e-6) return sp.m;
+  const ps = pairSplit(h); // düz yetmiyorsa çiftle açmayı dene
+  if (ps.prs.length >= 5 && ps.S > g.tP && h.length - ps.prs.length * 2 >= 1) return ps.prs;
+  return null;
+}
+// Açmış elde: koyulabilecek yeni perler.
+function layPlan(i, h) {
+  const g = G;
+  if (g.o[i] == "p") { const ps = pairSplit(h).prs.filter((p) => !p.some(J) || h.length <= 4); return ps.slice(0, Math.max(0, Math.floor((h.length - 1) / 2))); }
+  const sp = bestSplit(h, "n"); let m = sp.m;
+  while (m.length && h.length - m.flat().length < 1) m = m.slice(0, -1);
+  return m;
+}
+function shouldTake(i) {
+  const g = G, q = (i + g.p.length - 1) % g.p.length, top = g.ds[q].at(-1), h = g.h[i];
+  if (top == null || (g.lk != null && top === g.lk)) return false;
+  const h2 = h.concat(top);
+  if (!g.o[i]) {
+    if (openPlan(i, h)) return false; // zaten açabiliyor: desteden çeksin
+    const pl = openPlan(i, h2); return !!(pl && pl.flat().includes(top));
+  }
+  if (g.tb.some((p) => okPer(p, top)) && h2.length >= 3) return true;
+  return layPlan(i, h2).flat().includes(top);
 }
 function botMove(i) {
-  const g = G;
-  if (!g.d) { if (!g.pile.length) return endDraw(); g.h[i].push(g.pile.pop()); g.d = 1; }
-  if (g.dd != null && g.h[i].includes(g.dd) && !g.ly) { // botun eline soldan gelmiş taş varsa geri bırak
-    const q = (i + g.p.length - 1) % g.p.length; g.h[i].splice(g.h[i].indexOf(g.dd), 1); g.ds[q].push(g.dd); g.dd = null;
+  const g = G, q = (i + g.p.length - 1) % g.p.length;
+  if (!g.d) {
+    if (shouldTake(i)) { g.dd = g.ds[q].pop(); g.h[i].push(g.dd); g.ly = 0; }
+    else { if (!g.pile.length) return endDraw(); g.h[i].push(g.pile.pop()); g.dd = null; }
+    g.d = 1;
+  }
+  const tryDo = (f) => { try { f(); return true; } catch (e) { return false; } };
+  // Açma
+  if (!g.o[i]) { const pl = openPlan(i, g.h[i]); if (pl) tryDo(() => doOpen(i, pl)); }
+  if (g.o[i]) {
+    // Perdeki okeyi al (yeni per kurmak için işe yarar)
+    if (CF().okal) for (let k = 0; k < g.tb.length; k++) for (const t of [...g.h[i]]) {
+      if (J(t)) continue;
+      const sl = wsl(g.tb[k]).find((s) => N(t) == s.n && s.cs.includes(C(t)));
+      if (sl) { tryDo(() => swapW(i, k, t)); break; }
+    }
+    // Yeni perler
+    const lp = layPlan(i, g.h[i]); if (lp.length) tryDo(() => doOpen(i, lp));
+    // Masadaki perlere işle (başkasının perine işlemek ona ceza yazdırır; önce onlar)
+    let moved = true;
+    while (moved && g.h[i].length > 1) {
+      moved = false;
+      const ts = g.h[i].filter((t) => !J(t)); // okey elde kalsın: okeyle bitirmek iki kat yazdırır
+      for (const t of ts) {
+        if (g.h[i].length < 2) break;
+        const ks = g.tb.map((p, k) => k).filter((k) => okPer(g.tb[k], t) && (!CF().lim2 || ((g.wk || {})[k] || 0) < 2)).sort((a, b) => (g.tb[a].o == i) - (g.tb[b].o == i));
+        if (ks.length && tryDo(() => work(i, ks[0], t))) moved = true;
+      }
+    }
+  }
+  // Soldan alınan taş kullanılamadıysa geri bırak, desteden çek
+  if (g.dd != null && g.h[i].includes(g.dd)) {
+    g.h[i].splice(g.h[i].indexOf(g.dd), 1); g.ds[q].push(g.dd); g.dd = null;
     if (!g.pile.length) return endDraw(); g.h[i].push(g.pile.pop());
   }
-  const ms = melds(g.h[i].filter((t) => !J(t)));
-  g.h[i].filter(J).forEach((w) => {
-    let b = -1, bv = 0;
-    ms.forEach((x, k) => { const e = ev(x.concat(w)), f = ev(x); if (e && f && e.v - f.v > bv) { bv = e.v - f.v; b = k; } });
-    if (b >= 0) ms[b] = ms[b].concat(w);
-  });
-  const es = ms.map(ev);
-  if (ms.length && es.every(Boolean) && g.h[i].length - ms.flat().length >= 1) {
-    const v = es.reduce((s, e) => s + e.v, 0);
-    if (g.o[i] == "s" || (!g.o[i] && v > g.tS + 1e-6)) { try { doOpen(i, ms); } catch (e) {} }
-  }
-  if (g.o[i] == "s")
-    for (const t of [...g.h[i]]) {
-      if (g.h[i].length < 2) break;
-      const kk = g.tb.findIndex((p, x) => p.t == "s" && ev(p.a.concat(t)) && (!CF().lim2 || ((g.wk || {})[x] || 0) < 2));
-      if (kk >= 0) { try { work(i, kk, t); } catch (e) {} }
-    }
-  discard(i, worst(i));
+  if (g.h[i].length == 1) return discard(i, g.h[i][0]);
+  discard(i, pickDiscard(i));
 }
 function autoMove(i) {
   const g = G, p = g.p[i], h = g.h[i];
@@ -247,7 +413,7 @@ function autoMove(i) {
   }
   if (!g.d) { if (!g.pile.length) return endDraw(); h.push(g.pile.pop()); g.d = 1; }
   g.last = p.name + " için süre doldu, otomatik taş atıldı." + (p.away ? " Dönene kadar bot oynuyor." : "");
-  discard(i, worst(i));
+  discard(i, pickDiscard(i));
 }
 
-export { K, E, J, C, N, CAT, DEF, CF, fail, ev, pv, rnd, deal, next, nextHand, ARA_SONUC, ARA_TABLO, fin, endDraw, okPer, discard, doOpen, wsl, work, swapW, melds, worst, botMove, autoMove };
+export { K, E, J, C, N, CAT, DEF, CF, fail, ev, pv, rnd, deal, next, nextHand, ARA_SONUC, ARA_TABLO, fin, endDraw, okPer, discard, doOpen, wsl, work, swapW, melds, worst, bestSplit, pairSplit, pickDiscard, botMove, autoMove };
