@@ -390,15 +390,15 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 /* Yeni masa düzeni: yeşil masa, ortada her oyuncunun per bölümü, sağda gösterge ve deste */
 .felt{border-radius:40px}
 .felt::before{border-radius:30px;background:radial-gradient(ellipse at 50% 45%,#2f9a50,#22803f 55%,#196430);box-shadow:inset 0 8px 26px #0006,inset 0 0 0 2px #0e4a22}
-.brd{left:103px;top:56px;width:824px;height:278px;border-radius:12px;background:#14244f;box-shadow:inset 0 0 0 1px #ffffff26,0 4px 12px #0006;z-index:2}
+.brd{left:103px;top:14px;width:824px;height:320px;border-radius:12px;background:#14244f;box-shadow:inset 0 0 0 1px #ffffff26,0 4px 12px #0006;z-index:2}
 .zn{z-index:2;border:0 solid #ffffff1f;pointer-events:none}
-.zn.zl{left:103px;top:56px;width:224px;height:278px;border-right-width:1px}.zn.zt{left:327px;top:56px;width:376px;height:139px;border-bottom-width:1px}
-.zn.zb{left:327px;top:195px;width:376px;height:139px}.zn.zr{left:703px;top:56px;width:224px;height:278px;border-left-width:1px}
+.zn.zl{border-top-width:1px;left:103px;top:56px;width:224px;height:278px;border-right-width:1px}.zn.zt{border-top-width:1px;left:327px;top:56px;width:376px;height:139px;border-bottom-width:1px}
+.zn.zb{left:327px;top:195px;width:376px;height:139px}.zn.zr{border-top-width:1px;left:703px;top:56px;width:224px;height:278px;border-left-width:1px}
 .zn b{position:absolute;left:9px;top:5px;font:800 9px/1 'Baloo 2',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#aab6d8}
 .zn em{position:absolute;inset:0;display:grid;place-items:center;font:700 11px/1 'Baloo 2',sans-serif;font-style:normal;color:#7f8db5}
 .zn.cur b{color:#7dff9d}
 .pr.zp{justify-content:flex-start;gap:4px 8px}html.pm .pr.zp .per{background:none;padding:1px}
-.pcol{left:939px;top:56px;width:62px;height:278px;border-radius:12px;background:#14244f;box-shadow:inset 0 0 0 1px #ffffff26,0 4px 12px #0006;z-index:2}
+.pcol{left:939px;top:48px;width:62px;height:286px;border-radius:12px;background:#14244f;box-shadow:inset 0 0 0 1px #ffffff26,0 4px 12px #0006;z-index:2}
 .gst{left:947px;top:110px}html.pm .gst .t{width:44px;height:58px}.gst small{color:#c9d3f0;font-size:10px}
 html.pm .stg .deck{left:948px;top:190px;width:44px;height:56px}
 .dc{width:36px;height:48px}html.pm .dc .t{width:36px;height:48px;font-size:22px}html.pm .dc .t::after{width:5px!important;height:5px!important;margin-top:2px!important}
@@ -408,7 +408,7 @@ html.pm .stg .dz{width:44px;height:72px}.dz small{font-size:9px!important;bottom
 .opc.tp{background:linear-gradient(#7c1e24,#55111a);border-color:#a8463f}.opc.vl,.opc.vr{background:linear-gradient(90deg,#7c1e24,#55111a);border-color:#a8463f}
 .opc.cur{border-color:#3ddc6c;background:#1f6a3a}
 .ic{top:14px;width:30px;height:26px;border-radius:7px;border:1px solid #ffffff22;background:#0b3d1d;box-shadow:0 2px 0 #0005}.ic svg{width:15px;height:15px}
-.inf{left:20px;top:12px;width:300px;padding:4px 9px;background:#0b3d1dcc}
+.inf{left:109px;top:18px;width:300px;padding:4px 9px;background:#0a1a40;box-shadow:inset 0 0 0 1px #ffffff1a}
 .rk{left:103px;top:340px;width:817px;height:156px;padding:7px 9px 0;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:64px 64px;row-gap:9px;column-gap:4px;
  background:linear-gradient(#0000 0 71px,#c47e40 71px 75px,#8d4c20 75px 80px,#0000 80px 144px,#c47e40 144px 148px,#8d4c20 148px),linear-gradient(90deg,#4a220f,#64311a 50%,#4a220f)}
 html.pm .rk .sl{height:64px}html.pm .rk .sl .t{font-size:34px}html.pm .rk .t .sk,html.pm .rk .t.sh .sk{font-size:28px}html.pm .rk .t .cr{font-size:11px}
@@ -683,7 +683,7 @@ function drawT(){
   ${L>1?opT(lf,'vl','left:30px;top:150px;transform:translate(-50%,-50%) rotate(-90deg)'):''}
   ${L>3?opT(rt,'vr','left:1070px;top:150px;transform:translate(-50%,-50%) rotate(90deg)'):''}
   ${avT(i,56,442,52,1)}${npT(i,'bm','left:56px;top:474px;transform:translateX(-50%)')}${my?'<div class="yt">Sıra sende</div>':''}
-  ${L>2?dsT(tp,447,4):''}${L>3?dsT(rt,1016,64):''}${L>1?dsT(lf,48,240,can&&!lkd(lf)):''}
+  ${L>2?dsT(tp,610,6):''}${L>3?dsT(rt,1016,64):''}${L>1?dsT(lf,48,240,can&&!lkd(lf)):''}
   <div class="pcol"></div>
   <div class="dz" data-ds="${i}" style="left:1008px;top:196px">${g.ds[i].at(-1)!=null?tb(g.ds[i].at(-1)):''}<small>At</small></div>
   <button class="deck${can?' go':''}" ${can?'data-a="draw"':''}>${g.pile.length}</button>
