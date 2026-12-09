@@ -160,6 +160,9 @@ html.pm .rk .sl:empty{background:#ffffff08}
 html.pm .rk .sl .t{width:100%;height:100%;font-size:33px;border-radius:6px;box-shadow:0 3px 0 #c8b68a,0 5px 6px #0008;transition:transform .12s}
 html.pm .rk .sl .t.s{transform:translateY(-9px);box-shadow:0 0 0 3px #ffd24a,0 10px 10px #0009}
 html.pm .rk .t .cr{font-size:12px;color:#1f9aa8}html.pm .rk .t .sk{font-size:24px;color:#d2691e}html.pm .rk .t small{display:block;font-size:11px;color:#6b4a2a;margin:0}
+.vls{right:12px;top:62px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;z-index:8}
+.vls span{font:700 12px/1 'Baloo 2',sans-serif;color:#ffe9cf;background:#00000066;border-radius:10px;padding:4px 8px;display:flex;gap:4px;align-items:center;transition:box-shadow .15s}
+.vls span.spk{box-shadow:0 0 0 2px #7dff9d,0 0 10px #7dff9d}
 .bt3{top:452px;width:180px;height:42px;border-radius:21px;border:0;padding:0;font:800 21px/1 'Baloo 2',sans-serif;color:#fff1e0;box-shadow:inset 0 2px 0 #ffffff40,0 4px 0 #00000066,0 7px 12px #0007;z-index:7}
 .bt3.d{left:210px;background:linear-gradient(#ad2a30,#6e1418)}
 html.pm .stg .bt3.c{left:410px;background:linear-gradient(#fff7e8,#ead5b2);color:#4c1b12;border:0;padding:0;font-size:21px}
@@ -343,11 +346,11 @@ function snd(k){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAu
  if(!s){const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(90,t+.05);og.gain.setValueAtTime(.4,t);og.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.08)}}catch(e){}}
 function evSnd(){const s=g.ds.reduce((a,x)=>a+x.length,0)+'-'+g.tb.reduce((a,p)=>a+p.a.length,0)+'-'+g.pile.length;if(ls&&s!=ls)snd('t');ls=s}
 A.addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
-let vs=null,pcs={},vm=0,vcl=[],vmu=[],spk=new Set(),ans={};
+let vs=null,pcs={},vm=0,vcl=[],vmu=[],spk=new Set(),ans={},vMe=-1,vnm={};
 const micB=k=>vcl.includes(k)?`<b class="mc${vmu.includes(k)?' off':''}" title="${vmu.includes(k)?'Mikrofonu kapalı':'Sesli sohbette'}">${vmu.includes(k)?'🔇':'🎤'}</b>`:'';
 /* Kim konuşuyor: her sesin şiddeti ölçülür, eşiği geçen oyuncunun resmi ve ismi işaretlenir. */
 function vMeter(k,stream){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);ans[k]={an,buf:new Uint8Array(an.fftSize),hot:0}}catch(e){}}
-setInterval(()=>{if(!vs){if(spk.size){spk.clear();vPaint()}return}const i=mi();let ch=0;
+setInterval(()=>{if(!vs){if(spk.size){spk.clear();vPaint()}return}const i=vMe;let ch=0;
  for(const k in ans){const x=ans[k],kk=+k;let on=0;if(!(kk==i&&vm)){x.an.getByteTimeDomainData(x.buf);let s=0;for(const v of x.buf){const d=v-128;s+=d*d}on=Math.sqrt(s/x.buf.length)>6}
   if(on)x.hot=4;else if(x.hot)x.hot--;const sp=x.hot>0&&vcl.includes(kk)&&!vmu.includes(kk);if(sp!=spk.has(kk)){sp?spk.add(kk):spk.delete(kk);ch=1}}
  if(ch)vPaint()},120);
@@ -517,7 +520,9 @@ function drawT(){
  <button class="deck${can?' go':''}" ${can?'data-a="draw"':''}>${g.pile.length}</button>
  <div class="gst">${g.ind!=null?tb(g.ind):''}<small>gösterge</small></div>
  ${L>2?prT(tp,310,116,380,48):''}${L>1?prT(lf,286,168,146,72):''}${L>3?prT(rt,568,168,146,72):''}${prT(i,296,250,408,40)}
- ${m>=0&&CF().say?cntT(i):''}<div class="rk" id="rack">${rack.map((t,s)=>`<div class="sl" data-s="${s}">${t!=null?tb(t,sel.includes(t)?'s':''):''}</div>`).join('')}</div>`;
+ ${m>=0&&CF().say?cntT(i):''}${m>=0?`<div class="rk" id="rack">${rack.map((t,s)=>`<div class="sl" data-s="${s}">${t!=null?tb(t,sel.includes(t)?'s':''):''}</div>`).join('')}</div>`:''}`;
+ /* Sesli sohbetteki izleyiciler */
+ {const iz=vcl.filter(k=>k>=10);if(iz.length)h+=`<div class="vls">${iz.map(k=>`<span data-sk="${k}" class="${spk.has(k)?'spk':''}">${micB(k)}${vnm[k]||'İzleyici'}${k==vMe?' (sen)':''} · izleyici</span>`).join('')}</div>`}
  if(m>=0){if(CF().diz)h+=`<button class="bt3 d" data-a="sn">Diz</button>`;
   h+=!my?`<button class="bt3 c off">Sıra: ${g.p[g.t].name}</button>`:!g.d?`<button class="bt3 c go" data-a="draw">Taş Çek</button>`:`<button class="bt3 c" data-a="open">${g.o[i]?'Per Koy':'Aç'}</button>`;
   h+=my&&g.d?`<button class="bt3 o" data-a="disc">${g.h[i].length==1?'Bitir':'At'}</button>`:`<button class="bt3 o off">At</button>`;
@@ -601,7 +606,7 @@ function connect(code,name){window.RM=code;try{localStorage.setItem('okroom',cod
  ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name}));if(vs){ws.send(JSON.stringify({a:'vjoin'}));if(vm)ws.send(JSON.stringify({a:'vmute',m:1}))}};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err){err(m.err);return}
-  if(m.vc){vcl=m.vc;vmu=m.vm||[];vSync();draw();return}
+  if(m.vc){if(m.me!=null&&m.me!==vMe){const o=vMe;vMe=m.me;if(vs){Object.keys(pcs).forEach(vDrop);if(ans[o]){ans[vMe]=ans[o];delete ans[o]}}}vcl=m.vc;vmu=m.vm||[];vnm=m.vn||{};vSync();draw();return}
   if(m.rtc){vRtc(m.rtc.from,m.rtc.d);return}
   if(m.chat){const nw=m.chat.filter(x=>!chMs.some(y=>y.id==x.id));chMs=m.chat;
    if(!m.g&&nw.length&&g&&g.ph=='play'){snd('s');if(nw.some(x=>x.k!=mi())){try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}draw()}}
@@ -641,7 +646,7 @@ function say(t){send({a:'say',t})};
 
 /* ---- Sesli sohbet (WebRTC, sunucu sadece bağlantı bilgisini iletir) ---- */
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
-async function voice(){const i=mi();if(i<0)return err('Önce oyuna girmelisin.');
+async function voice(){const i=vMe>=0?vMe:mi();
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return err('Bu tarayıcı mikrofonu desteklemiyor. Linki Chrome veya Safari’de aç.');
  try{vs=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){vs=null;if(inApp)return err('Mikrofon açılamadı: oyun bir uygulamanın içinde açılmış. Üstteki uyarıdan oyunu '+(isIOS?'Safari':'Chrome')+'’de aç.');return err('Mikrofon açılamadı. Tarayıcıda mikrofon izni ver (adres çubuğundaki kilit simgesi) ve tekrar dene.')}
  vm=0;vMeter(i,vs);send({a:'vjoin'});draw()};
@@ -654,7 +659,7 @@ function vPc(j){if(pcs[j])return pcs[j];const pc=new RTCPeerConnection(ICE),x={p
  pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed'){vDrop(j);vSync()}};
  return x}
 async function vOffer(j){const x=vPc(j),o=await x.pc.createOffer();await x.pc.setLocalDescription(o);send({a:'rtc',to:j,d:{sdp:x.pc.localDescription.toJSON()}})}
-function vSync(){const i=mi();if(!vs)return;Object.keys(pcs).map(Number).forEach(j=>{if(!vcl.includes(j))vDrop(j)});
+function vSync(){const i=vMe;if(!vs)return;Object.keys(pcs).map(Number).forEach(j=>{if(!vcl.includes(j))vDrop(j)});
  vcl.forEach(j=>{if(j!=i&&!pcs[j]&&i<j)vOffer(j).catch(()=>{})})}
 async function vRtc(f,d){if(!vs)return;try{
  if(d.sdp){if(d.sdp.type=='offer'&&pcs[f])vDrop(f);const x=vPc(f);await x.pc.setRemoteDescription(d.sdp);

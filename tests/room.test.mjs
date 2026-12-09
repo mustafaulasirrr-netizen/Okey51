@@ -163,3 +163,21 @@ test("oyun sürerken gelen izleyici olur, Oyuna otur ile boş yere kendisi oturu
   const c2 = await connect("pidccccccc02", "Can");
   assert.equal(room.seatOf(c2), 2, "kendi yerinden düşen aynı isimle geri oturur");
 });
+
+test("izleyici oyuncuların elini görmez ama sesli sohbete katılabilir", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali");
+  await send(a, { a: "start" });
+  const c = await connect("pidccccccc01", "Can");
+  const v = c.out.findLast((m) => m.g).g;
+  assert.ok(v.h.every((h) => h.every((t) => t === null)), "eller gizli");
+  assert.equal(await send(c, { a: "vjoin" }), undefined);
+  const vl = c.out.findLast((m) => m.vc);
+  assert.ok(vl.me >= 10, "izleyicinin ses kimliği");
+  assert.deepEqual(vl.vc, [vl.me]);
+  assert.equal(vl.vn[vl.me], "Can");
+  await send(a, { a: "vjoin" });
+  a.out.length = 0; c.out.length = 0;
+  await room.webSocketMessage(c, JSON.stringify({ a: "rtc", to: 0, d: { x: 1 } }));
+  assert.deepEqual(a.out.find((m) => m.rtc).rtc, { from: vl.me, d: { x: 1 } }, "izleyiciden oyuncuya iletildi");
+});

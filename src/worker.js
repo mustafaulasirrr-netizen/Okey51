@@ -125,12 +125,14 @@ export class Room extends DurableObject {
 
   // Sesli sohbet: kimin sesli sohbette olduğu bağlantının üzerinde tutulur, sunucu sadece
   // tarayıcılar arası bağlantı bilgisini (WebRTC teklif/cevap/ICE) ilgili oyuncuya iletir.
+  // Ses kimliği: masadakiler için koltuk numarası, izleyiciler için bağlantıya özel 10 ve üstü bir sayı.
+  vid(ws) { const s = this.seatOf(ws); if (s >= 0) return s; const a = ws.deserializeAttachment() || {}; return a.vi || -1; }
   voiceList(skip) {
-    const socks = this.ctx.getWebSockets().filter((o) => o !== skip && o.readyState === 1);
-    const vc = [...new Set(socks.filter((o) => (o.deserializeAttachment() || {}).v).map((o) => this.seatOf(o)).filter((k) => k >= 0))];
-    const vm = [...new Set(socks.filter((o) => { const a = o.deserializeAttachment() || {}; return a.v && a.m; }).map((o) => this.seatOf(o)).filter((k) => k >= 0))];
-    const msg = JSON.stringify({ vc, vm });
-    for (const o of socks) { try { o.send(msg); } catch (e) {} }
+    const socks = this.ctx.getWebSockets().filter((o) => o !== skip && o.readyState === 1), on = socks.filter((o) => (o.deserializeAttachment() || {}).v);
+    const vc = [...new Set(on.map((o) => this.vid(o)).filter((k) => k >= 0))];
+    const vm = [...new Set(on.filter((o) => (o.deserializeAttachment() || {}).m).map((o) => this.vid(o)).filter((k) => k >= 0))];
+    const vn = {}; on.forEach((o) => { const k = this.vid(o); if (k >= 10) vn[k] = (o.deserializeAttachment() || {}).nm || "İzleyici"; });
+    for (const o of socks) { try { o.send(JSON.stringify({ vc, vm, vn, me: this.vid(o) })); } catch (e) {} }
   }
 
   async gone(ws) {
@@ -147,7 +149,7 @@ export class Room extends DurableObject {
   async handle(ws, m) {
     if (m.a == "hello") {
       const pid = String(m.pid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (pid.length < 8) fail("Geçersiz oyuncu.");
-      ws.serializeAttachment({ pid, nm: cleanName(m.name) });
+      ws.serializeAttachment({ pid, nm: cleanName(m.name), vi: 10 + rnd(1e6) });
       if (!this.g) this.g = { ph: "lobby", p: [], n: 1, tot: [], cfg: {} };
       const g = this.g; let s = this.pids.indexOf(pid);
       if (s < 0 && g.ph == "lobby") { // aynı isimle başka telefondan/tarayıcıdan gelen: eski kaydının yerine geçer
@@ -176,6 +178,18 @@ export class Room extends DurableObject {
       this.chat.push({ id: Date.now() + "-" + rnd(1e6), k: i, t, ts: Date.now() }); this.chat = this.chat.slice(-8);
       await this.ctx.storage.put("chat", this.chat); this.sendAll(false); return;
     }
+    // Sesli sohbet: izleyiciler de katılabilir
+    if (m.a == "vjoin" || m.a == "vleave" || m.a == "vmute") {
+      const at = ws.deserializeAttachment() || {};
+      ws.serializeAttachment(Object.assign({}, at, m.a == "vmute" ? { m: m.m ? 1 : 0 } : { v: m.a == "vjoin" ? 1 : 0, m: 0 }));
+      this.voiceList(); return;
+    }
+    if (m.a == "rtc") {
+      const me = this.vid(ws), to = m.to, d = m.d; if (!Number.isInteger(to) || to == me || !d || JSON.stringify(d).length > 20000) return;
+      const out = JSON.stringify({ rtc: { from: me, d } });
+      for (const o of this.ctx.getWebSockets()) { const at = o.deserializeAttachment() || {}; if (at.v && o.readyState === 1 && this.vid(o) === to) { try { o.send(out); } catch (e) {} } }
+      return;
+    }
     if (m.a == "sit") { // izleyici boş yere (bot ya da bağlantısı kopmuş oyuncunun yeri) kendisi oturur
       if (i >= 0) fail("Zaten masadasın.");
       if (g.ph == "lobby") fail("Oyun başlamadı, odaya yeniden gir.");
@@ -187,17 +201,6 @@ export class Room extends DurableObject {
       await this.commit(g.t == k && g.ph == "play"); this.voiceList(); return;
     }
     if (i < 0) fail("İzleyicisin, oyuna katılmak için \"Oyuna otur\"a bas.");
-    if (m.a == "vjoin" || m.a == "vleave" || m.a == "vmute") {
-      const at = ws.deserializeAttachment() || {};
-      ws.serializeAttachment(Object.assign({}, at, m.a == "vmute" ? { m: m.m ? 1 : 0 } : { v: m.a == "vjoin" ? 1 : 0, m: 0 }));
-      this.voiceList(); return;
-    }
-    if (m.a == "rtc") {
-      const to = m.to, d = m.d; if (!Number.isInteger(to) || to == i || !d || JSON.stringify(d).length > 20000) return;
-      const pid = this.pids[to], out = JSON.stringify({ rtc: { from: i, d } });
-      for (const o of this.ctx.getWebSockets()) { const at = o.deserializeAttachment() || {}; if (at.pid === pid && at.v) { try { o.send(out); } catch (e) {} } }
-      return;
-    }
     if (m.a == "ui") { // masadaki yardımcı düğmeler: oda sahibi her an açıp kapatabilir, herkes için geçerli
       if (i != 0) fail("Bu ayarı oda sahibi değiştirir.");
       if (!UI_KEYS.includes(m.k)) fail("Bilinmeyen ayar.");
