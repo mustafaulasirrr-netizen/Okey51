@@ -716,7 +716,7 @@ let sitM=0;const frS=()=>g&&g.p?g.p.map((p,k)=>p.fr?k:-1).filter(k=>k>=0):[];
 /* ---- Giriş ekranı: tasarımdaki "İşlevli menü" ---- */
 const ls_=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const myName=()=>ls_('okn','').trim();
-const myPhoto=()=>ls_('okph','')||(/^ula[sş][iı]r$/i.test(myName())?'/ulasir.jpg':'');
+const myPhoto=()=>ls_('okph','');
 const myStats=()=>{try{return JSON.parse(ls_('okst','{}'))||{}}catch(e){return{}}};
 // Bu cihazda biten oyunları kaydet (oynanan, birincilik, toplam puan, son oyunlar)
 function recLocal(v){try{const me=v.p.findIndex(p=>p.id=='me');if(me<0||!window.RM)return;const key=window.RM+':'+(v.st&&v.st.n||0)+':'+(v.hist||[]).length;
