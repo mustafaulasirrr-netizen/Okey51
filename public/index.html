@@ -166,12 +166,12 @@ html.hm #iab{position:fixed;top:0;left:0;right:0;z-index:70}
 .hmd .hb.g{background:#5c141c;border:1px solid #a3383f}
 .hmd table{width:100%;border-collapse:collapse}.hmd td,.hmd th{padding:5px 4px;border-bottom:1px solid #8a2f3766;text-align:left}.hmd th{color:#f3c35b}
 .hmd details summary{display:none}.hmd p{margin:6px 0}
-.hmsg{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1f1a1c;border:1px solid #f3c35b;color:#fbeee0;padding:8px 16px;border-radius:12px;font:700 15px 'Baloo 2';z-index:60;max-width:90vw}
+.hmsg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f1a1c;border:1px solid #f3c35b;color:#fbeee0;padding:8px 16px;border-radius:12px;font:700 15px 'Baloo 2';z-index:60;max-width:90vw}
 /* Yatay ekran: tasarımın 1280×600 hali ekrana sığacak şekilde ölçeklenir */
-@media (min-aspect-ratio:5/4){.hw{position:absolute;left:50%;top:50%;width:1280px;height:600px;transform:translate(-50%,-50%) scale(var(--hs,1))}}
+@media (min-aspect-ratio:5/4){.hw{position:absolute;left:50%;top:50%;width:1280px;height:540px;transform:translate(-50%,-50%) scale(var(--hs,1))}}
 /* Dikey ekran: aynı parçalar alt alta */
 @media (max-aspect-ratio:5/4){
- .hw{min-height:100%;padding-bottom:76px}.hh{padding:10px 14px;height:58px}.hlg b{font-size:22px}.hpt{font-size:14px;padding:5px 10px}
+ .hw{min-height:100%;padding-bottom:12px}.hh{padding:10px 14px;height:58px}.hlg b{font-size:22px}.hpt{font-size:14px;padding:5px 10px}
  .hmn{flex-direction:column;padding:12px;gap:12px}
  .hpr{width:auto;display:grid;grid-template-columns:96px 1fr;column-gap:14px;row-gap:6px;align-items:center}
  .hph{width:96px;height:96px;grid-row:1/4}.hph.ini{font-size:54px}.hed{margin:0;grid-column:1/3}
@@ -930,10 +930,9 @@ ${big('hbot','',HI.bot,'HIZLI OYUN','Hemen başla · 1 kişi + 3 bot')}
 <div class="hc6">${sm('hscore',HI.bars,'Skor tablosu')}${sm('hhist',HI.clock,'Geçmiş oyunlar')}${sm('hfr',HI.ppl,'Arkadaşlar'+((U.fr||[]).some(f=>f.on)?'<small class="hon">'+U.fr.filter(f=>f.on).length+' çevrimiçi</small>':''))}${sm('hvoice',HI.mic,'Sesli sohbet')}${sm('hrules',HI.book,'Kurallar')}${sm('hset',HI.snd,'Ses / ayarlar')}</div>
 </section>
 </main>
-<nav class="hbt" aria-label="Alt menü"><button class="on" data-a="hhome">${HI.home}Ana sayfa</button><button data-a="hrooms">${HI.rooms}Odalarım</button><button data-a="hinv">${HI.send}Davet linki</button><button data-a="hprof">${HI.user}Profil</button></nav>
 </div>${mdWrap()}`}
 const mdWrap=()=>{const md=hMd=='FR'?frHtml():hMd;return (md?`<div class="hmd"><div>${md}</div></div>`:'')+(hMsg?`<div class="hmsg">${hMsg}</div>`:'')};
-function fitHome(){const w=$('#hw');if(!w)return;w.style.setProperty('--hs',Math.min(innerWidth/1280,innerHeight/600))}
+function fitHome(){const w=$('#hw');if(!w)return;w.style.setProperty('--hs',Math.min(innerWidth/1280,innerHeight/540))}
 function drawHome(){A.innerHTML=homeHtml();fitHome();if(!myName()&&!hMd)setTimeout(()=>{if(!ref&&!myName()&&!hMd){hMd=profHtml(1);drawHome()}},0)}
 addEventListener('resize',fitHome);
 function hToast(t){hMsg=t;clearTimeout(hMsgT);hMsgT=setTimeout(()=>{hMsg='';if(!ref||(g&&g.ph=='lobby'))draw()},2600);draw()}
