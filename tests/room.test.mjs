@@ -181,3 +181,15 @@ test("izleyici oyuncuların elini görmez ama sesli sohbete katılabilir", async
   await room.webSocketMessage(c, JSON.stringify({ a: "rtc", to: 0, d: { x: 1 } }));
   assert.deepEqual(a.out.find((m) => m.rtc).rtc, { from: vl.me, d: { x: 1 } }, "izleyiciden oyuncuya iletildi");
 });
+
+test("bot süresi oda sahibince her an değişir, botlar o kadar bekler", async () => {
+  const { room, connect, send, store } = await makeRoom();
+  let at = 0; room.ctx.storage.setAlarm = async (t) => { at = t; };
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  assert.match(await send(b, { a: "bd", v: 1 }), /oda sahibi/);
+  await send(a, { a: "start" });
+  assert.equal(await send(a, { a: "bd", v: 8 }), undefined);
+  assert.equal(room.g.cfg.bd, 8);
+  room.g.t = 2; room.g.ts = Date.now(); room.g.gr = 0; await room.schedule();
+  assert.ok(at - room.g.ts >= 7900 && at - room.g.ts <= 8100, "bot 8 sn bekler");
+});

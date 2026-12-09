@@ -598,7 +598,7 @@ A.addEventListener('click',e=>{const z=e.target.closest('.dz');if(z&&!e.target.c
  const sl=e.target.closest('.sl');if(sl&&!sl.querySelector('.t')){e.stopImmediatePropagation();const s0=+sl.dataset.s,mv=rack.map((t,k)=>t!=null&&sel.includes(t)?k:-1).filter(k=>k>=0);if(!mv.length)return;
   const tiles=mv.map(k=>rack[k]);mv.forEach(k=>rack[k]=null);const sp=[];for(let k=s0;k<RN&&sp.length<tiles.length;k++)if(rack[k]==null)sp.push(k);
   if(sp.length<tiles.length){mv.forEach((k,j)=>rack[k]=tiles[j]);return err('Buraya sığmıyor.')}tiles.forEach((t,j)=>rack[sp[j]]=t);sel=[];snd('s');draw();return}
- const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}if(a=='st'){e.stopImmediatePropagation();sst=b.dataset.k=='g'?'g':+b.dataset.k;draw();return}if(a=='ui'){e.stopImmediatePropagation();if(mi()!=0)return;const k=b.dataset.k;send({a:'ui',k,v:CF()[k]?0:1});return}
+ const b=e.target.closest('button'),a=b&&b.dataset.a;if(a=='mu'){e.stopImmediatePropagation();mu=!mu;draw();return}if(a=='st'){e.stopImmediatePropagation();sst=b.dataset.k=='g'?'g':+b.dataset.k;draw();return}if(a=='ubd'){e.stopImmediatePropagation();if(mi()!=0)return;send({a:'bd',v:+b.dataset.v});return}if(a=='ui'){e.stopImmediatePropagation();if(mi()!=0)return;const k=b.dataset.k;send({a:'ui',k,v:CF()[k]?0:1});return}
 if(a=='jr'){e.stopImmediatePropagation();$('#rm').value=b.dataset.r;join();return}
 if(a=='inv'){e.stopImmediatePropagation();const u=location.origin+'/?oda='+window.RM;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+window.RM,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}msg='Link kopyalandı: '+u;draw()}return}
 if(a=='vx'){e.stopImmediatePropagation();vLeave();draw();return}if(a=='vc'){e.stopImmediatePropagation();if(vs){vm=!vm;vs.getAudioTracks().forEach(t=>t.enabled=!vm);send({a:'vmute',m:vm?1:0});draw()}else voice();return}if(a=='sm'){e.stopImmediatePropagation();smh=g.sm.n;draw();return}if(a=='okm'){e.stopImmediatePropagation();okm=!okm;draw();return}if(a=='ss'){e.stopImmediatePropagation();ss=!ss;draw();return}if(a=='sn'||a=='sp'){e.stopImmediatePropagation();autoArr(a=='sp'?'p':'s');return}if(a!='sc')return;e.stopImmediatePropagation();
@@ -606,7 +606,7 @@ if(a=='vx'){e.stopImmediatePropagation();vLeave();draw();return}if(a=='vc'){e.st
 let menu=0;
 /* Masadaki yardımcı düğmeler: oda sahibi açıp kapatır, herkes için geçerli olur */
 const UIN=[['diz','“Diz” düğmesi'],['cift','“Çifte diz” düğmesi'],['say','Açılış sayacı (Düz / Çift)']];
-const uiHtml=cls=>{const c=CF(),ed=mi()==0;return `<p class="rl" style="margin:8px 0 0">Masada görünsün (herkes için${ed?'':' · oda sahibi değiştirir'}):</p>${UIN.map(([k,n])=>`<button class="${cls} tg${c[k]?'':' off'}" ${ed?`data-a="ui" data-k="${k}"`:'disabled'}>${c[k]?'✓':'✗'} ${n}</button>`).join('')}`};
+const uiHtml=cls=>{const c=CF(),ed=mi()==0;return `<p class="rl" style="margin:8px 0 0">Masada görünsün (herkes için${ed?'':' · oda sahibi değiştirir'}):</p>${UIN.map(([k,n])=>`<button class="${cls} tg${c[k]?'':' off'}" ${ed?`data-a="ui" data-k="${k}"`:'disabled'}>${c[k]?'✓':'✗'} ${n}</button>`).join('')}<p class="rl" style="margin:8px 0 0">Botların düşünme süresi:</p>${[1,3,5,8].map(v=>`<button class="${cls} tg${c.bd==v?'':' off'}" ${ed?`data-a="ubd" data-v="${v}"`:'disabled'}>${v} sn</button>`).join('')}`};
 const AVG=['#f0a35e,#a4471f','#6cb0e0,#25507a','#e48ab0,#7a2a52','#9ccc6e,#3d6a22'];
 function avT(k,x,y,d,me_){return avH(k,d,me_,`left:${x-d/2}px;top:${y-d/2}px;`)}
 /* Rakipler köşelerde küçük etiket: mini avatar (süre halkasıyla) + ad + puan */
@@ -719,11 +719,11 @@ A.addEventListener('click',e=>{const b=e.target.closest('button'),a=b&&b.dataset
  if(a=='menu'){e.stopImmediatePropagation();menu=!menu;chp=0;msg='';draw()}
  else if(a=='chat'){e.stopImmediatePropagation();chp=!chp;draw()}
  else if(a=='say'){e.stopImmediatePropagation();chp=0;say(QM[+b.dataset.m]);draw()}
- else if(a=='cfg'||a=='tl'){e.stopImmediatePropagation();if(mi()!=0)return;const c=CF();if(a=='cfg')c[b.dataset.k]=c[b.dataset.k]?0:1;else c.tl=+b.dataset.v;send({a:'cfg',cfg:c})}});
-const CF=()=>Object.assign({tl:30,isl:1,per10:1,sol10:1,lim2:1,okal:1,diz:1,cift:1,say:1},(g&&g.cfg)||{});
+ else if(a=='cfg'||a=='tl'||a=='bd'){e.stopImmediatePropagation();if(mi()!=0)return;const c=CF();if(a=='cfg')c[b.dataset.k]=c[b.dataset.k]?0:1;else c[a]=+b.dataset.v;send({a:'cfg',cfg:c})}});
+const CF=()=>Object.assign({bd:5,tl:30,isl:1,per10:1,sol10:1,lim2:1,okal:1,diz:1,cift:1,say:1},(g&&g.cfg)||{});
 const CFN=[['isl','İşlek taş atana 500 ceza'],['per10','Perine taş işlenene taş ×10 ceza'],['sol10','Açmadan soldan alıp açana ×10 ceza'],['lim2','Bir pere turda en fazla 2 taş işlenir'],['okal','Perdeki okey değiştirilip alınabilir']];
 function cfgHtml(){const c=CF(),ed=mi()==0;return `<div class="bx cfg"><b>Ev kuralları</b> ${ed?'<small>dokunarak aç/kapat</small>':'<small>oda sahibi değiştirebilir</small>'}${CFN.map(([k,n])=>`<button class="b ${c[k]?'':'g off'}" ${ed?`data-a="cfg" data-k="${k}"`:''}>${c[k]?'✓':'✗'} ${n}</button>`).join('')}<div><small>Tur süresi (dolunca otomatik taş atılır):</small><br>${[20,30,45,60].map(v=>`<button class="b ${c.tl==v?'':'g'}" ${ed?`data-a="tl" data-v="${v}"`:''}>${v} sn</button>`).join('')}</div>${uiHtml('b')}</div>`}
-function cfgTxt(){const c=CF();return 'Ev kuralları: '+CFN.map(([k,n])=>(c[k]?'✓ ':'✗ ')+n).join(' · ')+' · Tur süresi '+c.tl+' sn'}
+function cfgTxt(){const c=CF();return 'Ev kuralları: '+CFN.map(([k,n])=>(c[k]?'✓ ':'✗ ')+n).join(' · ')+' · Tur süresi '+c.tl+' sn · Bot süresi '+c.bd+' sn'}
 /* Skor tabelası: "Genel" sekmesi el el herkesin puanı ve birikmiş toplamı; oyuncu sekmeleri o kişinin el el ayrıntısı. */
 let sst='g';
 function histTable(){const H=g.hist||[],L=g.p.length,live=g.ph=='play'&&g.pen;

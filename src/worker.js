@@ -5,7 +5,6 @@ import { DurableObject } from "cloudflare:workers";
 import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, endDraw, botMove, autoMove } from "./rules.js";
 
 const CODE_RE = /[^A-Z0-9]/g;
-const BOT_MS = 5000;
 
 export default {
   async fetch(req, env) {
@@ -106,7 +105,7 @@ export class Room extends DurableObject {
     if (g && g.ph == "ara") { await this.ctx.storage.setAlarm(g.au || Date.now()); return; } // el arası bitince yeni el
     if (!g || g.ph != "play") { await this.ctx.storage.deleteAlarm(); return; }
     useGame(g); const p = g.p[g.t];
-    const at = p.bot ? Math.max((g.ts || Date.now()) + BOT_MS, Date.now() + 300, (g.gr || 0) + 400) // botlar düşünür gibi 5 sn bekler
+    const at = p.bot ? Math.max((g.ts || Date.now()) + CF().bd * 1000, Date.now() + 300, (g.gr || 0) + 400) // botlar düşünür gibi 5 sn bekler
       : p.away || p.off ? Math.max(Date.now() + 900, (g.gr || 0) + 400) : (g.ts || Date.now()) + CF().tl * 1000 + 300;
     await this.ctx.storage.setAlarm(at);
   }
@@ -210,6 +209,10 @@ export class Room extends DurableObject {
       await this.commit(g.t == k && g.ph == "play"); this.voiceList(); return;
     }
     if (i < 0) fail("İzleyicisin, oyuna katılmak için \"Oyuna otur\"a bas.");
+    if (m.a == "bd") { // botların düşünme süresi: oda sahibi oyun sırasında da değiştirebilir
+      if (i != 0) fail("Bu ayarı oda sahibi değiştirir.");
+      g.cfg = Object.assign({}, g.cfg, { bd: [1, 3, 5, 8].includes(+m.v) ? +m.v : 5 }); return this.commit(false);
+    }
     if (m.a == "ui") { // masadaki yardımcı düğmeler: oda sahibi her an açıp kapatabilir, herkes için geçerli
       if (i != 0) fail("Bu ayarı oda sahibi değiştirir.");
       if (!UI_KEYS.includes(m.k)) fail("Bilinmeyen ayar.");
@@ -221,6 +224,7 @@ export class Room extends DurableObject {
       for (const k of ["isl", "per10", "sol10", "lim2", "okal"]) out[k] = c[k] ? 1 : 0;
       for (const k of UI_KEYS) if ((g.cfg || {})[k] !== undefined) out[k] = g.cfg[k];
       out.tl = [20, 30, 45, 60].includes(+c.tl) ? +c.tl : 30;
+      out.bd = [1, 3, 5, 8].includes(+c.bd) ? +c.bd : 5; // botların düşünme süresi (sn)
       g.cfg = out; return this.commit(false);
     }
     if (m.a == "winv" || m.a == "winx") { // bekleme odası: davet edilen arkadaşlar listesi
