@@ -390,15 +390,15 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 /* Yeni masa düzeni: yeşil masa, ortada her oyuncunun per bölümü, sağda gösterge ve deste */
 .felt{border-radius:40px}
 .felt::before{border-radius:30px;background:radial-gradient(ellipse at 50% 45%,#2f9a50,#22803f 55%,#196430);box-shadow:inset 0 8px 26px #0006,inset 0 0 0 2px #0e4a22}
-.brd{left:103px;top:56px;width:824px;height:250px;border-radius:12px;background:#14244f;box-shadow:inset 0 0 0 1px #ffffff26,0 4px 12px #0006;z-index:2}
+.brd{left:103px;top:56px;width:824px;height:278px;border-radius:12px;background:#14244f;box-shadow:inset 0 0 0 1px #ffffff26,0 4px 12px #0006;z-index:2}
 .zn{z-index:2;border:0 solid #ffffff1f;pointer-events:none}
-.zn.zl{left:103px;top:56px;width:224px;height:250px;border-right-width:1px}.zn.zt{left:327px;top:56px;width:376px;height:125px;border-bottom-width:1px}
-.zn.zb{left:327px;top:181px;width:376px;height:125px}.zn.zr{left:703px;top:56px;width:224px;height:250px;border-left-width:1px}
+.zn.zl{left:103px;top:56px;width:224px;height:278px;border-right-width:1px}.zn.zt{left:327px;top:56px;width:376px;height:139px;border-bottom-width:1px}
+.zn.zb{left:327px;top:195px;width:376px;height:139px}.zn.zr{left:703px;top:56px;width:224px;height:278px;border-left-width:1px}
 .zn b{position:absolute;left:9px;top:5px;font:800 9px/1 'Baloo 2',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#aab6d8}
 .zn em{position:absolute;inset:0;display:grid;place-items:center;font:700 11px/1 'Baloo 2',sans-serif;font-style:normal;color:#7f8db5}
 .zn.cur b{color:#7dff9d}
 .pr.zp{justify-content:flex-start;gap:4px 8px}html.pm .pr.zp .per{background:none;padding:1px}
-.pcol{left:939px;top:56px;width:62px;height:250px;border-radius:12px;background:#14244f;box-shadow:inset 0 0 0 1px #ffffff26,0 4px 12px #0006;z-index:2}
+.pcol{left:939px;top:56px;width:62px;height:278px;border-radius:12px;background:#14244f;box-shadow:inset 0 0 0 1px #ffffff26,0 4px 12px #0006;z-index:2}
 .gst{left:947px;top:110px}html.pm .gst .t{width:44px;height:58px}.gst small{color:#c9d3f0;font-size:10px}
 html.pm .stg .deck{left:948px;top:190px;width:44px;height:56px}
 .dc{width:36px;height:48px}html.pm .dc .t{width:36px;height:48px;font-size:22px}html.pm .dc .t::after{width:5px!important;height:5px!important;margin-top:2px!important}
@@ -678,11 +678,10 @@ function drawT(){
   <div class="inf"><b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''} · Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b> ${okT}${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
   <button class="ic${vs?' von':''}" data-a="vc" style="left:925px" aria-label="Sesli sohbet">${MIC(!!vs,vs&&vm)}${vcl.length?'<b class="vn">'+vcl.length+'</b>':''}</button><button class="ic" data-a="chat" style="left:958px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:991px" aria-label="Ses">${SPK(mu)}</button><button class="ic${ss?' von':''}" data-a="ss" style="left:1024px" aria-label="Skor tabelası">${CUP}</button><button class="ic" data-a="menu" style="left:1057px" aria-label="Ayarlar">${GEAR}</button>
   <div class="brd"></div>
-  ${zn(L>1?lf:null,'zl',109,72,212,228)}${zn(L>2?tp:null,'zt',333,72,364,104)}${zn(i,'zb',333,197,364,104)}${zn(L>3?rt:null,'zr',709,72,212,228)}
+  ${zn(L>1?lf:null,'zl',109,72,212,256)}${zn(L>2?tp:null,'zt',333,72,364,118)}${zn(i,'zb',333,211,364,118)}${zn(L>3?rt:null,'zr',709,72,212,256)}
   ${L>2?opT(tp,'tp','left:550px;top:10px;transform:translateX(-50%)'):''}
   ${L>1?opT(lf,'vl','left:30px;top:150px;transform:translate(-50%,-50%) rotate(-90deg)'):''}
   ${L>3?opT(rt,'vr','left:1070px;top:150px;transform:translate(-50%,-50%) rotate(90deg)'):''}
-  ${opT(i,'mb','left:515px;top:312px;transform:translateX(-50%)').replace(`<span>${g.p[i].name}</span>`,m>=0?'<span>Sen</span>':`<span>${g.p[i].name}</span>`)}
   ${avT(i,56,442,52,1)}${npT(i,'bm','left:56px;top:474px;transform:translateX(-50%)')}${my?'<div class="yt">Sıra sende</div>':''}
   ${L>2?dsT(tp,447,4):''}${L>3?dsT(rt,1016,64):''}${L>1?dsT(lf,48,240,can&&!lkd(lf)):''}
   <div class="pcol"></div>
