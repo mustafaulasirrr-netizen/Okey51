@@ -743,7 +743,29 @@ function histTable(){const H=g.hist||[],L=g.p.length,live=g.ph=='play'&&g.pen;
  return tabs+`<p class="rl"><b>${g.p[k].name}</b> · toplam <b>${g.tot[k]??0}</b> · ${wins} el bitirdi${dr?' · '+dr+' el berabere':''}</p><table class="sb hs"><tr><th>El<small>değer</small></th><th>Durum</th><th>Elde kalan</th><th>El cezası</th><th>Ek ceza</th><th>El toplamı</th><th>Genel</th></tr>${rows}${cur}</table><p class="rl">El cezası: açan için elde kalan × değer/100, açmayan için elin değeri, bitiren için eksi. Ek ceza: işlek taş, perine işlenen taş, perinden alınan okey, soldan alıp açma.</p>`}
 function nightHtml(){const H=g.hist||[],o=g.p.map((_,k)=>k).sort((a,b)=>g.tot[a]-g.tot[b]),wins=g.p.map((_,k)=>H.filter(x=>x.w==k).length),pen=g.p.map((_,k)=>H.reduce((s,x)=>s+Math.max(0,x.rows[k]),0));
  let mx={v:0};H.forEach(x=>x.rows.forEach((v,k)=>{if(v>mx.v)mx={v,k,n:x.n}}));const pm=Math.max(...pen);
- return `<div class="bx ng"><h2>Oyunun özeti</h2><ol>${o.map((k,r)=>`<li>${r==0?'🏆 ':''}<b>${g.p[k].name}</b>: ${g.tot[k]} puan, ${wins[k]} el bitirdi</li>`).join('')}</ol>${mx.v>0?`<p>En ağır tek ceza: <b>${g.p[mx.k].name}</b>, ${mx.n}. elde ${mx.v} puan</p>`:''}${pm>0?`<p>En çok ceza yiyen: <b>${g.p[pen.indexOf(pm)].name}</b>, toplam ${pm} puan</p>`:''}${histTable()}${mi()<0&&frS().length?`<p>İzliyorsun. Masaya oturmak için:</p>`+frS().map(k=>`<button class="b" data-a="sit" data-k="${k}">${g.p[k].name} yerine otur</button>`).join(' ')+'<br>':''}<button class="b big" data-a="again">Rövanş (aynı kişilerle)</button> <button class="b g" data-a="new">Yeni oyun (bekleme odası)</button></div>${statsHtml()}`}
+ return `<div class="bx ng"><h2>Oyunun özeti</h2><ol>${o.map((k,r)=>`<li>${r==0?'🏆 ':''}<b>${g.p[k].name}</b>: ${g.tot[k]} puan, ${wins[k]} el bitirdi</li>`).join('')}</ol>${mx.v>0?`<p>En ağır tek ceza: <b>${g.p[mx.k].name}</b>, ${mx.n}. elde ${mx.v} puan</p>`:''}${pm>0?`<p>En çok ceza yiyen: <b>${g.p[pen.indexOf(pm)].name}</b>, toplam ${pm} puan</p>`:''}${histTable()}${mi()<0&&frS().length?`<p>İzliyorsun. Masaya oturmak için:</p>`+frS().map(k=>`<button class="b" data-a="sit" data-k="${k}">${g.p[k].name} yerine otur</button>`).join(' ')+'<br>':''}<button class="b big" data-a="again">Rövanş (aynı kişilerle)</button> <button class="b g" data-a="new">Yeni oyun (bekleme odası)</button> <button class="b g" data-a="shc">📤 Özeti paylaş</button></div>${statsHtml()}`}
+/* Oyun sonu paylaşım kartı: sıralama ve öne çıkanlar 1080×1350 resim olarak (WhatsApp'a atılabilir) */
+async function shareCard(){try{await document.fonts.load("800 40px 'Baloo 2'")}catch(e){}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=(w,z)=>`${w} ${z}px 'Baloo 2',sans-serif`;
+ const bg=x.createRadialGradient(W/2,H*.4,80,W/2,H*.4,H*.8);bg.addColorStop(0,'#8e2b31');bg.addColorStop(.6,'#5c141b');bg.addColorStop(1,'#2a070b');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const rr=(X,Y,w,h,r,f)=>{x.beginPath();x.roundRect(X,Y,w,h,r);x.fillStyle=f;x.fill()};
+ rr(70,70,92,110,16,'#fbf7ea');x.fillStyle='#cf1f2b';x.font=F(800,62);x.textAlign='center';x.fillText('51',116,148);
+ x.textAlign='left';x.fillStyle='#fff1e0';x.font=F(800,72);x.fillText('51 OKEY',190,150);
+ x.font=F(600,34);x.fillStyle='#f3c9a8';x.fillText('Oda '+window.RM+' · '+new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),74,240);
+ const H_=g.hist||[],o=g.p.map((_,k)=>k).sort((a,b)=>g.tot[a]-g.tot[b]),wins=g.p.map((_,k)=>H_.filter(h=>h.w==k).length);
+ o.forEach((k,r)=>{const Y=300+r*150;rr(70,Y,W-140,126,26,r==0?'#e8b84a33':'#00000040');if(r==0){x.strokeStyle='#e8b84a';x.lineWidth=4;x.beginPath();x.roundRect(70,Y,W-140,126,26);x.stroke()}
+  x.fillStyle=r==0?'#ffd27a':'#f3c9a8';x.font=F(800,64);x.fillText(r==0?'🏆':String(r+1),105,Y+86);
+  x.fillStyle='#fff';x.font=F(800,52);x.fillText(g.p[k].name,215,Y+70);x.font=F(600,28);x.fillStyle='#f3c9a8';x.fillText(wins[k]+' el bitirdi',215,Y+108);
+  x.textAlign='right';x.fillStyle=r==0?'#7dff9d':'#ffd27a';x.font=F(800,60);x.fillText(String(g.tot[k]),W-110,Y+84);x.textAlign='left'});
+ let Y=300+o.length*150+40;x.font=F(700,34);x.fillStyle='#ffe4c4';
+ let mx={v:0};H_.forEach(h=>h.rows.forEach((v,k)=>{if(v>mx.v)mx={v,k,n:h.n}}));
+ const lines=[];if(mx.v>0)lines.push('En ağır ceza: '+g.p[mx.k].name+', '+mx.n+'. elde '+mx.v+' puan');
+ const ns=nightStats();if(ns&&ns.n>1)lines.push('Turnuva gecesi ('+ns.n+' oyun): lider '+ns.P[0].n+', '+ns.P[0].w+' birincilik');
+ lines.push(H_.length+' el oynandı · en az puan kazanır');lines.forEach((t,j)=>x.fillText(t,74,Y+j*54));
+ x.font=F(700,30);x.fillStyle='#f3c9a8';x.textAlign='center';x.fillText(location.host,W/2,H-60);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'51okey-'+window.RM+'.png',{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'51 Okey',text:'51 Okey · Oda '+window.RM});return}}catch(e){if(e&&e.name=='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 /* Odanın kalıcı puan tablosu: bu odada oynanan tüm oyunlar, isme göre */
 /* Turnuva gecesi: bu odada aralarında 4 saatten az olan son oyunlar bir "gece" sayılır;
    gece boyunca kim kaç oyun kazandı, toplam puanı ne (az olan iyi) */
@@ -995,6 +1017,7 @@ function hAct(a,el){
   return draw()}
  return 'x'}
 function act(a,el){if(a&&a[0]=='h'){const r=hAct(a,el);if(r!=='x')return}
+ if(a=='shc'){shareCard();return}
  if(a=='linv'){const f=(U.fr||[]).find(x=>x.c==el.dataset.k);if(f)lInv(f.c,f.n);return}
  if(a=='lunv')return send({a:'winx',c:el.dataset.k});
  if(a=='lforce'){if(confirm('Davet ettiğin arkadaşları beklemeden başlansın mı? Boş yerlere bot oturur.'))send({a:'start',force:1});return}
