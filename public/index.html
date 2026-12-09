@@ -525,7 +525,7 @@ function drawT(){
   if(my&&g.d&&g.o[i]&&CF().okal)sp.push(['okm',okm?'Okey al: açık':'Okey al',okm]);
   if(my&&g.d&&g.dd!=null&&!g.ly)sp.push(['ub','Taşı geri bırak']);
   h+=sp.map((b,k)=>`<button class="sp2${b[2]?' on':''}" data-a="${b[0]}" style="top:${300+k*30}px">${b[1]}</button>`).join('')}
- else h+=`<div class="bt3 c off" style="display:grid;place-items:center">İzliyorsun</div>`;
+ else{h+=`<div class="bt3 c off" style="display:grid;place-items:center">İzliyorsun</div>`;if(frS().length)h+=`<button class="bt3 o" data-a="sitm">Oyuna otur</button>`}
  if(msg)h+=`<div class="tst">${msg}</div>`;
  const now=Date.now(),BP=[[200,248],[790,92],[290,18],[96,92]];
  h+=chMs.filter(x=>now-x.ts<5000&&x.k>=0&&x.k<L).map(x=>{const[bx,by]=BP[(x.k-i+L)%L];return `<div class="bub" style="left:${bx}px;top:${by}px;animation-delay:-${now-x.ts}ms"><b>${g.p[x.k].name}:</b> ${x.t}</div>`}).join('');
@@ -533,6 +533,7 @@ function drawT(){
  let md='';
  if(g.ph=='ara'){md=araHtml();if(g.sm)smh=g.sm.n}
  else if(g.sm&&smh!=g.sm.n)md=smHtml();
+ else if(sitM&&m<0&&frS().length)md=`<h3>Nereye oturmak istersin?</h3>${frS().map(k=>`<button class="sp3" data-a="sit" data-k="${k}">${g.p[k].name}${g.p[k].bot?' (bot)':' (bağlantısı yok)'} yerine otur</button>`).join('')}<button class="sp3" data-a="sitm">Vazgeç</button>`;
  else if(ss)md=`<h3>Skor tabelası</h3>${histTable()}<button class="sp3" data-a="ss">Kapat</button>`;
  else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br>${uiHtml('sp3')}<br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
  if(md)h+=`<div class="shd"></div><div class="mdl">${md}</div>`;
@@ -566,7 +567,7 @@ function histTable(){const H=g.hist||[],L=g.p.length,live=g.ph=='play'&&g.pen;
  return tabs+`<p class="rl"><b>${g.p[k].name}</b> · toplam <b>${g.tot[k]??0}</b> · ${wins} el bitirdi${dr?' · '+dr+' el berabere':''}</p><table class="sb hs"><tr><th>El<small>değer</small></th><th>Durum</th><th>Elde kalan</th><th>El cezası</th><th>Ek ceza</th><th>El toplamı</th><th>Genel</th></tr>${rows}${cur}</table><p class="rl">El cezası: açan için elde kalan × değer/100, açmayan için elin değeri, bitiren için eksi. Ek ceza: işlek taş, perine işlenen taş, perinden alınan okey, soldan alıp açma.</p>`}
 function nightHtml(){const H=g.hist||[],o=g.p.map((_,k)=>k).sort((a,b)=>g.tot[a]-g.tot[b]),wins=g.p.map((_,k)=>H.filter(x=>x.w==k).length),pen=g.p.map((_,k)=>H.reduce((s,x)=>s+Math.max(0,x.rows[k]),0));
  let mx={v:0};H.forEach(x=>x.rows.forEach((v,k)=>{if(v>mx.v)mx={v,k,n:x.n}}));const pm=Math.max(...pen);
- return `<div class="bx ng"><h2>Gecenin özeti</h2><ol>${o.map((k,r)=>`<li>${r==0?'🏆 ':''}<b>${g.p[k].name}</b>: ${g.tot[k]} puan, ${wins[k]} el bitirdi</li>`).join('')}</ol>${mx.v>0?`<p>En ağır tek ceza: <b>${g.p[mx.k].name}</b>, ${mx.n}. elde ${mx.v} puan</p>`:''}${pm>0?`<p>En çok ceza yiyen: <b>${g.p[pen.indexOf(pm)].name}</b>, toplam ${pm} puan</p>`:''}${histTable()}<button class="b big" data-a="again">Rövanş (aynı kişilerle)</button> <button class="b g" data-a="new">Yeni oyun (bekleme odası)</button></div>${statsHtml()}`}
+ return `<div class="bx ng"><h2>Gecenin özeti</h2><ol>${o.map((k,r)=>`<li>${r==0?'🏆 ':''}<b>${g.p[k].name}</b>: ${g.tot[k]} puan, ${wins[k]} el bitirdi</li>`).join('')}</ol>${mx.v>0?`<p>En ağır tek ceza: <b>${g.p[mx.k].name}</b>, ${mx.n}. elde ${mx.v} puan</p>`:''}${pm>0?`<p>En çok ceza yiyen: <b>${g.p[pen.indexOf(pm)].name}</b>, toplam ${pm} puan</p>`:''}${histTable()}${mi()<0&&frS().length?`<p>İzliyorsun. Masaya oturmak için:</p>`+frS().map(k=>`<button class="b" data-a="sit" data-k="${k}">${g.p[k].name} yerine otur</button>`).join(' ')+'<br>':''}<button class="b big" data-a="again">Rövanş (aynı kişilerle)</button> <button class="b g" data-a="new">Yeni oyun (bekleme odası)</button></div>${statsHtml()}`}
 /* Odanın kalıcı puan tablosu: bu odada oynanan tüm oyunlar, isme göre */
 function statsHtml(){const st=g&&g.st;if(!st||!st.games||!st.games.length)return '';
  const P=Object.values(st.p).sort((a,b)=>b.w-a.w||a.t/a.g-b.t/b.g);
@@ -622,7 +623,11 @@ function leaveRoom(sure){if(!sure&&g&&g.ph=='play'&&mi()>=0&&!confirm('Oyundan �
 function newRoom(){const nm=(($('#nm')&&$('#nm').value.trim())||(()=>{try{return localStorage.getItem('okn')}catch(e){return ''}})()||'Oyuncu').slice(0,14);try{localStorage.setItem('okn',nm)}catch(e){}
  closeWs();g=null;sel=[];stg=[];chMs=[];msg='';connect(mkCode(),nm)}
 function join(){const nm=(($('#nm')&&$('#nm').value.trim())||'Oyuncu').slice(0,14),rm=((($('#rm')&&$('#rm').value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))||mkCode();try{localStorage.setItem('okn',nm)}catch(e){}connect(rm,nm)};
+/* İzleyici: oyun sürerken gelen kişi önce izler, boş yere (bot ya da bağlantısı kopan oyuncu) kendisi oturur */
+let sitM=0;const frS=()=>g&&g.p?g.p.map((p,k)=>p.fr?k:-1).filter(k=>k>=0):[];
 function act(a,el){if(a=='join')return join();
+ if(a=='sitm'){const f=frS();if(f.length==1&&!sitM)return send({a:'sit',k:f[0]});sitM=!sitM;return draw()}
+ if(a=='sit'){sitM=0;return send({a:'sit',k:+el.dataset.k})}
  if(a=='newroom')return newRoom();
  if(a=='leave')return leaveRoom();
  if(['start','new','again','draw','take','ub'].includes(a)){if(a!='start'&&a!='new'){sel=[];}return send({a})}

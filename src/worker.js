@@ -55,7 +55,8 @@ export class Room extends DurableObject {
   view(s) {
     const g = this.g; if (!g) return null;
     const v = JSON.parse(JSON.stringify(g));
-    v.p = g.p.map((p, k) => ({ name: p.name, bot: p.bot ? 1 : 0, away: p.away || p.off ? 1 : 0, id: k == s ? "me" : "p" + k }));
+    v.p = g.p.map((p, k) => ({ name: p.name, bot: p.bot ? 1 : 0, away: p.away || p.off ? 1 : 0, id: k == s ? "me" : "p" + k,
+      fr: g.ph != "lobby" && (p.bot || !this.online(this.pids[k])) ? 1 : 0 }));
     if (g.h) v.h = g.h.map((h, k) => (k == s ? h : Array(h.length).fill(null)));
     v.pc = g.pile ? g.pile.length : 0; delete v.pile;
     if (g.ph == "lobby" || g.ph == "end") v.st = this.st; // odanın kalıcı puan tablosu (oyun sırasında gönderilmez)
@@ -146,7 +147,7 @@ export class Room extends DurableObject {
   async handle(ws, m) {
     if (m.a == "hello") {
       const pid = String(m.pid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (pid.length < 8) fail("Geçersiz oyuncu.");
-      ws.serializeAttachment({ pid });
+      ws.serializeAttachment({ pid, nm: cleanName(m.name) });
       if (!this.g) this.g = { ph: "lobby", p: [], n: 1, tot: [], cfg: {} };
       const g = this.g; let s = this.pids.indexOf(pid);
       if (s < 0 && g.ph == "lobby") { // aynı isimle başka telefondan/tarayıcıdan gelen: eski kaydının yerine geçer
@@ -159,12 +160,10 @@ export class Room extends DurableObject {
         }
         if (s < 0 && g.p.length < 4) { g.p.push({ name: cleanName(m.name) }); this.pids.push(pid); s = g.p.length - 1; }
       }
-      if (s < 0 && g.ph != "lobby") { // oyun başladıysa geç gelen arkadaş önce aynı isimli boş yere, sonra bota, sonra çıkmış birinin yerine oturur
-        const nm = cleanName(m.name).toLocaleLowerCase("tr"), gone = (k) => !g.p[k].bot && !this.online(this.pids[k]);
-        let b = g.p.findIndex((p, k) => gone(k) && p.name.toLocaleLowerCase("tr") == nm);
-        if (b < 0) b = g.p.findIndex((p) => p.bot);
-        if (b < 0) b = g.p.findIndex((p, k) => gone(k));
-        if (b >= 0) { const old = g.p[b].name; g.p[b] = { name: cleanName(m.name) }; this.pids[b] = pid; s = b; g.last = g.p[b].name + " oyuna katıldı (" + old + " yerine)."; }
+      if (s < 0 && g.ph != "lobby") { // oyun sürüyorsa: kendi yerinden düşen (aynı isim) geri oturur; diğerleri izleyici olarak girer, "Oyuna otur" ile kendisi oturur
+        const nm = cleanName(m.name).toLocaleLowerCase("tr");
+        const b = g.p.findIndex((p, k) => !p.bot && !this.online(this.pids[k]) && p.name.toLocaleLowerCase("tr") == nm);
+        if (b >= 0) { this.pids[b] = pid; s = b; }
       }
       if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü."; }
       await this.commit(false); this.voiceList(); return;
@@ -177,7 +176,17 @@ export class Room extends DurableObject {
       this.chat.push({ id: Date.now() + "-" + rnd(1e6), k: i, t, ts: Date.now() }); this.chat = this.chat.slice(-8);
       await this.ctx.storage.put("chat", this.chat); this.sendAll(false); return;
     }
-    if (i < 0) fail("İzleyicisin, oyuna katılamazsın.");
+    if (m.a == "sit") { // izleyici boş yere (bot ya da bağlantısı kopmuş oyuncunun yeri) kendisi oturur
+      if (i >= 0) fail("Zaten masadasın.");
+      if (g.ph == "lobby") fail("Oyun başlamadı, odaya yeniden gir.");
+      const k = m.k, p = g.p[k];
+      if (!Number.isInteger(k) || !p) fail("Geçersiz yer.");
+      if (!p.bot && this.online(this.pids[k])) fail("Bu yer dolu.");
+      const at = ws.deserializeAttachment() || {}, nm = cleanName(at.nm), old = p.name;
+      g.p[k] = { name: nm }; this.pids[k] = at.pid; g.last = nm + " oyuna katıldı (" + old + " yerine).";
+      await this.commit(g.t == k && g.ph == "play"); this.voiceList(); return;
+    }
+    if (i < 0) fail("İzleyicisin, oyuna katılmak için \"Oyuna otur\"a bas.");
     if (m.a == "vjoin" || m.a == "vleave" || m.a == "vmute") {
       const at = ws.deserializeAttachment() || {};
       ws.serializeAttachment(Object.assign({}, at, m.a == "vmute" ? { m: m.m ? 1 : 0 } : { v: m.a == "vjoin" ? 1 : 0, m: 0 }));

@@ -145,3 +145,21 @@ test("yeni elde karıştırma animasyonu bitene kadar süre işlemez, bot da bek
   room.g.t = 1; await room.schedule();
   assert.ok(alarmAt >= room.g.gr, "bot animasyon bitmeden oynamaz");
 });
+
+test("oyun sürerken gelen izleyici olur, Oyuna otur ile boş yere kendisi oturur", async () => {
+  const { room, connect, send, leave } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali");
+  await send(a, { a: "start" });
+  const c = await connect("pidccccccc01", "Can");
+  assert.deepEqual(seats(room), ["Ali", "Bot 1", "Bot 2", "Bot 3"], "otomatik oturmadı");
+  assert.equal(room.seatOf(c), -1, "izleyici");
+  const v = c.out.findLast((m) => m.g).g;
+  assert.deepEqual(v.p.map((p) => p.fr), [0, 1, 1, 1], "botların yeri boş görünür");
+  assert.match(await send(c, { a: "sit", k: 0 }), /dolu/);
+  assert.equal(await send(c, { a: "sit", k: 2 }), undefined);
+  assert.deepEqual(seats(room), ["Ali", "Bot 1", "Can", "Bot 3"]);
+  assert.equal(room.seatOf(c), 2);
+  await leave(c);
+  const c2 = await connect("pidccccccc02", "Can");
+  assert.equal(room.seatOf(c2), 2, "kendi yerinden düşen aynı isimle geri oturur");
+});
