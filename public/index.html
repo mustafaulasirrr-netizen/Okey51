@@ -153,7 +153,7 @@ html.hm #iab{position:fixed;top:0;left:0;right:0;z-index:70}
 .hjr{display:flex;gap:8px;width:100%}
 .hjr input{flex:1;min-width:0;height:48px;padding:0 12px;border-radius:14px;border:1px solid #a3383f;background:#26080c;color:#fbeee0;font:700 20px 'Baloo 2';letter-spacing:3px;text-transform:uppercase}
 .hjr button{height:48px;padding:0 16px;border-radius:14px;border:0;background:#d9692f;color:#fff;font-size:17px;font-weight:800}
-.hc6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.hc6{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
 .hc6 button{height:92px;border-radius:18px;background:#3a1015;border:1px solid #8a2f37;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700;white-space:nowrap}
 .hbt{height:68px;padding:0 24px;background:#1f1a1c;border-top:1px solid #5a2228;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:center}
 .hbt button{height:52px;border-radius:14px;border:0;background:none;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700}
@@ -178,7 +178,7 @@ html.hm #iab{position:fixed;top:0;left:0;right:0;z-index:70}
  .hbn{height:auto;min-height:56px;padding:8px 8px 8px 14px}.hbn>span{white-space:normal;font-size:15px}
  .hc3{grid-template-columns:1fr 1fr}.hc3 .hcd:nth-child(2){grid-column:1/3;order:3}.hcd{height:132px;padding:14px}.hcd.jn{height:auto;gap:12px}
  .hcd .tt b,.hcd label b{font-size:23px}.hcd.or .tt b{font-size:25px}.hcd .tt small,.hcd label small{font-size:13px}
- .hc6{grid-template-columns:repeat(3,minmax(0,1fr))}.hc6 button{height:80px;font-size:14px}
+ .hc6{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hc6 button{height:80px;font-size:13px;white-space:normal;text-align:center;line-height:1.1;padding:4px}
  .hbt{position:fixed;left:0;right:0;bottom:0;height:68px;padding:0 8px;gap:4px}.hbt button{font-size:13px;flex-direction:column;gap:2px;height:56px}
 }
 /* Profil kodu, arkadaşlar, davet bildirimi */
@@ -904,6 +904,7 @@ const HI={
  mic:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f3c35b" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  book:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f3c35b" stroke-width="2" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg>',
  snd:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f3c35b" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+ rm2:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f3c35b" stroke-width="2" aria-hidden="true"><rect x="3" y="9" width="18" height="10" rx="2"/><path d="M7 9V6M17 9V6M12 9V5"/></svg>',
  home:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>',
  rooms:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="9" width="18" height="10" rx="2"/><path d="M7 9V6M17 9V6"/></svg>',
  send:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',
@@ -927,7 +928,7 @@ ${big('newroom',' or',HI.table,'ODA KUR','Kod oluşur, davet linki hazır')}
 <div class="hcd jn"><label for="rm"><b>ODAYA KATIL</b><small>Arkadaşının kodunu yaz</small></label><div class="hjr"><input id="rm" placeholder="KOD" maxlength="6" autocapitalize="characters" autocomplete="off" value="${inv&&inv!=last?inv:''}"><button data-a="join">GİR</button></div></div>
 ${big('hbot','',HI.bot,'HIZLI OYUN','Hemen başla · 1 kişi + 3 bot')}
 </div>
-<div class="hc6">${sm('hscore',HI.bars,'Skor tablosu')}${sm('hhist',HI.clock,'Geçmiş oyunlar')}${sm('hfr',HI.ppl,'Arkadaşlar'+((U.fr||[]).some(f=>f.on)?'<small class="hon">'+U.fr.filter(f=>f.on).length+' çevrimiçi</small>':''))}${sm('hvoice',HI.mic,'Sesli sohbet')}${sm('hrules',HI.book,'Kurallar')}${sm('hset',HI.snd,'Ses / ayarlar')}</div>
+<div class="hc6">${sm('hscore',HI.bars,'Skor tablosu')}${sm('hhist',HI.clock,'Geçmiş oyunlar')}${sm('hrooms',HI.rm2,'Odalarım')}${sm('hfr',HI.ppl,'Arkadaşlar'+((U.fr||[]).some(f=>f.on)?'<small class="hon">'+U.fr.filter(f=>f.on).length+' çevrimiçi</small>':''))}${sm('hvoice',HI.mic,'Sesli sohbet')}${sm('hrules',HI.book,'Kurallar')}${sm('hset',HI.snd,'Ses / ayarlar')}</div>
 </section>
 </main>
 </div>${mdWrap()}`}
