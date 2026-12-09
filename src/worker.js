@@ -233,7 +233,7 @@ export class Room extends DurableObject {
         if (g.d) fail("Bu tur zaten taş aldın.");
         if (g.lk != null && g.ds[q].at(-1) === g.lk) fail("İşlek atılan taş alınamaz, desteden çek.");
         const t = g.ds[q].pop(); if (t == null) fail("Soldaki oyuncunun atığı yok.");
-        h.push(t); g.d = 1; g.dd = t; g.ly = 0; break;
+        h.push(t); g.d = 1; g.dd = t; g.ly = 0; (g.tk = g.tk || []).push({ k: i, t }); break;
       }
       case "ub":
         if (g.dd == null || g.ly || !h.includes(g.dd)) fail("Taşı geri bırakamazsın.");

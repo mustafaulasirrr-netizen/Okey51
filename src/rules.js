@@ -63,7 +63,7 @@ function deal(deck) { // deck: sınamalar için önceden dizilmiş taşlar (yoks
   g.cats = g.cats || {};
   if (!g.sahte && g.cats[C(g.ind)] === undefined) g.cats[C(g.ind)] = CAT[Object.keys(g.cats).length];
   g.gr = Date.now() + 5000; // karıştırma animasyonu süresince ilk oyuncunun süresi işlemesin
-  g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.ph = "play";
+  g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.tk = []; g.ph = "play";
 }
 // El bitince kısa ara: önce o elin sonucu, sonra toplam tablo gösterilir, ardından yeni el dağıtılır.
 const ARA_SONUC = 3000, ARA_TABLO = 3000;
@@ -286,18 +286,31 @@ function seen() {
 }
 const isIslek = (t) => G.tb.some((p) => okPer(p, t));
 // Kalan elin "potansiyeli": perlere girmeyen taşların birbirine ne kadar yakın olduğu.
-function potential(left, sn) {
+// Bir taştan kaç tane daha gelebilir (iki kopyadan yerde/masada/elde görünmeyenler).
+const live = (c, n, sn, own) => (n < 1 || n > 13 ? 0 : Math.max(0, 2 - (sn.get(c * 13 + n - 1) || 0) - (own.get(c * 13 + n - 1) || 0)));
+function potential(left, sn, own) {
   let p = 0;
   for (let a = 0; a < left.length; a++) for (let b = a + 1; b < left.length; b++) {
     const x = left[a], y = left[b];
     if (J(x) || J(y)) continue;
-    const dn = Math.abs(N(x) - N(y));
-    if (C(x) == C(y) && dn == 1) p += 3;
-    else if (C(x) == C(y) && dn == 2) p += 2;
-    else if (C(x) != C(y) && dn == 0) p += 2;
+    const dn = Math.abs(N(x) - N(y)), lo = Math.min(N(x), N(y)), c = C(x);
+    if (c == C(y) && dn == 1) p += 0.4 + 0.65 * (live(c, lo - 1, sn, own) + live(c, lo + 2, sn, own));
+    else if (c == C(y) && dn == 2) p += 0.3 + 0.8 * live(c, lo + 1, sn, own);
+    else if (c != C(y) && dn == 0) p += 0.4 + 0.45 * [0, 1, 2, 3].filter((k) => k != c && k != C(y)).reduce((s, k) => s + live(k, lo, sn, own), 0);
   }
-  left.forEach((t) => { if (!J(t) && (sn.get(E(t)) || 0) >= 1) p -= 0.5; });
   return p;
+}
+// Savunma: sağdaki oyuncu (atığımızı alabilecek kişi) bu taşı ne kadar işine yarar?
+function danger(i, t) {
+  const g = G, nx = (i + 1) % g.p.length; let d = 0;
+  (g.tk || []).forEach((e) => {
+    if (e.k != nx || J(e.t)) return;
+    const dn = Math.abs(N(e.t) - N(t));
+    if (C(e.t) == C(t) && dn > 0 && dn <= 2) d += 3 - dn;
+    else if (C(e.t) != C(t) && dn == 0) d += 2;
+  });
+  (g.ds[nx] || []).forEach((x) => { if (!J(x) && E(x) == E(t)) d -= 1; else if (!J(x) && C(x) == C(t) && Math.abs(N(x) - N(t)) == 1) d -= 0.5; });
+  return d * (g.o[nx] ? 2 : 1);
 }
 function wantPairs(i) {
   const g = G, o = g.o[i];
@@ -308,7 +321,8 @@ function wantPairs(i) {
 }
 // Atılacak taşı seç (kim oynarsa oynasın: bot, süresi dolan ya da bağlantısı kopan oyuncu).
 function pickDiscard(i) {
-  const g = G, h = g.h[i], o = g.o[i], sn = seen(), pairs = wantPairs(i);
+  const g = G, h = g.h[i], o = g.o[i], sn = seen(), pairs = wantPairs(i), own = new Map();
+  h.forEach((t) => !J(t) && own.set(E(t), (own.get(E(t)) || 0) + 1));
   const cands = [...new Map(h.filter((t) => !J(t) && t !== g.dd).map((t) => [E(t), t])).values()];
   if (!cands.length) return h.find((t) => t !== g.dd) ?? h[0];
   let best = null, bs = -Infinity;
@@ -320,9 +334,10 @@ function pickDiscard(i) {
       sc = ps.prs.length * 40 + ps.S * (o ? 0 : 0.5) - (sn.get(E(t)) ? 0 : 3) - ps.singles.reduce((s, x) => s + (sn.get(E(x)) ? 2 : 0), 0) - (o ? ps.singles.reduce((s, x) => s + N(x), 0) * 0.2 : 0);
     } else {
       const sp = bestSplit(rest, o ? "n" : "v");
-      sc = o ? sp.c * 30 + potential(sp.left, sn) * 4 - sp.left.reduce((s, x) => s + (J(x) ? 0 : N(x)), 0) * 0.4
-        : Math.min(sp.v, g.tS + 2) * 4 + sp.c * 1 + potential(sp.left, sn) * 2 + N(t) * -0.05;
+      sc = o ? sp.c * 30 + potential(sp.left, sn, own) * 4 - sp.left.reduce((s, x) => s + (J(x) ? 0 : N(x)), 0) * 0.4
+        : Math.min(sp.v, g.tS + 2) * 4 + sp.c * 1 + potential(sp.left, sn, own) * 2 + N(t) * -0.05;
     }
+    sc -= danger(i, t) * 2;
     if (CF().isl && isIslek(t)) sc -= 10000; // işlek atmak 500 ceza
     if (sc > bs) { bs = sc; best = t; }
   }
@@ -369,7 +384,7 @@ function shouldTake(i) {
 function botMove(i) {
   const g = G, q = (i + g.p.length - 1) % g.p.length;
   if (!g.d) {
-    if (shouldTake(i)) { g.dd = g.ds[q].pop(); g.h[i].push(g.dd); g.ly = 0; }
+    if (shouldTake(i)) { g.dd = g.ds[q].pop(); g.h[i].push(g.dd); g.ly = 0; (g.tk = g.tk || []).push({ k: i, t: g.dd }); }
     else { if (!g.pile.length) return endDraw(); g.h[i].push(g.pile.pop()); g.dd = null; }
     g.d = 1;
   }
