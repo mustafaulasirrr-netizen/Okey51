@@ -391,6 +391,7 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 .per{position:relative}
 .hnt{position:absolute;left:110px;top:290px;width:580px;z-index:34;display:flex;gap:8px;align-items:center;padding:6px 12px;border-radius:12px;background:#fff6e6f0;color:#4c1b12;font:600 13px/1.25 'Baloo 2',sans-serif;box-shadow:0 4px 14px #0008;pointer-events:none}.hnt span{font-size:20px}.hnt b{color:#a3262c}.hnt.w{opacity:.75;width:auto}
 #rack .t.hg{outline:3px solid #3ddc6c;outline-offset:-1px}#rack .t.hr{outline:3px solid #ff4d4d;outline-offset:-1px;animation:hrp 1s ease-in-out infinite alternate}@keyframes hrp{to{outline-color:#ff4d4d44}}
+.pnr{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px;border-radius:12px;background:#00000033;border:1px solid #ffffff1f}.pnr span{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}.pnr small{font-size:12px;opacity:.85;font-weight:500}.pnr button{flex:none}
 .bub{max-width:300px;padding:5px 12px;border-radius:14px;background:#fff6e6;color:#4c1b12;font:700 15px/1.25 'Baloo 2',sans-serif;box-shadow:0 4px 12px #0009;z-index:35;animation:fo2 5s forwards;pointer-events:none}.bub b{color:#a3262c}
 @keyframes fo2{0%,82%{opacity:1}100%{opacity:0;visibility:hidden}}
 /* Yeni masa düzeni: yeşil masa, ortada her oyuncunun per bölümü, sağda gösterge ve deste */
@@ -865,10 +866,30 @@ let sitM=0;const frS=()=>g&&g.p?g.p.map((p,k)=>p.fr?k:-1).filter(k=>k>=0):[];
    Oda kurunca bekleme masasından arkadaşını çağırırsın; davet ona anında bildirim olarak gider. */
 let phSent=0,U={me:null,fr:[],iv:[]},uws=null,uT=0,uTry=0,uQ=[],pendInv=[],lMd='';
 let pendClaim=(new URLSearchParams(location.search).get('profil')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
+/* ---- Telefon bildirimi: arkadaşın seni masaya çağırınca uygulama kapalıyken de haber gelir ---- */
+let pushSt='',pushChk=0,pendDav=(new URLSearchParams(location.search).get('davet')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+const isPWA=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const pushSup=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b2u=b=>Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4)),c=>c.charCodeAt(0));
+const subJ=x=>{const j=x.toJSON();return {endpoint:j.endpoint,keys:j.keys}};
+async function pushCheck(sync){if(!pushSup()){pushSt=isIOS&&!isPWA?'ios':'ns';return}
+ if(Notification.permission=='denied'){pushSt='den';return}
+ try{const r=await navigator.serviceWorker.ready,x=await r.pushManager.getSubscription();pushSt=x&&Notification.permission=='granted'?'on':'off';if(x&&sync)uSend({a:'psub',s:subJ(x)})}catch(e){pushSt='off'}if(hMd=='FR')uDraw()}
+async function pushToggle(){if(!pushSup()){pushSt=isIOS&&!isPWA?'ios':'ns';return draw()}
+ try{const r=await navigator.serviceWorker.ready,x=await r.pushManager.getSubscription();
+  if(pushSt=='on'&&x){uSend({a:'punsub',e:x.endpoint});await x.unsubscribe();pushSt='off';toast('Bildirimler kapatıldı.');return draw()}
+  if(await Notification.requestPermission()!='granted'){pushSt='den';return draw()}
+  if(!U.vk)return toast('Bağlanıyor, birazdan tekrar dene.');
+  const n=x||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b2u(U.vk)});uSend({a:'psub',s:subJ(n)});pushSt='on';toast('Bildirimler açık: arkadaşın seni çağırınca telefonuna haber gelecek.');draw()}
+ catch(e){toast('Bildirim açılamadı: '+(e.message||e))}}
+function pushHtml(){const st=pushSt;
+ const t=st=='on'?'Açık: arkadaşların seni çağırınca uygulama kapalıyken de haber gelir.':st=='den'?'Tarayıcı ayarlarında bu siteye bildirim izni kapalı. Ayarlardan açabilirsin.':st=='ios'?'iPhone/iPad’de önce Safari’de <b>Paylaş → Ana Ekrana Ekle</b>, sonra oyunu ana ekrandaki simgeden aç; bildirimi oradan açabilirsin.':st=='ns'?'Bu tarayıcı bildirimleri desteklemiyor.':'Kapalı: uygulama kapalıyken davetleri göremezsin.';
+ return `<div class="pnr"><span><b>🔔 Telefon bildirimi</b><small>${t}</small></span>${st=='on'?'<button class="g" data-a="hpush">Kapat</button>':st=='off'||st==''?'<button data-a="hpush">Aç</button>':''}</div>`}
+addEventListener('visibilitychange',()=>{if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'vis',v:document.hidden?0:1}))});
 let pendAdd=(new URLSearchParams(location.search).get('arkadas')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
  const s=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/u');uws=s;
- s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||''}));if(pendClaim)s.send(JSON.stringify({a:'claim',t:pendClaim}));uQ.forEach(x=>s.send(x));uQ=[]};
+ s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||'',v:document.hidden?0:1}));if(pendClaim)s.send(JSON.stringify({a:'claim',t:pendClaim}));uQ.forEach(x=>s.send(x));uQ=[]};
  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err){if(pendClaim){pendClaim='';try{history.replaceState(null,'','/')}catch(x){}}toast(m.err)}if(m.ok)toast(m.ok);
   if(m.tok){hMd=xferHtml(m.tok);draw()}
@@ -876,7 +897,7 @@ function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
    if(c.pid==PID)return toast('Bu profil zaten bu cihazda açık.');
    if(myName()&&!confirm('Bu tarayıcıdaki profilin'+(U.me?' ('+U.me.n+', kod '+U.me.c+')':'')+' yerine '+c.n+' (kod '+c.c+') profili açılsın mı?'))return;
    lsSet('okpid',c.pid);lsSet('okn',c.n);['okfc','okroom','okph'].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});location.replace('/');return}
-  if('me' in m){U={me:m.me,fr:m.fr||[],iv:m.iv||[]};
+  if('me' in m){U={me:m.me,fr:m.fr||[],iv:m.iv||[],vk:m.vk};if(m.me&&!pushChk){pushChk=1;pushCheck(1)}
    if(m.me&&m.me.c!=ls_('okfc','')){lsSet('okfc',m.me.c);if(ws&&ws.readyState==1&&g)ws.send(JSON.stringify({a:'hello',pid:PID,name:myName()||'Oyuncu',fc:m.me.c}))}
    if(m.me&&pendAdd){const c=pendAdd;pendAdd='';if(!window.RM)try{history.replaceState(null,'','/')}catch(x){}if(c!=m.me.c)uSend({a:'add',c});else toast('Bu senin kendi arkadaş linkin. Arkadaşına gönder.')}
    if(m.me&&!m.me.pv&&myPhoto()&&!phSent)phUp();
@@ -916,7 +937,7 @@ function frHtml(){if(!U.me)return `<h3>Arkadaşlar</h3><p>${myName()?'Bağlanıy
  const inL=ref&&g&&g.ph=='lobby'&&mi()>=0,inv=(g&&g.inv)||[];
  return `<h3>Arkadaşlar</h3><p>Senin arkadaş kodun:</p><span class="fcd">${U.me.c}</span> <button class="hb g" data-a="hfsh">Kodumu paylaş</button>
 <label for="fca">Arkadaş ekle</label><div class="frr"><input type="text" id="fca" maxlength="6" placeholder="Arkadaşının kodu" autocapitalize="characters" autocomplete="off"><button class="hb" data-a="hfadd">Ekle</button></div>
-<div class="frl">${U.fr.length?U.fr.map(f=>`<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${!f.on?'çevrimdışı':f.pl?'çevrimiçi · oyunda':'çevrimiçi'} · ${f.c}</small></span>${inL&&g.p.some(p=>p.fc==f.c)?'<span class="ok2">Masada ✓</span>':inL&&inv.some(x=>x.c==f.c)?'<span class="ok2">Davet edildi</span>':f.on?`<button data-a="hfinv" data-k="${f.c}">${inL?'Davet et':'Masaya çağır'}</button>`:''}<button class="g" data-a="hfdel" data-k="${f.c}" aria-label="${f.n} arkadaşını sil">Sil</button></div>`).join(''):'<p>Henüz arkadaşın yok. Kodunu arkadaşına gönder; o ekleyince ikiniz de birbirinizin listesinde görünürsünüz.</p>'}</div>
+${pushHtml()}<div class="frl">${U.fr.length?U.fr.map(f=>`<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${!f.on?'çevrimdışı':f.pl?'çevrimiçi · oyunda':'çevrimiçi'}${f.pn?' · 🔔':''} · ${f.c}</small></span>${inL&&g.p.some(p=>p.fc==f.c)?'<span class="ok2">Masada ✓</span>':inL&&inv.some(x=>x.c==f.c)?'<span class="ok2">Davet edildi</span>':f.on||f.pn?`<button data-a="hfinv" data-k="${f.c}">${inL?'Davet et':'Masaya çağır'}</button>`:''}<button class="g" data-a="hfdel" data-k="${f.c}" aria-label="${f.n} arkadaşını sil">Sil</button></div>`).join(''):'<p>Henüz arkadaşın yok. Kodunu arkadaşına gönder; o ekleyince ikiniz de birbirinizin listesinde görünürsünüz.</p>'}</div>
 <button class="hb g" data-a="hx">Kapat</button>`}
 /* Bekleme masası: oda kurulunca buraya gelinir. Davet edilen arkadaşların hepsi gelince "Oyunu başlat" açılır. */
 function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=>p.fc==c),wait=inv.filter(x=>!here(x.c)),base=i>=0?i:0,pos=['ls0','ls3','ls2','ls1'];let wq=wait.slice();
@@ -930,7 +951,7 @@ function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=
  else go=`<button class="lgo" disabled>${i>0?'Oda sahibi başlatacak':'Oda dolu'}<small>${i>0?(g.p[0]?g.p[0].name:'Oda sahibi')+' başlatınca masaya geçersin':'İzleyici olarak bekliyorsun'}</small></button>`;
  const fr=U.fr||[];
  const frs=!myName()?'':!U.me?'<p>Arkadaş listen yükleniyor…</p>':fr.length?`<div class="frl">${fr.map(f=>{const inR=here(f.c),iv=inv.some(x=>x.c==f.c);
-  return `<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${inR?'masada':iv?'davet edildi':!f.on?'çevrimdışı':f.pl?'çevrimiçi · oyunda':'çevrimiçi'}</small></span>${inR?'<span class="ok2">Masada ✓</span>':i<0?'':iv?`${f.on?`<button class="g" data-a="linv" data-k="${f.c}">Tekrar çağır</button>`:''}<button class="g" data-a="lunv" data-k="${f.c}" aria-label="Daveti iptal et">×</button>`:f.on?`<button data-a="linv" data-k="${f.c}"${L>=4?' disabled':''}>Davet et</button>`:''}</div>`}).join('')}</div>`
+  return `<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${inR?'masada':iv?'davet edildi':!f.on?'çevrimdışı'+(f.pn?' · 🔔 bildirimle çağrılır':''):f.pl?'çevrimiçi · oyunda':'çevrimiçi'}</small></span>${inR?'<span class="ok2">Masada ✓</span>':i<0?'':iv?`${f.on||f.pn?`<button class="g" data-a="linv" data-k="${f.c}">Tekrar çağır</button>`:''}<button class="g" data-a="lunv" data-k="${f.c}" aria-label="Daveti iptal et">×</button>`:f.on||f.pn?`<button data-a="linv" data-k="${f.c}"${L>=4?' disabled':''}>Davet et</button>`:''}</div>`}).join('')}</div>`
   :'<p>Henüz ekli arkadaşın yok. “Arkadaş ekle”ye bas, kodunu paylaş ya da arkadaşının kodunu yaz.</p><p><small>Arkadaş listesi bu tarayıcıdaki profiline bağlı. Arkadaşlarını başka bir tarayıcıda (ör. WhatsApp/Instagram içinden açılan sayfada) eklediysen orada görünür.</small></p>';
  const lm=lMd=='lcfg'?`<h3>Oda ayarları</h3>${cfgHtml()}<button class="hb" data-a="lmx">Kapat</button>`:lMd=='lst'?`${statsHtml()||'<p>Bu odada henüz biten oyun yok.</p>'}<button class="hb" data-a="lmx">Kapat</button>`:'';
  A.innerHTML=`<div class="lw">
@@ -1031,6 +1052,7 @@ function hAct(a,el){
  if(a=='hback')return hGo(el.dataset.k);
  if(a=='hbot')return hGo(mkCode(),'start');
  if(a=='hprac')return hGo(mkCode(),'prac');
+ if(a=='hpush')return pushToggle();
  if(a=='hvoice')return hGo(mkCode(),'voice');
  if(a=='hinv'){if(needName())return;const c=mkCode();hShare(c);return hGo(c)}
  if(a=='hrules'){hMd=`<h3>Kurallar</h3>${rules.replace("<details>","<details open>")}<button class="hb" data-a="hx">Kapat</button>`;return draw()}
@@ -1089,6 +1111,7 @@ const vcTxt=()=>vs?(vm?'🔇 Mikrofon kapalı':'🎤 Mikrofon açık')+' · '+vc
 const urlCode=()=>((new URLSearchParams(location.search).get('oda'))||location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 function NET_INIT(){draw();let n='',r='';try{n=localStorage.getItem('okn')||'';r=localStorage.getItem('okroom')||''}catch(e){}
  const h=urlCode();if(h&&n&&h==r)connect(h,n);
+ if(pendDav&&n){const c=pendDav;pendDav='';try{history.replaceState(null,'','/')}catch(e){}hGo(c)}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&window.RM&&ws&&ws.readyState>1){wsTry=0}if(!document.hidden&&!uws){uTry=0;uConn()}});
 NET_INIT();uConn();

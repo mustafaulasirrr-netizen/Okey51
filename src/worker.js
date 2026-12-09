@@ -327,6 +327,43 @@ const cleanRoom = (r) => String(r || "").toUpperCase().replace(/[^A-Z0-9]/g, "")
 const FC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const RX = ["👏", "😂", "😡", "🔥", "😮", "👍", "🙈", "😭"];
 const INV_MS = 15 * 60 * 1000;
+/* ---- Telefon bildirimi (Web Push: VAPID + RFC 8291 aes128gcm), harici kütüphane yok ---- */
+const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const ub64 = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(s).length + 3) % 4)), (c) => c.charCodeAt(0));
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let k = 0; for (const x of a) { o.set(x, k); k += x.length; } return o; };
+const te = (t) => new TextEncoder().encode(t);
+// Sadece bilinen bildirim servislerine istek atılır
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
+export function pushOk(s) {
+  try {
+    const u = new URL(s.endpoint);
+    return u.protocol == "https:" && PUSH_HOSTS.test(u.hostname) && s.endpoint.length < 1000 && ub64(s.keys.p256dh).length == 65 && ub64(s.keys.auth).length == 16;
+  } catch (e) { return false; }
+}
+async function hkdf(salt, ikm, info, n) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, n * 8));
+}
+export async function pushEncrypt(sub, text) {
+  const ua = ub64(sub.keys.p256dh), auth = ub64(sub.keys.auth);
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const as = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uk = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const sec = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uk }, eph.privateKey, 256));
+  const ikm = await hkdf(auth, sec, cat(te("WebPush: info\0"), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te("Content-Encoding: aes128gcm\0"), 16), nonce = await hkdf(salt, ikm, te("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(te(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([65]), as, ct);
+}
+export async function vapidAuth(vk, endpoint, sub) {
+  const key = await crypto.subtle.importKey("jwk", vk.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const h = b64u(te(JSON.stringify({ typ: "JWT", alg: "ES256" }))), p = b64u(te(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub })));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, te(h + "." + p));
+  return "vapid t=" + h + "." + p + "." + b64u(sig) + ", k=" + vk.pub;
+}
+
 export class Users extends DurableObject {
   async fetch(req) {
     const url = new URL(req.url);
@@ -337,11 +374,35 @@ export class Users extends DurableObject {
       const b = Uint8Array.from(atob(d), (ch) => ch.charCodeAt(0));
       return new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
     }
+    if (url.protocol == "https:") this.org = url.origin;
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ pid: "" });
     return new Response(null, { status: 101, webSocket: client });
+  }
+  async vapid() {
+    if (this.vk) return this.vk;
+    let vk = await this.ctx.storage.get("vapid");
+    if (!vk) {
+      const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+      vk = { jwk: await crypto.subtle.exportKey("jwk", kp.privateKey), pub: b64u(await crypto.subtle.exportKey("raw", kp.publicKey)) };
+      await this.ctx.storage.put("vapid", vk);
+    }
+    return (this.vk = vk);
+  }
+  // Uygulaması ekranda açık değilse arkadaşın telefonuna bildirim gönder
+  async notify(fp, f, data) {
+    if (!(f.ps || []).length || this.socks(fp).some((o) => (o.deserializeAttachment() || {}).v)) return 0;
+    const vk = await this.vapid(), body = JSON.stringify(data), bad = []; let n = 0;
+    for (const s of f.ps) {
+      try {
+        const r = await fetch(s.endpoint, { method: "POST", headers: { authorization: await vapidAuth(vk, s.endpoint, this.org || "https://okey51.workers.dev"), ttl: "900", urgency: "high", "content-encoding": "aes128gcm", "content-type": "application/octet-stream" }, body: await pushEncrypt(s, body) });
+        if (r.status == 404 || r.status == 410) bad.push(s.endpoint); else if (r.ok) n++;
+      } catch (e) {}
+    }
+    if (bad.length) { f.ps = f.ps.filter((s) => !bad.includes(s.endpoint)); await this.ctx.storage.put("p:" + fp, f); }
+    return n;
   }
   socks(pid) { return this.ctx.getWebSockets().filter((o) => o.readyState === 1 && (o.deserializeAttachment() || {}).pid === pid); }
   async prof(pid) { return pid ? (await this.ctx.storage.get("p:" + pid)) || null : null; }
@@ -350,12 +411,12 @@ export class Users extends DurableObject {
     const fr = [];
     for (const c of p.fr || []) {
       const fp = await this.ctx.storage.get("c:" + c); const f = fp && (await this.prof(fp));
-      if (f) { const ss = this.socks(fp), st = f.st || {}; fr.push({ c, n: f.name, on: ss.length ? 1 : 0, pl: ss.some((o) => (o.deserializeAttachment() || {}).r) ? 1 : 0, pv: f.pv || 0, s: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0 } }); }
+      if (f) { const ss = this.socks(fp), st = f.st || {}; fr.push({ c, n: f.name, on: ss.length ? 1 : 0, pl: ss.some((o) => (o.deserializeAttachment() || {}).r) ? 1 : 0, pv: f.pv || 0, pn: (f.ps || []).length ? 1 : 0, s: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0 } }); }
     }
     fr.sort((a, b) => b.on - a.on || a.n.localeCompare(b.n, "tr"));
     const now = Date.now(), iv = (p.iv || []).filter((x) => now - x.ts < INV_MS);
     const st = p.st || {};
-    return { me: { n: p.name, c: p.code, pv: p.pv || 0, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
+    return { vk: (await this.vapid()).pub, me: { n: p.name, c: p.code, pv: p.pv || 0, pn: (p.ps || []).length, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
   }
   async push(pid) { const ss = this.socks(pid); if (!ss.length) return; const msg = JSON.stringify(await this.state(pid)); for (const o of ss) { try { o.send(msg); } catch (e) {} } }
   async pushFriends(p) { for (const c of (p && p.fr) || []) { const fp = await this.ctx.storage.get("c:" + c); if (fp) await this.push(fp); } }
@@ -365,7 +426,7 @@ export class Users extends DurableObject {
       const at = ws.deserializeAttachment() || {};
       if (m.a == "hi") {
         const pid = String(m.pid || "").replace(/[^a-z0-9]/gi, "").slice(0, 40); if (pid.length < 12) fail("Geçersiz kimlik.");
-        ws.serializeAttachment({ pid, r: cleanRoom(m.r) });
+        ws.serializeAttachment({ pid, r: cleanRoom(m.r), v: m.v ? 1 : 0 });
         let p = await this.prof(pid);
         const nm = m.n ? cleanName(m.n) : "";
         if (!p && nm) {
@@ -411,7 +472,7 @@ export class Users extends DurableObject {
         await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
       }
       if (m.a == "rm") { // hangi odada: arkadaşlar "oyunda" görür
-        ws.serializeAttachment({ pid, r: cleanRoom(m.r) }); await this.pushFriends(p); return;
+        ws.serializeAttachment({ ...at, pid, r: cleanRoom(m.r) }); await this.pushFriends(p); return;
       }
       if (m.a == "add") {
         const c = String(m.c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6), fp = await this.ctx.storage.get("c:" + c);
@@ -435,8 +496,20 @@ export class Users extends DurableObject {
         const now = Date.now();
         f.iv = (f.iv || []).filter((x) => now - x.ts < INV_MS && !(x.r == r && x.c == p.code)).concat({ n: p.name, c: p.code, r, ts: now }).slice(-5);
         await this.ctx.storage.put("p:" + fp, f); await this.push(fp);
-        ws.send(JSON.stringify({ ok: f.name + " davet edildi." })); return;
+        const pn = await this.notify(fp, f, { t: "51 Okey", b: p.name + " seni masaya çağırıyor", r });
+        ws.send(JSON.stringify({ ok: f.name + (pn ? " davet edildi, telefonuna bildirim gitti." : " davet edildi.") })); return;
       }
+      if (m.a == "psub") { // bu cihazın bildirim aboneliği
+        const s = m.s || {}; if (!pushOk(s)) fail("Bildirim aboneliği geçersiz.");
+        const e = { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } };
+        p.ps = (p.ps || []).filter((x) => x.endpoint != e.endpoint).concat(e).slice(-4);
+        await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
+      }
+      if (m.a == "punsub") {
+        p.ps = (p.ps || []).filter((x) => x.endpoint != m.e);
+        await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
+      }
+      if (m.a == "vis") { ws.serializeAttachment({ ...at, v: m.v ? 1 : 0 }); return; }
       if (m.a == "ix") { // daveti kapat
         const r = String(m.r || ""); p.iv = (p.iv || []).filter((x) => x.r != r);
         await this.ctx.storage.put("p:" + pid, p); await this.push(pid); return;

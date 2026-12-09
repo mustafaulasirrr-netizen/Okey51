@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeRoom, makeUsers } from "./helpers.mjs";
+const bu = (b) => Buffer.from(b).toString("base64url"), ub = (s) => new Uint8Array(Buffer.from(s, "base64url"));
 
 test("profil oluşur, arkadaş kodla karşılıklı eklenir, çevrimiçi görünür", async () => {
   const { open, send, last, close } = makeUsers();
@@ -10,8 +11,8 @@ test("profil oluşur, arkadaş kodla karşılıklı eklenir, çevrimiçi görün
   assert.match(await send(a, { a: "add", c: ca }), /kendi kodun/);
   assert.match(await send(a, { a: "add", c: "ZZZZZZ" }), /bulunamadı/);
   assert.equal(await send(a, { a: "add", c: cb.toLowerCase() }), undefined);
-  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pl: 0, pv: 0, s: { n: 0, w: 0, pt: 0 } }]);
-  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pl: 0, pv: 0, s: { n: 0, w: 0, pt: 0 } }], "karşı taraf da listede görür");
+  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pl: 0, pv: 0, pn: 0, s: { n: 0, w: 0, pt: 0 } }]);
+  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pl: 0, pv: 0, pn: 0, s: { n: 0, w: 0, pt: 0 } }], "karşı taraf da listede görür");
   await close(b);
   assert.equal(last(a).fr[0].on, 0, "çıkınca çevrimdışı görünür");
   const b2 = await open("pidbbbbbbbbbbbb1", "Veli");
@@ -100,4 +101,53 @@ test("oyun sonuçları profile yazılır, iki kez sayılmaz, arkadaş görür", 
   assert.equal(last(a), undefined, "aynı oyun tekrar sayılmaz"); assert.deepEqual([st.n, st.w, st.pt, st.g.length], [4, 2, 1020, 1]);
   assert.deepEqual(last(b).fr[0].s, { n: 4, w: 2, pt: 1020 });
   await send(a, { a: "imp", st: { n: 50 } }); assert.equal(last(a), undefined, "aktarım bir kez");
+});
+
+test("davet, uygulaması açık olmayan arkadaşın telefonuna şifreli bildirim olarak gider", async () => {
+  const { open, send, last, store } = makeUsers();
+  const a = await open("pidaaaaaaaaaaaa1", "Ali"), b = await open("pidbbbbbbbbbbbb1", "Veli");
+  const cb = last(b).me.c; await send(a, { a: "add", c: cb });
+  const vk = last(a).vk; assert.equal(ub(vk).length, 65, "herkese açık VAPID anahtarı");
+  // Veli'nin telefonundaki tarayıcı aboneliği
+  const kp = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const ua = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey)), auth = crypto.getRandomValues(new Uint8Array(16));
+  assert.match(await send(b, { a: "psub", s: { endpoint: "https://evil.example.com/x", keys: { p256dh: bu(ua), auth: bu(auth) } } }), /geçersiz/);
+  const ep = "https://fcm.googleapis.com/fcm/send/abc";
+  assert.equal(await send(b, { a: "psub", s: { endpoint: ep, keys: { p256dh: bu(ua), auth: bu(auth) } } }), undefined);
+  assert.equal(last(a).fr[0].pn, 1, "arkadaş bildirim açık görünür");
+  const calls = []; const of = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { calls.push({ u, o }); return new Response("", { status: 201 }); };
+  try {
+    await send(b, { a: "vis", v: 1 });
+    await send(a, { a: "inv", c: cb, r: "K7M2Q" });
+    assert.equal(calls.length, 0, "uygulama ekrandayken bildirim gitmez");
+    await send(b, { a: "vis", v: 0 });
+    await send(a, { a: "inv", c: cb, r: "K7M2Q" });
+    assert.equal(calls.length, 1); assert.match(a.out.find((m) => m.ok).ok, /bildirim/);
+    const { u, o } = calls[0];
+    assert.equal(u, ep); assert.equal(o.headers["content-encoding"], "aes128gcm");
+    // VAPID imzası doğru mu
+    const [, t, k] = o.headers.authorization.match(/^vapid t=([^,]+), k=(.+)$/);
+    assert.equal(k, vk);
+    const [h, p, sig] = t.split("."), pk = await crypto.subtle.importKey("raw", ub(vk), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    assert.ok(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pk, ub(sig), new TextEncoder().encode(h + "." + p)));
+    assert.equal(JSON.parse(new TextDecoder().decode(ub(p))).aud, "https://fcm.googleapis.com");
+    // Telefon tarafı gibi çöz (RFC 8291)
+    const body = new Uint8Array(o.body), salt = body.slice(0, 16), as = body.slice(21, 86), ct = body.slice(86);
+    assert.equal(body[20], 65);
+    const asK = await crypto.subtle.importKey("raw", as, { name: "ECDH", namedCurve: "P-256" }, false, []);
+    const sec = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: asK }, kp.privateKey, 256));
+    const hk = async (s, i, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: s, info }, await crypto.subtle.importKey("raw", i, "HKDF", false, ["deriveBits"]), n * 8));
+    const te = (x) => new TextEncoder().encode(x);
+    const ikm = await hk(auth, sec, new Uint8Array([...te("WebPush: info\0"), ...ua, ...as]), 32);
+    const cek = await hk(salt, ikm, te("Content-Encoding: aes128gcm\0"), 16), nonce = await hk(salt, ikm, te("Content-Encoding: nonce\0"), 12);
+    const pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce }, await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["decrypt"]), ct));
+    assert.equal(pt.at(-1), 2);
+    assert.deepEqual(JSON.parse(new TextDecoder().decode(pt.slice(0, -1))), { t: "51 Okey", b: "Ali seni masaya çağırıyor", r: "K7M2Q" });
+    // Abonelik bitmişse (410) silinir
+    globalThis.fetch = async () => new Response("", { status: 410 });
+    await send(a, { a: "inv", c: cb, r: "K7M2Q" });
+    const bp = store[Object.keys(store).find((x) => x.startsWith("p:") && store[x].name == "Veli")];
+    assert.deepEqual(bp.ps, []);
+  } finally { globalThis.fetch = of; }
 });
