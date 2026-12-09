@@ -157,7 +157,11 @@ html.pm #app{position:fixed;inset:0;overflow:hidden}
 html.pm .stg .t{border:0;border-radius:6px;background:linear-gradient(#fffaf0,#eee2c8);box-shadow:0 3px 0 #c8b68a,0 4px 6px #0007;font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:800;padding:0;margin:0;line-height:1;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;outline:0}
 html.pm .stg .c0{color:#cf1f2b}html.pm .stg .c1{color:#1f62b8}html.pm .stg .c2{color:#1a1a1a}html.pm .stg .c3{color:#e08a0c}
 html.pm .stg .t:not(.c4):not(.m)::after{content:'';display:block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:3px auto 0}
-html.pm .stg .t.sh::after{display:none}
+.t.sh::after,html.pm .stg .t.sh::after{display:none!important}
+/* Sahte okey: altın sarısı taş, ortada sadece yıldız */
+.t.sh,html.pm .stg .t.sh,html.pm .pr .t.sh{background:linear-gradient(#fff4c4,#f3d77a)!important}
+.t.sh .sk,html.pm .stg .t.sh .sk{color:#b36a00!important;line-height:1}
+html.pm .rk .t.sh .sk{font-size:44px}.gst .t.sh .sk,.dc .t.sh .sk,.dz .t.sh .sk{font-size:30px}html.pm .pr .t.sh .sk{font-size:calc(var(--tw)*.9)}
 .rk{left:108px;top:290px;width:806px;height:200px;padding:8px 14px 0;border-radius:10px 10px 6px 6px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:82px 82px;row-gap:16px;column-gap:6px;
  background:linear-gradient(#0000 0 90px,#c47e40 90px 95px,#8d4c20 95px 106px,#0000 106px 188px,#c47e40 188px 193px,#8d4c20 193px),repeating-linear-gradient(90deg,#00000000 0 23px,#00000014 23px 25px),linear-gradient(90deg,#4a220f,#64311a 50%,#4a220f);
  box-shadow:inset 0 0 0 2px #7a4021,0 8px 0 #2e1408,0 14px 22px #000b;z-index:6}
@@ -272,7 +276,7 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 <script>
 const $=s=>document.querySelector(s),K=t=>t%53,E=t=>{const k=K(t);return k==52&&g&&g.ok>=0?g.ok:k},J=t=>g&&g.ok>=0?K(t)==g.ok:K(t)==52,C=t=>J(t)?4:(E(t)/13|0),N=t=>J(t)?0:E(t)%13+1;
 let g=null,me=null,ref=null,sel=[],stg=[],ord=[],msg='';
-const tb=(t,x='')=>`<button class="t c${C(t)} ${x}${K(t)==52&&!J(t)?' sh':''}" data-t="${t}">${J(t)?'&nbsp;':K(t)==52?'<span class="cr">♔</span><span class="sk">◎</span><small>'+N(t)+'</small>':N(t)}</button>`;
+const tb=(t,x='')=>`<button class="t c${C(t)} ${x}${K(t)==52&&!J(t)?' sh':''}" data-t="${t}">${J(t)?'&nbsp;':K(t)==52?'<span class="sk">★</span>':N(t)}</button>`;
 const mi=()=>g?g.p.findIndex(p=>p.id==me):-1;
 const fm=v=>{const m=Math.floor(v+1e-9),y=Math.round((v-m)*3);return m+(y?' yan '+y:'')};
 const nS=()=>fm(Math.floor(g.tS*3+1e-9)/3+1/3),nP=()=>Math.floor(g.tP)+1;
