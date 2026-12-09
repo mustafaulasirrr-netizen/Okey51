@@ -197,16 +197,16 @@ html.hm #iab{position:fixed;top:0;left:0;right:0;z-index:70}
 /* Bekleme masası: oda kurunca açılan sayfa */
 html.lb,html.lb body{height:100%;overflow:hidden}
 html.lb body{margin:0;padding:0;max-width:none;background:#2a070b;font-family:'Baloo 2',system-ui,sans-serif}
-html.lb #app{position:fixed;inset:0;overflow:auto}
-.lw{min-height:100%;color:#fbeee0;font-family:'Baloo 2',system-ui,sans-serif;background:radial-gradient(ellipse at 40% 40%,#7a1e28 0%,#4a0f16 55%,#2a070b 100%);display:flex;flex-direction:column;padding:12px 16px 16px;box-sizing:border-box;gap:12px}
+html.lb #app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 40% 40%,#7a1e28 0%,#4a0f16 55%,#2a070b 100%)}
+.lw{position:absolute;left:50%;top:50%;width:var(--lww,1180px);height:var(--lwh,560px);transform:translate(-50%,-50%) scale(var(--ls,1));overflow:hidden;color:#fbeee0;font-family:'Baloo 2',system-ui,sans-serif;background:radial-gradient(ellipse at 40% 40%,#7a1e28 0%,#4a0f16 55%,#2a070b 100%);display:flex;flex-direction:column;padding:12px 16px 16px;box-sizing:border-box;gap:12px}
 .lw *{box-sizing:border-box}.lw button{font-family:inherit;cursor:pointer}
 .lh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lh .lbk{height:42px;padding:0 14px;border-radius:12px;border:1px solid #a3383f;background:#5c141c;color:#fbeee0;font-weight:800;font-size:15px}
 .lh .lrc{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:800;min-width:0}.lh .lrc b{color:#f3c35b;letter-spacing:2px}
 .lh .lrc button{height:36px;padding:0 12px;border-radius:10px;border:0;background:#d9692f;color:#fff;font-weight:800;font-size:14px}
 .lh .lpc{padding:6px 12px;border-radius:999px;background:#0004;border:1px solid #f3c35b66;font-weight:700;font-size:15px}
-.lm{flex:1;display:flex;gap:16px;align-items:stretch}
-.lt{flex:1.3;min-height:320px;display:grid;grid-template-columns:1fr 1.6fr 1fr;grid-template-rows:1fr 1.3fr 1fr;grid-template-areas:'. s2 .' 's1 tb s3' '. s0 .';gap:8px;align-items:center;justify-items:center}
+.lm{flex:1;min-height:0;display:flex;gap:16px;align-items:stretch}
+.lt{flex:1.3;min-height:0;display:grid;grid-template-columns:1fr 1.6fr 1fr;grid-template-rows:1fr 1.3fr 1fr;grid-template-areas:'. s2 .' 's1 tb s3' '. s0 .';gap:8px;align-items:center;justify-items:center}
 .ltb{grid-area:tb;width:100%;height:100%;min-height:130px;border-radius:40%/50%;background:radial-gradient(ellipse at center,#3f9a52,#1f6a34 70%);border:10px solid #8a5a2b;box-shadow:0 0 0 4px #4a2a12,inset 0 0 40px #0007;display:grid;place-items:center;text-align:center;color:#fff;font-weight:700;font-size:15px;padding:10px}
 .ltb b{display:block;font-size:30px;letter-spacing:3px;color:#ffe9a8}
 .lst{width:100%;max-width:190px;min-height:96px;border-radius:18px;background:#3a1015;border:1px solid #8a2f37;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;line-height:1.15}
@@ -217,7 +217,8 @@ html.lb #app{position:fixed;inset:0;overflow:auto}
 .lst.em{background:#0002;border:2px dashed #fbeee055}.lst.em .av2{background:#0003;border:2px dashed #fbeee077;color:#fbeee0}
 .lst.wt{border:2px dashed #f3c35b}.lst.wt .av2{background:#0003;color:#f3c35b;border-color:#f3c35b;animation:pl 1.2s infinite}
 .ls0{grid-area:s0}.ls1{grid-area:s1}.ls2{grid-area:s2}.ls3{grid-area:s3}
-.lp{flex:1;max-width:440px;display:flex;flex-direction:column;gap:10px}
+.lp{flex:1;max-width:440px;min-height:0;display:flex;flex-direction:column;gap:10px}
+.lbx{flex:1;min-height:0;overflow:auto}.lgo,.lfx,.lrw{flex:none}
 .lgo{min-height:74px;border-radius:20px;border:0;background:linear-gradient(135deg,#e47a3a,#c4521f);box-shadow:0 6px 0 #8f3514;color:#fff;font-size:26px;font-weight:800;line-height:1.05;padding:8px 14px}
 .lgo small{display:block;font-size:14px;font-weight:600;color:#fff}.lgo:disabled{background:#5c141c;box-shadow:0 6px 0 #2a070b;color:#e8b9a8;cursor:default}.lgo:disabled small{color:#e8b9a8}
 .lfx{align-self:center;background:none;border:0;color:#e8b9a8;text-decoration:underline;font-size:14px}
@@ -225,9 +226,14 @@ html.lb #app{position:fixed;inset:0;overflow:auto}
 .lbx h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;align-items:center}.lbx h3 button{height:32px;padding:0 10px;border-radius:9px;border:1px solid #a3383f;background:#5c141c;color:#fbeee0;font-size:13px;font-weight:700}
 .lbx p{margin:4px 0;font-size:14px;color:#e8b9a8}
 .lrw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lrw button{min-height:52px;border-radius:14px;border:1px solid #a3383f;background:#5c141c;color:#fbeee0;font-weight:700;font-size:14px;line-height:1.1;padding:4px}.lrw button.on{background:#2f8a4c;border-color:#7fe0a0}
-.lw .er{margin:0}
+.lw .er{margin:0}.lh .lrc i{font-style:normal}.lrw{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .hmd .b{font-family:'Baloo 2',sans-serif}.hmd .b.off{opacity:.75}.hmd .bx{background:none;padding:0}.hmd .ng h2{font-size:20px;margin:6px 0}
-@media (max-width:760px),(max-aspect-ratio:1/1){.lw{padding:10px}.lh .lrc{order:3;flex-basis:100%;font-size:18px}.lh .lpc{margin-left:auto}.lm{flex-direction:column}.lp{max-width:none}.lt{min-height:300px;flex:none}.lst{min-height:84px}.lst .av2{width:38px;height:38px;font-size:18px}}
+@media (max-aspect-ratio:1/1){.lw{padding:10px;gap:8px}.lh{flex-wrap:nowrap;gap:6px}.lh .lbk{padding:0 10px}.lh .lbk span,.lh .lrc i{display:none}.lh .lrc{font-size:18px;gap:6px}.lh .lpc{font-size:13px;padding:5px 8px;white-space:nowrap}
+ .lm{flex-direction:column;gap:8px}.lt{flex:none;height:290px;grid-template-rows:1fr 1.2fr 1fr;gap:6px}.lp{max-width:none;flex:1;gap:8px}
+ .lst{min-height:0;height:100%;max-height:92px;padding:4px;gap:2px}.lst .av2{width:34px;height:34px;font-size:17px;border-width:2px}.lst b{font-size:15px}.lst small{font-size:11px}
+ .ltb{border-width:7px;font-size:13px;padding:6px}.ltb b{font-size:24px}
+ .lgo{min-height:60px;font-size:22px}.lfx{margin-top:-4px}.lbx{padding:10px}.lbx h3{font-size:17px}.frw{padding:6px 8px}
+ .lrw{grid-template-columns:repeat(4,1fr);gap:6px}.lrw button{min-height:48px;font-size:12px;border-radius:12px}}
 /* oyun masası */
 html.pm,html.pm body{height:100%;overflow:hidden}
 html.pm body{margin:0;padding:0;max-width:none;background:radial-gradient(ellipse at 50% 42%,#8e2b31,#5c141b 58%,#360a10);font-family:'Baloo 2','Trebuchet MS',sans-serif}
@@ -818,14 +824,18 @@ function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=
   :'<p>Henüz ekli arkadaşın yok. “Arkadaş ekle”ye bas, kodunu paylaş ya da arkadaşının kodunu yaz.</p>';
  const lm=lMd=='lcfg'?`<h3>Oda ayarları</h3>${cfgHtml()}<button class="hb" data-a="lmx">Kapat</button>`:lMd=='lst'?`${statsHtml()||'<p>Bu odada henüz biten oyun yok.</p>'}<button class="hb" data-a="lmx">Kapat</button>`:'';
  A.innerHTML=`<div class="lw">
-<header class="lh"><button class="lbk" data-a="leave">← Ana sayfa</button><div class="lrc">Oda <b>${window.RM}</b><button data-a="inv">Linki paylaş</button></div><span class="lpc">${L}/4 oyuncu</span></header>
+<header class="lh"><button class="lbk" data-a="leave" aria-label="Ana sayfaya dön">←<span> Ana sayfa</span></button><div class="lrc">Oda <b>${window.RM}</b><button data-a="inv"><i>Linki </i>Paylaş</button></div><span class="lpc">${L}/4 oyuncu</span></header>
 ${msg?`<p class="er">${msg}</p>`:''}
 <main class="lm">
 <section class="lt" aria-label="Masa">${[0,1,2,3].map(seat).join('')}<div class="ltb"><span>51 OKEY<b>${window.RM}</b>${wait.length?wait.length+' davetli bekleniyor':L<4?'Arkadaşlarını çağır':'Masa hazır'}</span></div></section>
 <aside class="lp">${go}
 <div class="lbx"><h3>Arkadaşlarını davet et <button data-a="hfr">+ Arkadaş ekle</button></h3>${frs}</div>
 <div class="lrw"><button class="${vs?'on':''}" data-a="vc">${vs?(vm?'🔇 Mikrofon kapalı':'🎤 Sesli sohbettesin'):'🎤 Sesli sohbet'}${vcl.length?' · '+vcl.length:''}</button>${vs?'<button data-a="vx">Sesliden çık</button>':''}<button data-a="lcfg">⚙️ Oda ayarları</button>${g.st&&g.st.games&&g.st.games.length?'<button data-a="lst">🏆 Odanın puanları</button>':''}<button data-a="mu">${mu?'🔇 Oyun sesi kapalı':'🔊 Oyun sesi açık'}</button></div>
-</aside></main></div>${lm&&!hMd?`<div class="hmd"><div>${lm}</div></div>`:''}${mdWrap()}`}
+</aside></main></div>${lm&&!hMd?`<div class="hmd"><div>${lm}</div></div>`:''}${mdWrap()}`;fitLobby()}
+// Bekleme masası her ekranda kaydırmadan sığsın: sabit ölçülü kutu ekrana göre büyütülüp küçültülür
+function fitLobby(){const w=document.querySelector('.lw');if(!w)return;const iw=innerWidth,ih=innerHeight,pt=ih>iw,W=pt?400:1180,H=Math.max(pt?700:540,W*ih/iw);
+ w.style.setProperty('--lww',W+'px');w.style.setProperty('--lwh',H+'px');w.style.setProperty('--ls',Math.min(iw/W,ih/H))}
+addEventListener('resize',fitLobby);
 
 /* ---- Giriş ekranı: tasarımdaki "İşlevli menü" ---- */
 const ls_=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
