@@ -683,7 +683,7 @@ function drawT(){
   ${L>1?opT(lf,'vl','left:30px;top:150px;transform:translate(-50%,-50%) rotate(-90deg)'):''}
   ${L>3?opT(rt,'vr','left:1070px;top:150px;transform:translate(-50%,-50%) rotate(90deg)'):''}
   ${avT(i,56,442,52,1)}${npT(i,'bm','left:56px;top:474px;transform:translateX(-50%)')}${my?'<div class="yt">Sıra sende</div>':''}
-  ${L>2?dsT(tp,610,6):''}${L>3?dsT(rt,1016,64):''}${L>1?dsT(lf,48,240,can&&!lkd(lf)):''}
+  ${L>2?dsT(tp,1016,50):''}${L>3?dsT(rt,1016,122):''}${L>1?dsT(lf,48,240,can&&!lkd(lf)):''}
   <div class="pcol"></div>
   <div class="dz" data-ds="${i}" style="left:1008px;top:196px">${g.ds[i].at(-1)!=null?tb(g.ds[i].at(-1)):''}<small>At</small></div>
   <button class="deck${can?' go':''}" ${can?'data-a="draw"':''}>${g.pile.length}</button>
