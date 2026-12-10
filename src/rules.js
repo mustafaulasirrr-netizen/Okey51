@@ -63,7 +63,7 @@ function deal(deck) { // deck: sınamalar için önceden dizilmiş taşlar (yoks
   g.cats = g.cats || {};
   if (!g.sahte && g.cats[C(g.ind)] === undefined) g.cats[C(g.ind)] = CAT[Object.keys(g.cats).length];
   g.gr = Date.now() + 5000; // karıştırma animasyonu süresince ilk oyuncunun süresi işlemesin
-  g.tS = 16.99; g.tP = 25.5; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.tk = []; g.ph = "play";
+  g.tS = 16.99; g.tP = 25.5; g.ef = -1; g.t = s; g.d = 1; g.dd = null; g.ly = 0; g.wk = {}; g.lk = null; g.tk = []; g.ph = "play";
 }
 // El bitince kısa ara: önce o elin sonucu, sonra toplam tablo gösterilir, ardından yeni el dağıtılır.
 const ARA_SONUC = 3000, ARA_TABLO = 3000;
@@ -77,7 +77,9 @@ function nextHand() { G.n++; deal(); }
 // Açmayan: elin tam değeri. Bitiren: el değerinin dörtte biri kadar eksi. Elde yenen cezalar (işlek vb.) eklenir.
 function score(w, t) {
   const g = G, cat = g.sahte ? 2000 : g.n == 11 ? 1000 : g.cats[C(g.ind)] || 1000;
-  const x = w < 0 ? 1 : (g.o.some((o, k) => k != w && o) ? 1 : 2) * (g.o[w] == "p" ? 2 : 1) * (J(t) ? 2 : 1);
+  // Elden bitme (açıp aynı turda bitirme) sadece başka kimse açmamışsa ×2
+  const ed = w >= 0 && g.ef === w && !g.o.some((o, k) => k != w && o);
+  const x = w < 0 ? 1 : (ed ? 2 : 1) * (g.o[w] == "p" ? 2 : 1) * (J(t) ? 2 : 1);
   const rows = g.p.map((p, k) => {
     const ex = g.pen[k]; let base = 0, left = 0;
     // Çift açanın elinde kalan taşlar 2 ile çarpılır; çiftten bitirilirse (x) herkes ayrıca ×2 yer.
@@ -86,7 +88,7 @@ function score(w, t) {
     return { n: p.name, o: g.o[k] == "p" ? 2 : g.o[k] ? 1 : 0, left, base, ex, tot: ex + base };
   });
   rows.forEach((r, k) => (g.pen[k] = r.tot));
-  g.sm = { n: g.n, w: w < 0 ? null : g.p[w].name, cat, x, rows };
+  g.sm = { n: g.n, w: w < 0 ? null : g.p[w].name, cat, x, ed: ed ? 1 : 0, rows };
   (g.hist = g.hist || []).push({ n: g.n, w, rows: rows.map((r) => r.tot), cat, x, sahte: g.sahte, ind: g.ind,
     d: rows.map((r, k) => ({ o: g.o[k] || 0, l: r.left, b: r.base, e: r.ex })), pl: (g.pl || []).slice() });
   g.p.forEach((_, k) => (g.tot[k] += g.pen[k]));
@@ -94,7 +96,7 @@ function score(w, t) {
 }
 function fin(w, t) {
   const g = G, { cat, x } = score(w, t);
-  g.last = `El ${g.n}: ${g.p[w].name} bitirdi (${cat}${x > 1 ? " ×" + x : ""})`;
+  g.last = `El ${g.n}: ${g.p[w].name} ${g.sm.ed ? "elden " : ""}bitirdi (${cat}${x > 1 ? " ×" + x : ""})`;
   next();
 }
 function endDraw() {
@@ -145,6 +147,7 @@ function doOpen(i, stg) {
   }
   stg.forEach((a) => g.tb.push({ o: i, t: ty, a }));
   g.h[i] = h.filter((t) => !tiles.includes(t)); g.o[i] = ty; g.ly = 1;
+  if (full) g.ef = i; // elden bitiyor
 }
 function wsl(p) {
   const ws = p.a.filter(J), rs = p.a.filter((t) => !J(t));
