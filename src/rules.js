@@ -145,9 +145,27 @@ function doOpen(i, stg) {
     const q = (i + g.p.length - 1) % g.p.length, c = (J(g.dd) ? 25 : N(g.dd)) * 10;
     addPen(q, c, g.p[i].name + " aldığı taşla açtı"); g.last = g.p[q].name + " için " + c + " ceza yazıldı (açmadan alınan taş).";
   }
-  stg.forEach((a) => g.tb.push({ o: i, t: ty, a }));
+  stg.forEach((a) => {
+    const p = { o: i, t: ty, a };
+    if (ty == "s" && a.some(J)) { const k = a.findIndex((x) => !J(x)), r = runInfo(a); if (r && k >= 0) { const s = N(a[k]) - k; if (s >= r.lo && s <= r.hi && a.every((x, j) => J(x) || N(x) == s + j)) p.s = s; } }
+    g.tb.push(p);
+  });
   g.h[i] = h.filter((t) => !tiles.includes(t)); g.o[i] = ty; g.ly = 1;
   if (full) g.ef = i; // elden bitiyor
+}
+// Sıralı (düz seri) perin başladığı sayı: oyuncunun seçtiği yer (p.s) geçerliyse o, yoksa en değerli dizilim
+function runInfo(a) {
+  const rs = a.filter((t) => !J(t)); if (!rs.length) return null;
+  const nn = new Set(rs.map(N)), cc = new Set(rs.map(C));
+  if (!(cc.size == 1 && nn.size == rs.length) || (nn.size == 1 && a.length <= 4 && rs.length == 1)) return null;
+  const v = rs.map(N), n = a.length; return { n, lo: Math.max(1, Math.max(...v) - n + 1), hi: Math.min(Math.min(...v), 14 - n), v };
+}
+function runS(p, a = p.a) {
+  const r = runInfo(a); if (!r || r.lo > r.hi) return null;
+  if (p.s >= r.lo && p.s <= r.hi) return p.s;
+  let bs = r.lo, bv = -1;
+  for (let s = r.lo; s <= r.hi; s++) { const x = mk(Array.from({ length: r.n }, (_, i) => s + i)); if (x.v > bv) { bv = x.v; bs = s; } }
+  return bs;
 }
 function wsl(p) {
   const ws = p.a.filter(J), rs = p.a.filter((t) => !J(t));
@@ -156,14 +174,13 @@ function wsl(p) {
   const nn = new Set(rs.map(N)), cc = new Set(rs.map(C));
   if (nn.size == 1 && cc.size == rs.length && p.a.length <= 4) return ws.map((w) => ({ w, n: [...nn][0], cs: [0, 1, 2, 3].filter((c) => !cc.has(c)) }));
   if (cc.size == 1 && nn.size == rs.length) {
-    const v = rs.map(N), n = p.a.length, mn = Math.min(...v), mx = Math.max(...v); let bs = 0, bv = -1;
-    for (let s = Math.max(1, mx - n + 1); s <= Math.min(mn, 14 - n); s++) { const r = mk(Array.from({ length: n }, (_, i) => s + i)); if (r.v > bv) { bv = r.v; bs = s; } }
+    const v = rs.map(N), n = p.a.length, bs = runS(p);
     const ms = Array.from({ length: n }, (_, i) => bs + i).filter((x) => !v.includes(x));
     return ws.map((w, k) => ({ w, n: ms[k], cs: [C(rs[0])] }));
   }
   return [];
 }
-function work(i, k, t) {
+function work(i, k, t, side) {
   const g = G, p = g.tb[k];
   if (!p) fail("Per bulunamadı.");
   if (!g.o[i]) fail("Taş işlemek için önce açmalısın.");
@@ -172,11 +189,23 @@ function work(i, k, t) {
   const wc = (g.wk || {})[k] || 0;
   if (CF().lim2 && wc >= 2) fail("Bir pere bir turda en fazla 2 taş işlenebilir, fazlası sonraki tura kalsın.");
   (g.wk = g.wk || {})[k] = wc + 1;
+  // Okey (ya da taş) perin hangi ucuna gidiyor: dokunulan uca. Okeyin cezası yerine geçtiği sayı kadardır.
+  let jv = 0;
+  const s0 = p.t == "s" ? runS(p) : null, n0 = p.a.length;
+  if (s0 != null) {
+    const r1 = runInfo(p.a.concat(t)), ok = (s) => r1 && s >= r1.lo && s <= r1.hi;
+    let s1;
+    if (J(t)) s1 = side == "l" ? (ok(s0 - 1) ? s0 - 1 : s0) : side == "r" ? (ok(s0) ? s0 : s0 - 1) : runS({}, p.a.concat(t));
+    else s1 = N(t) == s0 - 1 ? s0 - 1 : ok(s0) ? s0 : s0 - 1;
+    if (!ok(s1)) s1 = runS({}, p.a.concat(t));
+    p.s = s1;
+    if (J(t)) jv = s1 < s0 ? s1 : s1 + n0; // sola eklendiyse baştaki, sağa eklendiyse sondaki sayı
+  } else if (J(t)) { const rs = p.a.filter((x) => !J(x)); jv = rs.length ? N(rs[0]) : 25; } // aynı sayılı per ya da çift
   // Kendi perine işlemek cezasız. Başkasının perine işlenen her taş için per sahibine taş × 10 yazılır;
   // aynı turda aynı pere işlenen taşlar tek kalemde toplanır (5 ve 6 işlenirse (5+6) × 10 = 110).
   if (p.o == i) g.last = g.p[i].name + " kendi perine taş işledi (ceza yok).";
   else if (CF().per10) {
-    const v = J(t) ? 25 : N(t), key = "p" + k, pl = (g.pl = g.pl || []);
+    const v = J(t) ? jv || 25 : N(t), key = "p" + k, pl = (g.pl = g.pl || []);
     let e = g.wk[key] != null ? pl[g.wk[key]] : null;
     if (e) { e.c += v * 10; e.v.push(v); g.pen[p.o] += v * 10; }
     else { addPen(p.o, v * 10, ""); e = pl[pl.length - 1]; e.v = [v]; g.wk[key] = pl.length - 1; }

@@ -462,7 +462,8 @@ function wsl(p){const ws=p.a.filter(J),rs=p.a.filter(t=>!J(t));if(!ws.length||!r
  const nn=new Set(rs.map(N)),cc=new Set(rs.map(C));
  if(nn.size==1&&cc.size==rs.length&&p.a.length<=4)return ws.map(w=>({w,n:[...nn][0],cs:[0,1,2,3].filter(c=>!cc.has(c))}));
  if(cc.size==1&&nn.size==rs.length){const v=rs.map(N),n=p.a.length,mn=Math.min(...v),mx=Math.max(...v);let bs=0,bv=-1;
-  for(let s=Math.max(1,mx-n+1);s<=Math.min(mn,14-n);s++){const r=mk(Array.from({length:n},(_,i)=>s+i));if(r.v>bv){bv=r.v;bs=s}}
+  const lo=Math.max(1,mx-n+1),hi=Math.min(mn,14-n);if(p.s>=lo&&p.s<=hi)bs=p.s;else // oyuncunun seçtiği yer (sunucu saklar)
+  for(let s=lo;s<=hi;s++){const r=mk(Array.from({length:n},(_,i)=>s+i));if(r.v>bv){bv=r.v;bs=s}}
   const ms=Array.from({length:n},(_,i)=>bs+i).filter(x=>!v.includes(x));return ws.map((w,k)=>({w,n:ms[k],cs:[C(rs[0])]}))}
  return[]}
 
@@ -582,7 +583,7 @@ function rackMove(a,b){if(a==b)return;const t=rack[a];rack[a]=null;if(rack[b]==n
 function dTarget(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
  const sl=el.closest('#rack .sl');if(sl)return{el:sl,k:'sl',s:+sl.dataset.s};
  if(el.closest('.dz'))return{el:el.closest('.dz'),k:'dz'};
- const pr=el.closest('.pr .per[data-k]');if(pr)return{el:pr,k:'per',p:+pr.dataset.k};return null}
+ const pr=el.closest('.pr .per[data-k]');if(pr)return{el:pr,k:'per',p:+pr.dataset.k,sd:perSide(el)};return null}
 A.addEventListener('pointerdown',e=>{const b=e.target.closest('#rack .t');if(!b||e.button>0)return;
  dr={b,t:+b.dataset.t,s:+b.parentNode.dataset.s,x:e.clientX,y:e.clientY,mv:0,tg:null};try{b.setPointerCapture(e.pointerId)}catch(x){}});
 A.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
@@ -598,7 +599,7 @@ function dEnd(drop){const d=dr;dr=null;if(!d)return;if(d.raf)cancelAnimationFram
  dragEnd=Date.now();const tg=drop?dTarget(d.cx??d.x,d.cy??d.y):null;
  if(tg&&tg.k=='sl'){rackMove(d.s,tg.s);sel=sel.filter(x=>x!=d.t);snd('s');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}
  else if(tg&&tg.k=='dz'){sel=[d.t];dPend=0;return act('disc')}
- else if(tg&&tg.k=='per'){sel=[d.t];dPend=0;return work(tg.p)}
+ else if(tg&&tg.k=='per'){sel=[d.t];dPend=0;return work(tg.p,tg.sd)}
  dPend=0;draw()}
 A.addEventListener('pointerup',()=>dEnd(1));
 A.addEventListener('pointercancel',()=>dEnd(0));
@@ -820,7 +821,7 @@ $('#app').onclick=e=>{const oc=e.target.closest('.opc[data-k]');if(oc&&g&&g.ph==
  if(b.dataset.a)return act(b.dataset.a,b);
  const t=+b.dataset.t,pr=b.closest('.per');
  if(b.closest('#hand')){sel=sel.includes(t)?sel.filter(x=>x!=t):[...sel,t];draw()}
- else if(pr&&!b.closest('#hand')){if(!sel.length&&mi()>=0){const k=+pr.dataset.k;rxT={to:g.tb[k]?g.tb[k].o:-1,pk:k};chp=0;draw()}else work(+pr.dataset.k)}};
+ else if(pr&&!b.closest('#hand')){if(!sel.length&&mi()>=0){const k=+pr.dataset.k;rxT={to:g.tb[k]?g.tb[k].o:-1,pk:k};chp=0;draw()}else work(+pr.dataset.k,perSide(b))}};
 
 /* ---- Sunucu bağlantısı (Cloudflare) ---- */
 let ws=null,wsTry=0,wsT=0;
@@ -1087,7 +1088,9 @@ function act(a,el){if(a&&a[0]=='h'){const r=hAct(a,el);if(r!=='x')return}
   if(!u){const v=ps.reduce((s,x)=>s+(ev(x)?ev(x).v:0),0),n=g.h[i].length-1;u=ps.flat().length==n?ps:pr.flat().length==n?pr:ps.length&&v>g.tS+1e-6?ps:(pr.length?pr:ps)}
   if(!u.length)return err('Istakada per bulunamadı. Perleri yan yana diz, aralarında boş yuva bırak.');sel=[];return send({a:'open',stg:u})}
  if(a=='un'){stg.splice(+el.dataset.k,1);return draw()}};
-function work(k){const i=mi();if(i<0||g.t!=i||!g.d||sel.length!=1)return;const t=sel[0];sel=[];send({a:okm?'swap':'work',k,t});okm=0};
+// Perin hangi ucuna dokunuldu: soldaki yarı 'l', sağdaki yarı 'r' (ortadaki taş: en değerli yer)
+function perSide(el){const pr=el&&el.closest('.per');if(!pr)return null;const ts=[...pr.querySelectorAll('.t')],t=el.closest('.t'),x=ts.indexOf(t),m=(ts.length-1)/2;return x<0||x==m?null:x<m?'l':'r'}
+function work(k,sd){const i=mi();if(i<0||g.t!=i||!g.d||sel.length!=1)return;const t=sel[0];sel=[];send(okm?{a:'swap',k,t}:{a:'work',k,t,sd});okm=0};
 function say(t){send({a:'say',t})};
 
 /* ---- Sesli sohbet (WebRTC, sunucu sadece bağlantı bilgisini iletir) ---- */

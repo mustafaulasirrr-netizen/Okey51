@@ -283,3 +283,33 @@ test("bitiren dışında kimse açmadıysa ×2 (elden ya da önceden açıp), ba
   assert.equal(play([0, 0, 0], false).ed, 0, "ama elden sayılmaz");
   assert.equal(play(["p", 0, 0], false).x, 1, "başkası açmışsa çarpan yok");
 });
+
+test("okey dokunulan uca işlenir; cezası yerine geçtiği sayı × 10", () => {
+  const R = 0, B = 1, K = 2, Y = 3;
+  const mk = () => {
+    const g = newGame(); dealWith(g, tile(K, 1)); // okey siyah 2
+    g.o = ["s", "s", 0, 0]; g.t = 0; g.d = 1; g.wk = {}; g.pl = []; g.pen = [0, 0, 0, 0];
+    g.tb = [{ o: 1, t: "s", a: [tile(R, 8), tile(R, 9), tile(R, 10)] }, { o: 1, t: "s", a: [tile(R, 13), tile(B, 13), tile(Y, 13)] }];
+    g.h[0] = [g.ok, tile(Y, 1), tile(Y, 5)];
+    return g;
+  };
+  let g = mk(); work(0, 0, g.ok, "l");
+  assert.equal(g.tb[0].s, 7, "sola: okey 7 oldu"); assert.equal(g.pen[1], 70);
+  g = mk(); work(0, 0, g.ok, "r");
+  assert.equal(g.tb[0].s, 8, "sağa: okey 11 oldu"); assert.equal(g.pen[1], 110);
+  g = mk(); work(0, 1, g.ok);
+  assert.equal(g.pen[1], 130, "13'lü pere okey: 130 (25 değil)");
+  // okey sağdayken başa gerçek taş işlenince okey yerinde kalır
+  g = mk(); work(0, 0, g.ok, "r"); g.h[0].push(tile(R, 7)); g.wk = {}; work(0, 0, tile(R, 7));
+  assert.equal(g.tb[0].s, 7, "7-8-9-10-okey(11)");
+});
+
+test("açarken okeyin yeri ıstakadaki sıraya göre kalır", () => {
+  const R = 0, K = 2;
+  const g = newGame(); dealWith(g, tile(K, 1));
+  g.t = 0; g.d = 1; g.o = [0, 0, 0, 0]; g.dd = null;
+  const per1 = [g.ok, tile(R, 11), tile(R, 12), tile(R, 13)], per2 = [tile(K, 9), tile(K, 10), tile(K, 11)];
+  g.h[0] = [...per1, ...per2, tile(R, 3), tile(R, 5)];
+  doOpen(0, [per1, per2]);
+  assert.equal(g.tb[0].s, 10, "okey 10 yerinde");
+});

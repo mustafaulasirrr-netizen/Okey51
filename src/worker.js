@@ -332,7 +332,7 @@ export class Room extends DurableObject {
       case "work": case "swap": {
         if (!g.d) fail("Önce taş çek.");
         const t = m.t, k = m.k; if (!isTile(t) || !h.includes(t) || !Number.isInteger(k)) fail("Geçersiz hamle.");
-        if (m.a == "work") work(i, k, t); else swapW(i, k, t); break;
+        if (m.a == "work") work(i, k, t, m.sd == "l" || m.sd == "r" ? m.sd : null); else swapW(i, k, t); break;
       }
       default: fail("Bilinmeyen hamle.");
     }
