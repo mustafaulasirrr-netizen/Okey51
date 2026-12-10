@@ -231,3 +231,17 @@ test("çiftten bitirince herkes ×2; çift açan kaybedenin kalanı ayrıca ×2"
   assert.equal(g.sm.x, 2);
   assert.deepEqual(g.sm.rows.map((r) => r.base), [-250, 10 * 10 * 2, 5 * 10 * 2 * 2, 1000 * 2]);
 });
+
+test("örnek: oyun 1000, çift açanın elinde 35 kaldı → 35 × 2 × 10 = 700", () => {
+  const g = newGame();
+  dealWith(g, tile(RED, 4)); g.cats = { 0: 1000 }; g.n = 2;
+  g.o = ["s", 0, "p", 0];
+  g.h[0] = [];
+  g.h[1] = [tile(RED, 13)];
+  g.h[2] = [tile(BLUE, 13), tile(BLUE, 12), tile(BLACK, 10)]; // 35
+  g.h[3] = [tile(RED, 1)];
+  g.pen = [0, 0, 0, 0];
+  fin(0, tile(YELLOW, 6)); // düzden bitti: çarpan yok
+  assert.equal(g.sm.cat, 1000); assert.equal(g.sm.x, 1);
+  assert.equal(g.sm.rows[2].base, 700);
+});

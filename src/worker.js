@@ -61,8 +61,9 @@ export class Room extends DurableObject {
     const g = this.g; if (!g) return null;
     const v = JSON.parse(JSON.stringify(g));
     v.p = g.p.map((p, k) => ({ name: p.name, bot: p.bot ? 1 : 0, away: p.away || p.off ? 1 : 0, id: k == s ? "me" : "p" + k, fc: p.fc || "",
-      on: this.online(this.pids[k]) ? 1 : 0,
+      on: this.online(this.pids[k]) ? 1 : 0, bk: p.ok ? 1 : 0, // bk: oda sahibi yerine botun oynamasını onayladı
       fr: g.ph != "lobby" && (p.bot || !this.online(this.pids[k])) ? 1 : 0 }));
+    v.own = this.owner();
     if (g.h) v.h = g.h.map((h, k) => (k == s ? h : Array(h.length).fill(null)));
     v.pc = g.pile ? g.pile.length : 0; delete v.pile;
     if (g.ph == "lobby" || g.ph == "end") v.st = this.st; // odanın kalıcı puan tablosu (oyun sırasında gönderilmez)
@@ -101,6 +102,10 @@ export class Room extends DurableObject {
   }
 
   // Masadaki bütün insan oyuncuların bağlantısı koptuysa oyun durur (botlar kendi kendine oynamaz)
+  // Onay veren "oda sahibi": masadaki ilk bağlı insan oyuncu (asıl sahibi çıktıysa sıradaki)
+  owner() { const g = this.g; if (!g) return -1; return g.p.findIndex((p, k) => !p.bot && !p.off && this.online(this.pids[k])); }
+  // Arkadaşın yerine bot ancak oda sahibi onaylarsa oynar
+  botFor(p) { return p.bot || ((p.away || p.off) && p.ok); }
   paused() { const g = this.g; return !!g && (g.ph == "play" || g.ph == "ara") && g.p.every((p) => p.bot || p.off); }
   async schedule() {
     const g = this.g;
@@ -108,8 +113,9 @@ export class Room extends DurableObject {
     if (g && g.ph == "ara") { await this.ctx.storage.setAlarm(g.au || Date.now()); return; } // el arası bitince yeni el
     if (!g || g.ph != "play") { await this.ctx.storage.deleteAlarm(); return; }
     useGame(g); const p = g.p[g.t];
+    if (p.off && !p.ok) { await this.ctx.storage.deleteAlarm(); return; } // bağlantısı kopan arkadaş: onay ya da dönüş beklenir
     const at = p.bot ? Math.max((g.ts || Date.now()) + CF().bd * 1000, Date.now() + 300, (g.gr || 0) + 400) // botlar düşünür gibi 5 sn bekler
-      : p.away || p.off ? Math.max(Date.now() + 900, (g.gr || 0) + 400) : (g.ts || Date.now()) + CF().tl * 1000 + 300;
+      : this.botFor(p) ? Math.max(Date.now() + 900, (g.gr || 0) + 400) : (g.ts || Date.now()) + CF().tl * 1000 + 300;
     await this.ctx.storage.setAlarm(at);
   }
 
@@ -119,7 +125,8 @@ export class Room extends DurableObject {
     if (g && g.ph == "ara") { if (Date.now() < (g.au || 0) - 50) return this.schedule(); useGame(g); nextHand(); return this.commit(true); }
     if (!g || g.ph != "play") return;
     useGame(g); const p = g.p[g.t];
-    if (p.bot || p.away || p.off) botMove(g.t);
+    if (this.botFor(p)) botMove(g.t);
+    else if (p.off) return;
     else if (Date.now() >= (g.ts || 0) + CF().tl * 1000) autoMove(g.t);
     else return this.schedule();
     await this.commit(true);
@@ -182,14 +189,21 @@ export class Room extends DurableObject {
         const b = g.p.findIndex((p, k) => !p.bot && !this.online(this.pids[k]) && p.name.toLocaleLowerCase("tr") == nm);
         if (b >= 0) { this.pids[b] = pid; s = b; }
       }
-      if (s >= 0 && g.pz) { // durmuş oyun: süreler kaldığı yerden devam etsin
+      const wasP = s >= 0 && g.pz;
+      if (wasP) { // durmuş oyun: süreler kaldığı yerden devam etsin
         const dt = Date.now() - g.pz; for (const k of ["ts", "au", "gr"]) if (g[k]) g[k] += dt; delete g.pz;
       }
-      if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (fc) p.fc = fc; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü, oyun kaldığı yerden devam ediyor."; }
+      if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; p.ok = 0; if (fc) p.fc = fc; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + (wasP ? " geri döndü, oyun kaldığı yerden devam ediyor." : " geri döndü."); }
       await this.commit(false); this.voiceList(); return;
     }
     const g = this.g; if (!g) fail("Oda bulunamadı.");
     useGame(g); const i = this.seatOf(ws);
+    if (m.a == "bok") { // oda sahibi: bağlantısı kopan/oynamayan arkadaşın yerine bot oynasın
+      if (i < 0 || i != this.owner()) fail("Bunu oda sahibi onaylar.");
+      const k = +m.k, p = g.p[k]; if (!p || p.bot || !(p.off || p.away)) fail("Bu oyuncu şu an masada.");
+      p.ok = 1; g.last = "Oda sahibi onayladı: " + p.name + " dönene kadar yerine bot oynuyor.";
+      return this.commit(false);
+    }
     if (m.a == "say") {
       if (i < 0) fail("İzleyiciler mesaj gönderemez.");
       const t = cleanMsg(m.t); if (!t) return;
@@ -286,7 +300,7 @@ export class Room extends DurableObject {
       if (!(g.cfg || {}).hint) fail("İpucu sadece alıştırma masasında var.");
       ws.send(JSON.stringify({ hint: { ...hintFor(i), n: g.n, d: g.d, c: g.h[i].length } })); return;
     }
-    const p = g.p[i], h = g.h[i]; p.away = 0; p.to = 0; p.off = 0;
+    const p = g.p[i], h = g.h[i]; p.away = 0; p.to = 0; p.off = 0; p.ok = 0;
     const q = (i + g.p.length - 1) % g.p.length;
     switch (m.a) {
       case "draw":

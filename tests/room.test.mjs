@@ -253,11 +253,32 @@ test("botlara karşı oyunda herkes çıkınca oyun durur, dönünce süre kald�
   assert.equal(room.g.p[0].off, 0); void a2;
 });
 
-test("arkadaşlarla oyunda biri çıkarsa oyun durmaz, yerine bot oynar", async () => {
-  const { room, connect, leave } = await makeRoom();
+test("arkadaş çıkınca yerine bot ancak oda sahibi onaylarsa oynar, dönünce kendisi devam eder", async () => {
+  const { room, connect, send, leave } = await makeRoom();
   let at = null; room.ctx.storage.setAlarm = async (t) => { at = t; }; room.ctx.storage.deleteAlarm = async () => { at = null; };
   const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
-  await room.webSocketMessage(a, JSON.stringify({ a: "start" }));
+  await send(a, { a: "start" });
   await leave(b);
-  assert.ok(!room.g.pz); assert.ok(at, "devam ediyor"); void a;
+  assert.ok(!room.g.pz, "oyun durmadı");
+  room.g.t = 1; room.g.d = 0; room.g.gr = 0; await room.schedule();
+  assert.equal(at, null, "Veli'nin sırasında onay beklenir");
+  const h1 = room.g.h[1].length; await room.alarm(); assert.equal(room.g.t, 1); assert.equal(room.g.h[1].length, h1, "bot oynamadı");
+  const v = a.out.findLast((m) => m.g).g; assert.equal(v.own, 0); assert.equal(v.p[1].away, 1); assert.equal(v.p[1].bk, 0);
+  const c = await connect("pidccccccc01", "Can"); // izleyici onaylayamaz
+  assert.match(await send(c, { a: "bok", k: 1 }), /oda sahibi/);
+  assert.equal(await send(a, { a: "bok", k: 1 }), undefined);
+  assert.ok(at && at - Date.now() < 2000, "onaydan sonra bot hemen oynar");
+  await room.alarm(); assert.notEqual(room.g.t, 1, "bot Veli yerine oynadı");
+  const b2 = await connect("pidbbbbbbbb1", "Veli");
+  assert.equal(room.g.p[1].off, 0); assert.equal(room.g.p[1].ok, 0, "dönünce onay sıfırlanır"); void b2;
+});
+
+test("oda sahibi çıkarsa onay masadaki sıradaki kişiye geçer", async () => {
+  const { room, connect, send, leave } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "start" });
+  await leave(a);
+  assert.equal(room.owner(), 1);
+  assert.equal(await send(b, { a: "bok", k: 0 }), undefined);
+  assert.equal(room.g.p[0].ok, 1);
 });
