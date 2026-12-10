@@ -116,7 +116,7 @@ test("düz açılış eşiği: 17 altı reddedilir, üstü kabul edilir", () => 
   const g = newGame();
   dealWith(g, tile(BLACK, 1));
   const low = [tile(RED, 1), tile(RED, 2), tile(RED, 3)];
-  g.h[0] = [...low, tile(BLUE, 9)];
+  g.h[0] = [...low, tile(BLUE, 9), tile(YELLOW, 5)]; // iki taş kalıyor: elden bitme değil, baraj geçerli
   assert.throws(() => doOpen(0, [low]), /en az 17/);
   const hi = [[tile(RED, 11), tile(RED, 12), tile(RED, 13)], [tile(BLUE, 9), tile(BLUE, 10), tile(BLUE, 11)]];
   g.h[0] = [...hi.flat(), tile(YELLOW, 1)];
@@ -244,4 +244,23 @@ test("örnek: oyun 1000, çift açanın elinde 35 kaldı → 35 × 2 × 10 = 700
   fin(0, tile(YELLOW, 6)); // düzden bitti: çarpan yok
   assert.equal(g.sm.cat, 1000); assert.equal(g.sm.x, 1);
   assert.equal(g.sm.rows[2].base, 700);
+});
+
+test("elden bitme: atacağı tek taş dışında hepsi per ise açılış barajı aranmaz", () => {
+  const R = 0, B = 1, K = 2, Y = 3, run = (c, a, b) => Array.from({ length: b - a + 1 }, (_, k) => tile(c, a + k));
+  const mk = (extra) => {
+    const g = newGame(); dealWith(g, tile(K, 9)); // okey siyah 10
+    const pers = [run(R, 1, 4), run(B, 1, 4), run(Y, 1, 3), run(K, 3, 5)];
+    g.t = 0; g.d = 1; g.o = [0, 0, 0, 0]; g.dd = null; g.h[0] = pers.flat().concat(extra);
+    return { g, pers };
+  };
+  let { g, pers } = mk([tile(R, 13)]);
+  assert.equal(g.h[0].length, 15);
+  doOpen(0, pers); // değer 17'nin altında ama el bitiyor
+  assert.equal(g.o[0], "s"); assert.deepEqual(g.h[0], [tile(R, 13)]);
+  assert.match(g.os[0], /elden bitiyor/);
+  discard(0, tile(R, 13));
+  assert.equal(g.sm.w, g.p[0].name, "son taşı atınca bitti");
+  ({ g, pers } = mk([tile(R, 13), tile(Y, 11)])); // iki taş kalıyorsa baraj geçerli
+  assert.throws(() => doOpen(0, pers), /en az 17/);
 });

@@ -56,3 +56,12 @@ test("bot açtıktan sonra perlerini koyup bitirir", () => {
   botMove(i);
   assert.equal(g.hist.at(-1).w, i, "eli bitirdi");
 });
+
+test("bot elden bitebiliyorsa barajı beklemeden açıp biter", () => {
+  const g = setup(), i = g.t;
+  g.h[i] = [tile(BLUE, 1), tile(BLUE, 3), tile(BLUE, 4), tile(BLACK, 1), tile(BLACK, 2), tile(BLACK, 3), tile(YELLOW, 1), tile(YELLOW, 2), tile(YELLOW, 3),
+    tile(BLUE, 5), tile(BLUE, 6), tile(RED, 3), tile(RED, 4), tile(RED, 5)];
+  g.d = 0; g.pile.push(tile(BLUE, 2));
+  botMove(i);
+  assert.equal(g.sm && g.sm.w, g.p[i].name, "bot bitirdi");
+});

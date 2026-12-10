@@ -119,20 +119,24 @@ function doOpen(i, stg) {
   if (h.length - tiles.length < 1) fail("Atmak için elinde en az 1 taş kalmalı.");
   const ty = pers.length ? "s" : "p";
   if (op && op != ty) fail("Açılış türünle aynı türde per koy.");
+  // Elden bitme: açmamış oyuncu atacağı tek taş dışında elinin hepsini per yapıyorsa açılış barajı aranmaz
+  const full = !op && h.length - tiles.length == 1;
   if (ty == "s") {
     const es = pers.map(ev);
     if (es.some((e) => !e)) fail("Geçersiz per: " + pers[es.findIndex((e) => !e)].map((t) => (J(t) ? "okey" : N(t))).join("-") + ".");
     const v = es.reduce((s, e) => s + e.v, 0);
     if (!op) {
-      if (v < g.tS + 1e-6) fail(`Düz açılış en az ${nS()}, seninki ${fm(v)}.`);
-      g.tS = v; g.tP = Math.max(g.tP, 1.5 * v); g.os[i] = fm(v) + " düz";
+      if (!full && v < g.tS + 1e-6) fail(`Düz açılış en az ${nS()}, seninki ${fm(v)}.`);
+      if (v > g.tS) { g.tS = v; g.tP = Math.max(g.tP, 1.5 * v); }
+      g.os[i] = fm(v) + " düz" + (full ? " · elden bitiyor" : "");
     }
   } else {
     if (prs.some((x) => !pv(x))) fail("Geçersiz çift var.");
     const S = [...new Set(prs.map(pv))].reduce((s, x) => s + x, 0);
     if (!op) {
-      if (S <= g.tP) fail(`Çift açılış en az ${nP()}, seninki ${S}.`);
-      g.tP = S; g.tS = Math.max(g.tS, (S * 2) / 3); g.os[i] = S + " çift";
+      if (!full && S <= g.tP) fail(`Çift açılış en az ${nP()}, seninki ${S}.`);
+      if (S > g.tP) { g.tP = S; g.tS = Math.max(g.tS, (S * 2) / 3); }
+      g.os[i] = S + " çift" + (full ? " · elden bitiyor" : "");
     }
   }
   if (!op && g.dd != null && CF().sol10) {
@@ -348,6 +352,11 @@ function worst(i) { return pickDiscard(i); }
 // Açılmamış elde: şu taşlarla açılabilir mi? Açılacak perleri döndür.
 function openPlan(i, h) {
   const g = G;
+  // Elden bitebiliyorsa (atılacak bir taş dışında hepsi per) baraj önemsiz
+  { let n = bestSplit(h, "n");
+    if (n.c >= h.length) for (const t of new Set(h.filter((x) => !J(x)))) { const q = bestSplit(h.filter((x) => x !== t), "n"); if (q.c == h.length - 1) { n = q; break; } }
+    if (n.c == h.length - 1 && n.m.length) return n.m; }
+  { const ps = pairSplit(h); if (ps.prs.length && ps.prs.length * 2 == h.length - 1) return ps.prs; }
   if (wantPairs(i)) {
     const ps = pairSplit(h); if (ps.S > g.tP && h.length - ps.prs.length * 2 >= 1) return ps.prs;
     return null;
