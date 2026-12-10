@@ -475,12 +475,6 @@ function wsl(p){const ws=p.a.filter(J),rs=p.a.filter(t=>!J(t));if(!ws.length||!r
 
 
 
-function melds(h){const m=[],u=new Set();
- for(let c=0;c<4;c++){const ts=h.filter(t=>C(t)==c&&!J(t)).sort((a,b)=>N(a)-N(b));let r=[];
-  ts.forEach(t=>{if(r.length&&N(t)==N(r.at(-1)))return;if(r.length&&N(t)!=N(r.at(-1))+1){if(r.length>2)m.push(r);r=[]}r.push(t)});if(r.length>2)m.push(r)}
- m.flat().forEach(t=>u.add(t));
- for(let n=1;n<=13;n++){const s=new Set(),q=[];h.forEach(t=>{if(!J(t)&&N(t)==n&&!u.has(t)&&!s.has(C(t))){s.add(C(t));q.push(t)}});if(q.length>2)m.push(q)}
- return m}
 
 
 function drawOld(){const a=$('#app');if(!ref){let n='';try{n=localStorage.getItem('okn')||''}catch(e){}
@@ -555,20 +549,37 @@ function setDim(){const r=document.documentElement,W=fl?innerHeight:innerWidth,H
 
 const fb=document.createElement('button');fb.textContent='⟳';fb.className='fb';fb.onclick=()=>{fl=fl?0:1;try{localStorage.setItem('okfl',fl)}catch(e){}if(g&&ref)draw();else setDim()};document.body.appendChild(fb);setDim();
 addEventListener('resize',()=>{if(g&&ref)draw()});
-function melds2(h){const m=[],u=new Set();
- for(let n=1;n<=13;n++){const s=new Set(),q=[];h.forEach(t=>{if(!J(t)&&N(t)==n&&!s.has(C(t))){s.add(C(t));q.push(t)}});if(q.length>2){m.push(q);q.forEach(t=>u.add(t))}}
- return m.concat(melds(h.filter(t=>!u.has(t))))}
+// En iyi per dizilimi (sunucudaki botla aynı yöntem): by='v' en yüksek değer, by='n' en çok taş
+function bestSplit(h,by){const ord=(a,b)=>C(a)-C(b)||N(a)-N(b)||a-b,js=h.filter(J),rs=h.filter(t=>!J(t)).sort(ord),n=rs.length,full=(1<<n)-1,memo=new Map();
+ const better=(x,y)=>(by=='v'?x.v-y.v||x.c-y.c:x.c-y.c||x.v-y.v)>0;
+ const go=(mask,jl)=>{if(mask==full)return{c:0,v:0,m:[],jl};const key=mask*3+jl;if(memo.has(key))return memo.get(key);
+  let i=0;while(mask&(1<<i))i++;const r=rs[i],c=C(r),x=N(r),bi=1<<i;let best=go(mask|bi,jl);
+  const tryM=(tiles,used,jn)=>{const e=ev(tiles);if(!e)return;const sub=go(mask|used,jl-jn),cand={c:sub.c+tiles.length,v:sub.v+e.v,m:[tiles,...sub.m],jl:sub.jl};if(better(cand,best))best=cand};
+  for(let s=Math.max(1,x-jl);s<=x;s++){let jn=x-s,used=bi;const tiles=[];for(let k=0;k<jn;k++)tiles.push(js[k]);tiles.push(r);if(tiles.length>=3)tryM(tiles.slice(),used,jn);
+   for(let p=x+1;p<=13;p++){let f=-1;for(let k=i+1;k<n;k++)if(!(mask&(1<<k))&&!(used&(1<<k))&&C(rs[k])==c&&N(rs[k])==p){f=k;break}
+    if(f>=0){used|=1<<f;tiles.push(rs[f])}else if(jn<jl){tiles.push(js[jn]);jn++}else break;if(tiles.length>=3)tryM(tiles.slice(),used,jn)}}
+  const oth=[];for(let k=i+1;k<n;k++)if(!(mask&(1<<k))&&N(rs[k])==x&&C(rs[k])!=c&&!oth.some(o=>C(rs[o])==C(rs[k])))oth.push(k);
+  for(let sm=0;sm<1<<oth.length;sm++){const pick=oth.filter((_,q)=>sm&(1<<q)),base=1+pick.length;
+   for(let jn=0;jn<=jl;jn++){const L=base+jn;if(L<3||L>4)continue;let used=bi;pick.forEach(k=>used|=1<<k);tryM([r,...pick.map(k=>rs[k]),...js.slice(0,jn)],used,jn)}}
+  memo.set(key,best);return best};
+ const res=go(0,js.length);let ji=0;const m=res.m.map(t=>t.map(x=>J(x)?js[ji++]:x));return{c:res.c,v:res.v,m,left:h.filter(t=>!m.some(q=>q.includes(t)))}}
+// Perde olmayan taşları per olma ihtimaline göre ikili eşle: aynı renk ardışık / aynı sayı farklı renk, sonra aynı renk bir boşluklu
+function pairUp(ts){const sc=(a,b)=>{if(J(a)||J(b))return 0;const d=Math.abs(N(a)-N(b));if(C(a)==C(b))return d==1||d==12?3:d==2||d==11?2:0;return d==0?3:0};
+ const cand=[];for(let x=0;x<ts.length;x++)for(let y=x+1;y<ts.length;y++){const v=sc(ts[x],ts[y]);if(v)cand.push([v,N(ts[x])+N(ts[y]),ts[x],ts[y]])}
+ cand.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);const us=new Set(),pr=[];
+ for(const[,,a,b]of cand)if(!us.has(a)&&!us.has(b)){us.add(a);us.add(b);pr.push(C(a)==C(b)&&N(a)>N(b)?[b,a]:[a,b])}
+ return{pr,rest:ts.filter(t=>!us.has(t)).sort((a,b)=>C(a)-C(b)||N(a)-N(b))}}
 function autoArr(mode){const i=Math.max(0,mi()),hide=stg.flat(),h=g.h[i].filter(t=>!hide.includes(t));let gr=[],txt='';
  if(mode=='p'){const by={};h.filter(t=>!J(t)).forEach(t=>{(by[C(t)*20+N(t)]=by[C(t)*20+N(t)]||[]).push(t)});
   Object.values(by).sort((a,b)=>N(b[0])-N(a[0])).forEach(a=>{for(let k=0;k+1<a.length;k+=2)gr.push([a[k],a[k+1]])});
   const us=new Set(gr.flat());h.filter(J).forEach(w=>{const u=h.filter(t=>!J(t)&&!us.has(t)).sort((a,b)=>N(b)-N(a))[0];if(u!=null){gr.push([u,w]);us.add(u)}});
   txt='Çift değeri: '+[...new Set(gr.map(pv))].reduce((s,x)=>s+x,0)+' (en az 26)'}
- else{const val=ms=>ms.reduce((s,x)=>s+ev(x).v,0),nw=h.filter(t=>!J(t)),A1=melds(nw),A2=melds2(nw);gr=val(A1)>=val(A2)?A1:A2;
-  h.filter(J).forEach(w=>{let b=-1,bv=0;gr.forEach((x,k)=>{const e=ev(x.concat(w));if(e&&e.v-ev(x).v>bv){bv=e.v-ev(x).v;b=k}});if(b>=0)gr[b]=gr[b].concat(w)});
-  gr.sort((a,b)=>ev(b).v-ev(a).v);txt='Düz per değeri: '+fm(val(gr))+' (en az 17)'}
+ else{const val=ms=>ms.reduce((s,x)=>s+ev(x).v,0),sn=bestSplit(h,'n');let sp=g.o[i]?sn:bestSplit(h,'v');if(!g.o[i]&&sn.c>=h.length-1&&sp.c<h.length-1)sp=sn;gr=sp.m.slice().sort((a,b)=>ev(b).v-ev(a).v);
+  const pu=pairUp(sp.left);gr=gr.concat(pu.pr);
+  txt=(g.o[i]?'Perlerde '+sp.c+' taş':'Düz per değeri: '+fm(val(sp.m))+' (en az '+nS()+')')+(pu.pr.length?' · '+pu.pr.length+' ikili per bekliyor':'')}
  let nr=Array(RN).fill(null),pos=0;const R=RW;
  gr.forEach(a=>{if(pos%R&&pos%R+a.length>R)pos=Math.ceil(pos/R)*R;a.forEach(t=>nr[pos++]=t);pos++});
- const us=new Set(gr.flat()),rs=h.filter(t=>!us.has(t));rs.forEach(t=>{while(nr[pos]!=null)pos++;nr[pos++]=t});
+ const us=new Set(gr.flat()),rs=h.filter(t=>!us.has(t)).sort((a,b)=>J(a)-J(b)||C(a)-C(b)||N(a)-N(b));rs.forEach(t=>{while(nr[pos]!=null)pos++;nr[pos++]=t});
  if(nr.length>RN){nr=Array(RN).fill(null);[...gr.flat(),...rs].forEach((t,k)=>nr[k]=t)}
  rack=nr;sel=[];msg=txt;draw()}
 /* Istaka: dokun = seç; sürükle = taşı parmakla taşı. Dolu yuvaya bırakınca taşlar kayıp yer açar.
@@ -1089,7 +1100,7 @@ function act(a,el){if(a&&a[0]=='h'){const r=hAct(a,el);if(r!=='x')return}
  if(a=='leave')return leaveRoom();
  if(['start','new','again','draw','take','ub'].includes(a)){if(a!='start'&&a!='new'){sel=[];}return send({a})}
  if(a=='disc'){if(sel.length!=1)return err('Atmak için 1 taş seç.');const t=sel[0];sel=[];return send({a:'disc',t})}
- if(a=='open'){const i=mi();if(i<0)return;const c=rackPers(),ps=c.filter(x=>x.length>2),pr=c.filter(x=>x.length==2),o=g.o[i];let u=o=='s'?ps:o=='p'?pr:null;
+ if(a=='open'){const i=mi();if(i<0)return;const c=rackPers(),ps=c.filter(x=>x.length>2),pr=c.filter(x=>x.length==2&&pv(x)),o=g.o[i];let u=o=='s'?ps:o=='p'?pr:null;
   if(!u){const v=ps.reduce((s,x)=>s+(ev(x)?ev(x).v:0),0),n=g.h[i].length-1;u=ps.flat().length==n?ps:pr.flat().length==n?pr:ps.length&&v>g.tS+1e-6?ps:(pr.length?pr:ps)}
   if(!u.length)return err('Istakada per bulunamadı. Perleri yan yana diz, aralarında boş yuva bırak.');sel=[];return send({a:'open',stg:u})}
  if(a=='un'){stg.splice(+el.dataset.k,1);return draw()}};
