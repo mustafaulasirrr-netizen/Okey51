@@ -77,9 +77,9 @@ function nextHand() { G.n++; deal(); }
 // Açmayan: elin tam değeri. Bitiren: el değerinin dörtte biri kadar eksi. Elde yenen cezalar (işlek vb.) eklenir.
 function score(w, t) {
   const g = G, cat = g.sahte ? 2000 : g.n == 11 ? 1000 : g.cats[C(g.ind)] || 1000;
-  // Elden bitme (açıp aynı turda bitirme) sadece başka kimse açmamışsa ×2
-  const ed = w >= 0 && g.ef === w && !g.o.some((o, k) => k != w && o);
-  const x = w < 0 ? 1 : (ed ? 2 : 1) * (g.o[w] == "p" ? 2 : 1) * (J(t) ? 2 : 1);
+  // Bitiren dışında kimse açmamışsa ×2 (elden bitme de, önceden açıp tek başına bitirme de)
+  const solo = w >= 0 && !g.o.some((o, k) => k != w && o), ed = solo && g.ef === w;
+  const x = w < 0 ? 1 : (solo ? 2 : 1) * (g.o[w] == "p" ? 2 : 1) * (J(t) ? 2 : 1);
   const rows = g.p.map((p, k) => {
     const ex = g.pen[k]; let base = 0, left = 0;
     // Çift açanın elinde kalan taşlar 2 ile çarpılır; çiftten bitirilirse (x) herkes ayrıca ×2 yer.

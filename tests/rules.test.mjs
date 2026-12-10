@@ -265,7 +265,7 @@ test("elden bitme: atacağı tek taş dışında hepsi per ise açılış baraj�
   assert.throws(() => doOpen(0, pers), /en az 17/);
 });
 
-test("elden bitme ×2 sadece başka kimse açmadıysa; normal bitişte ×2 yok", () => {
+test("bitiren dışında kimse açmadıysa ×2 (elden ya da önceden açıp), başkası açtıysa yok", () => {
   const R = 0, B = 1, K = 2, Y = 3, run = (c, a, b) => Array.from({ length: b - a + 1 }, (_, k) => tile(c, a + k));
   const play = (others, elden) => {
     const g = newGame(); dealWith(g, tile(K, 9)); g.cats = { 2: 1000 };
@@ -279,5 +279,7 @@ test("elden bitme ×2 sadece başka kimse açmadıysa; normal bitişte ×2 yok",
   assert.equal(play([0, 0, 0], true).x, 2, "elden, kimse açmamış: ×2");
   assert.equal(play([0, 0, 0], true).ed, 1);
   assert.equal(play(["s", 0, 0], true).x, 1, "elden ama başkası açmış: çarpan yok");
-  assert.equal(play([0, 0, 0], false).x, 1, "önceden açıp bitirmek elden sayılmaz");
+  assert.equal(play([0, 0, 0], false).x, 2, "önceden açıp tek başına bitirmek de ×2");
+  assert.equal(play([0, 0, 0], false).ed, 0, "ama elden sayılmaz");
+  assert.equal(play(["p", 0, 0], false).x, 1, "başkası açmışsa çarpan yok");
 });
