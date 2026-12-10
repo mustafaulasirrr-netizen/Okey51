@@ -384,7 +384,7 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 .mdl .rl{font-size:13px;color:#f3c9a8;font-weight:500}
 .sp3,.mdl .b{display:inline-block;margin:10px 8px 0 0;height:36px;padding:0 18px;border-radius:18px;border:1px solid #f3a06a;background:linear-gradient(#e7783f,#b4461f);color:#fff;font:700 15px/1 'Baloo 2',sans-serif;box-shadow:0 3px 0 #0006}
 .shd{left:-600px;top:-600px;width:2200px;height:1700px;background:#0007;z-index:39}
-.cnt{left:10px;top:286px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;z-index:6}.cnt span{padding:2px 8px;border-radius:9px;background:#00000066;font:700 11px/1.25 'Baloo 2',sans-serif;color:#ffe4c4;white-space:nowrap}.cnt .ok{background:#2f9e55;color:#fff}
+.cnt{left:10px;top:286px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;z-index:6}.cnt span{padding:2px 8px;border-radius:9px;background:#00000066;font:700 11px/1.25 'Baloo 2',sans-serif;color:#ffe4c4;white-space:nowrap}.cnt .cok{background:#2f9e55;color:#fff}
 .rxe{position:absolute;left:50%;top:-6px;font-size:34px;line-height:1;z-index:36;pointer-events:none;animation:rxf 2.6s ease-out forwards;transform:translateX(-50%);text-shadow:0 3px 8px #0008}.rxe.z{font-size:44px}
 @keyframes rxf{0%{opacity:0;translate:0 20px;scale:.4}15%{opacity:1;translate:0 0;scale:1.25}30%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -70px}}
 .rxp{position:absolute;left:550px;top:150px;transform:translateX(-50%);z-index:80;background:#fff6e6;color:#4c1b12;border-radius:16px;padding:8px 12px 10px;font:700 14px/1.2 'Baloo 2',sans-serif;box-shadow:0 8px 24px #000a;text-align:center}.rxp div{display:flex;gap:4px;margin-top:6px}.rxp div button{font-size:30px;width:48px;height:48px;border:0;border-radius:12px;background:#0000000f;cursor:pointer}.rxp div button:active{background:#0002}.rxp .rxx{position:absolute;right:6px;top:4px;border:0;background:none;font-size:14px;color:#7a3a2a;cursor:pointer}
@@ -798,7 +798,7 @@ function statsHtml(){const st=g&&g.st;if(!st||!st.games||!st.games.length)return
  <details><summary>Son oyunlar</summary>${st.games.slice().reverse().map(x=>{const m=Math.min(...x.r.map(y=>y.t));return `<p class="rl">${dt(x.d)} · ${x.r.map(y=>(y.t==m?'🏆 ':'')+y.n+' '+y.t).join(' · ')}</p>`}).join('')}</details></div>`}
 function cntT(i){if(g.o[i])return '';const sv=stg;stg=rackPers();const ps=stg.filter(x=>x.length>2&&ev(x)),pr=stg.filter(x=>x.length==2&&pv(x));stg=sv;
  const v=ps.reduce((a,x)=>a+ev(x).v,0),S=[...new Set(pr.map(pv))].reduce((a,x)=>a+x,0),oS=v>g.tS+1e-6,oP=S>g.tP;
- return `<div class="cnt"><span class="${oS?'ok':''}">Düz ${fm(v)} / ${nS()}${oS?' ✓':''}</span><span class="${oP?'ok':''}">Çift ${S} / ${nP()}${oP?' ✓':''}</span></div>`}
+ return `<div class="cnt"><span class="${oS?'cok':''}">Düz ${fm(v)} / ${nS()}${oS?' ✓':''}</span><span class="${oP?'cok':''}">Çift ${S} / ${nP()}${oP?' ✓':''}</span></div>`}
 const QM=['👏','😂','😡','🔥','🙈','Hadi be!','Okeyi kim çekti?','Bitir artık!','Kolay gelsin','Şansa bak!','Var gel!','Elini çabuk tut!','Sok çıkar'];
 let chp=0,chMs=[],rxMs=[],rxT=null,hn=null,hnK='';
 const tn=t=>J(t)?'okey':['Kırmızı','Mavi','Siyah','Sarı'][C(t)]+' '+N(t);
