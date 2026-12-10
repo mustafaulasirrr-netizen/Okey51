@@ -80,9 +80,10 @@ function score(w, t) {
   const x = w < 0 ? 1 : (g.o.some((o, k) => k != w && o) ? 1 : 2) * (g.o[w] == "p" ? 2 : 1) * (J(t) ? 2 : 1);
   const rows = g.p.map((p, k) => {
     const ex = g.pen[k]; let base = 0, left = 0;
-    if (k != w) { left = g.h[k].reduce((s, y) => s + (J(y) ? 25 : N(y)), 0); base = (g.o[k] ? (left * cat) / 100 : cat) * x; }
+    // Çift açanın elinde kalan taşlar 2 ile çarpılır; çiftten bitirilirse (x) herkes ayrıca ×2 yer.
+    if (k != w) { left = g.h[k].reduce((s, y) => s + (J(y) ? 25 : N(y)), 0); base = (g.o[k] ? (left * cat * (g.o[k] == "p" ? 2 : 1)) / 100 : cat) * x; }
     else base = -cat / 4;
-    return { n: p.name, o: g.o[k] ? 1 : 0, left, base, ex, tot: ex + base };
+    return { n: p.name, o: g.o[k] == "p" ? 2 : g.o[k] ? 1 : 0, left, base, ex, tot: ex + base };
   });
   rows.forEach((r, k) => (g.pen[k] = r.tot));
   g.sm = { n: g.n, w: w < 0 ? null : g.p[w].name, cat, x, rows };

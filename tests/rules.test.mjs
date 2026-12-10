@@ -149,8 +149,8 @@ test("deste biterse: açan elde kalan × değer/100, açmayan elin değeri, ek c
   g.cats = cats;
   assert.equal(g.sm.w, null);
   assert.equal(g.sm.cat, 800);
-  assert.deepEqual(g.sm.rows.map((r) => r.tot), [15 * 8, 800, 500 + 27 * 8, 800]);
-  assert.deepEqual(g.tot, [120, 800, 716, 800]);
+  assert.deepEqual(g.sm.rows.map((r) => r.tot), [15 * 8, 800, 500 + 27 * 8 * 2, 800], "çift açanın kalanı ×2");
+  assert.deepEqual(g.tot, [120, 800, 932, 800]);
   assert.equal(g.hist.at(-1).w, -1);
 });
 
@@ -216,4 +216,18 @@ test("başkasının perine aynı turda işlenen taşlar tek kalemde toplanır", 
   work(0, 1, tile(RED, 5)); // başka per: ayrı kalem
   assert.equal(g.pen[1], 260);
   assert.equal(g.pl.length, 2);
+});
+
+test("çiftten bitirince herkes ×2; çift açan kaybedenin kalanı ayrıca ×2", () => {
+  const g = newGame();
+  dealWith(g, tile(RED, 4)); g.cats = { 0: 1000 };
+  g.o = ["p", "s", "p", 0];
+  g.h[0] = [];
+  g.h[1] = [tile(BLUE, 3), tile(RED, 7)]; // 10
+  g.h[2] = [tile(BLUE, 2), tile(BLACK, 3)]; // 5
+  g.h[3] = [tile(RED, 13)];
+  g.pen = [0, 0, 0, 0];
+  fin(0, tile(YELLOW, 6));
+  assert.equal(g.sm.x, 2);
+  assert.deepEqual(g.sm.rows.map((r) => r.base), [-250, 10 * 10 * 2, 5 * 10 * 2 * 2, 1000 * 2]);
 });
