@@ -534,6 +534,14 @@ export class Users extends DurableObject {
         await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
       }
       if (m.a == "vis") { ws.serializeAttachment({ ...at, v: m.v ? 1 : 0 }); return; }
+      if (m.a == "pvq") { // masadaki oyuncuların fotoğraf sürümleri (arkadaş olmasalar da oyunda fotoğrafları görünsün)
+        const out = {};
+        for (const c of (Array.isArray(m.cs) ? m.cs : []).slice(0, 8)) {
+          const cc = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (!cc) continue;
+          const fp = await this.ctx.storage.get("c:" + cc), f = fp && (await this.prof(fp)); out[cc] = (f && f.pv) || 0;
+        }
+        ws.send(JSON.stringify({ pvs: out })); return;
+      }
       if (m.a == "ix") { // daveti kapat
         const r = String(m.r || ""); p.iv = (p.iv || []).filter((x) => x.r != r);
         await this.ctx.storage.put("p:" + pid, p); await this.push(pid); return;

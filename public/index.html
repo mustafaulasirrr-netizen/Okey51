@@ -394,6 +394,7 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 .pnr{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px;border-radius:12px;background:#00000033;border:1px solid #ffffff1f}.pnr span{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}.pnr small{font-size:12px;opacity:.85;font-weight:500}.pnr button{flex:none}
 .bok{position:absolute;left:515px;top:150px;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:6px}.bok>div{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;border-radius:14px;background:#fff6e6;color:#4c1b12;box-shadow:0 6px 20px #000a;font:600 14px/1.25 'Baloo 2',sans-serif;white-space:nowrap}.bok span{display:flex;flex-direction:column}.bok small{font-size:12px;color:#7a3a2a}.bok button{border:0;border-radius:10px;padding:8px 12px;background:linear-gradient(#e0762f,#c2541b);color:#fff;font:700 14px 'Baloo 2',sans-serif;cursor:pointer}.bok.w>div{opacity:.92}
 .okq div button{width:auto!important;height:auto!important;padding:6px 14px!important;display:flex;flex-direction:column;align-items:center;gap:2px}.okq .t{display:grid;place-items:center;width:40px;height:54px;border-radius:7px;background:#fffaf0;box-shadow:0 2px 0 #c9b48f,0 3px 6px #0004;font:800 26px/1 'Baloo 2',sans-serif;font-style:normal}.okq small{font:600 12px 'Baloo 2',sans-serif;color:#7a3a2a}
+.av2 .aph{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.av2 .aph~.tm{left:50%;right:auto;transform:translateX(-50%);background:#000a;border-radius:8px;padding:2px 5px;text-shadow:none}
 .bub{max-width:300px;padding:5px 12px;border-radius:14px;background:#fff6e6;color:#4c1b12;font:700 15px/1.25 'Baloo 2',sans-serif;box-shadow:0 4px 12px #0009;z-index:35;animation:fo2 5s forwards;pointer-events:none}.bub b{color:#a3262c}
 @keyframes fo2{0%,82%{opacity:1}100%{opacity:0;visibility:hidden}}
 /* Yeni masa düzeni: yeşil masa, ortada her oyuncunun per bölümü, sağda gösterge ve deste */
@@ -634,7 +635,7 @@ function avT(k,x,y,d,me_){return avH(k,d,me_,`left:${x-d/2}px;top:${y-d/2}px;`)}
 /* Rakipler köşelerde küçük etiket: mini avatar (süre halkasıyla) + ad + puan */
 function opT(k,cls,st){return `<div class="opc ${cls}${g.t==k?' cur':''}${spk.has(k)?' spk':''}" data-k="${k}" style="${st}">${avH(k,26,0,'')}<span>${g.p[k].name}</span>${micB(k)}<small>${g.tot[k]??0}</small>${g.p[k].away?'<em>'+(g.p[k].bk?'yerine bot oynuyor':'bağlantı yok · bekleniyor')+'</em>':g.o[k]?`<em>açtı ${(g.os||[])[k]||''}</em>`:''}</div>`}
 function avH(k,d,me_,pos){const p=g.p[k],cur=g.t==k,hum=!p.bot&&!p.away,lt=p.bot?'B'+((p.name.match(/\d+/)||[''])[0]):(p.name.trim()[0]||'?').toLocaleUpperCase('tr');
- return `<div class="av2${cur?' cur':''}${me_?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="${pos}width:${d}px;height:${d}px;--g:linear-gradient(135deg,${AVG[k%4]})"><svg viewBox="0 0 100 100"><circle class="rg" cx="50" cy="50" r="47" ${cur&&hum?'data-tm':''}/></svg><span>${lt}</span>${hum?'<i class="on"></i>':''}${me_&&cur&&hum?'<b class="tm" data-tt></b>':''}</div>`}
+ return `<div class="av2${cur?' cur':''}${me_?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="${pos}width:${d}px;height:${d}px;--g:linear-gradient(135deg,${AVG[k%4]})"><svg viewBox="0 0 100 100"><circle class="rg" cx="50" cy="50" r="47" ${cur&&hum?'data-tm':''}/></svg>${(u=>u?`<img class="aph" src="${u}" alt="">`:`<span>${lt}</span>`)(avPh(k))}${hum?'<i class="on"></i>':''}${me_&&cur&&hum?'<b class="tm" data-tt></b>':''}</div>`}
 function npT(k,cls,st){return `<div class="np ${cls}${g.t==k?' cur':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="${st}"><span>${g.p[k].name}</span>${micB(k)}<small>${g.tot[k]??0}</small>${g.p[k].away?'<em>bağlantı yok · bot oynuyor</em>':g.o[k]?`<em>açtı ${(g.os||[])[k]||''}</em>`:''}</div>`}
 function fitPr(k,W,H){const ps=g.tb.filter(p=>p.o==k);for(let tw=28;tw>=11;tw--){const th=tw*1.25+6;let rows=1,x=0;for(const p of ps){const w=p.a.length*(tw+2)+5;if(x&&x+w>W){rows++;x=0}x+=w+5}if(rows*th<=H)return tw}return 11}
 const prT=(k,x,y,W,H)=>`<div class="pr" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px;--tw:${fitPr(k,W,H)}px">${persOf(k)}</div>`;
@@ -915,6 +916,7 @@ function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err){if(pendClaim){pendClaim='';try{history.replaceState(null,'','/')}catch(x){}}toast(m.err)}if(m.ok)toast(m.ok);
   if(m.tok){hMd=xferHtml(m.tok);draw()}
+  if(m.pvs){Object.assign(PVS,m.pvs);if(g&&ref)draw()}
   if(m.claim){const c=m.claim;pendClaim='';try{history.replaceState(null,'','/')}catch(x){}
    if(c.pid==PID)return toast('Bu profil zaten bu cihazda açık.');
    if(myName()&&!confirm('Bu tarayıcıdaki profilin'+(U.me?' ('+U.me.n+', kod '+U.me.c+')':'')+' yerine '+c.n+' (kod '+c.c+') profili açılsın mı?'))return;
@@ -931,6 +933,10 @@ function uHi(){if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'hi',pid:PID
 // Profil fotoğrafının küçük (96 px) kopyası sunucuya gider, arkadaşlar listede görür
 function phUp(){const src=myPhoto();if(!src)return;phSent=1;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=96/Math.min(im.width,im.height);c.width=c.height=96;
  c.getContext('2d').drawImage(im,(96-im.width*z)/2,(96-im.height*z)/2,im.width*z,im.height*z);uSend({a:'ph',d:c.toDataURL('image/jpeg',.8)})};im.src=src}
+// Masadaki arkadaş olmayan oyuncuların fotoğraf sürümü (sunucudan bir kez sorulur)
+const PVS={};let pvAsk={};
+function pvOf(c){const f=(U.fr||[]).find(x=>x.c==c);if(f)return f.pv;if(c in PVS)return PVS[c];if(!pvAsk[c]&&U.me){pvAsk[c]=1;clearTimeout(pvOf.t);pvOf.t=setTimeout(()=>{const cs=Object.keys(pvAsk).filter(x=>!(x in PVS));if(cs.length)uSend({a:'pvq',cs})},50)}return 0}
+function avPh(k){const p=g.p[k];if(!p||p.bot)return '';if(p.id=='me')return myPhoto();return p.fc?phUrl(p.fc,pvOf(p.fc)):''}
 const phUrl=(c,pv)=>U.me&&c==U.me.c?myPhoto():pv?'/uph?c='+c+'&v='+pv:'';
 const fav=f=>{const u=phUrl(f.c,f.pv);return `<span class="fa">${u?`<img src="${u}" alt="">`:`<b>${(f.n||'?')[0].toLocaleUpperCase('tr')}</b>`}<i class="${f.on?'on':''}"></i></span>`};
 const xferHtml=t=>{const u=location.origin+'/?profil='+t;return `<h3>Başka cihazda oyna</h3><p>Bu linki yeni telefonda ya da tarayıcıda aç: adın, arkadaş kodun ve arkadaş listen oraya taşınır. Bu cihazda da açık kalır.</p><input type="text" id="xfl" readonly value="${u}"><button class="hb" data-a="hxcp" data-u="${u}">Linki kopyala / paylaş</button><button class="hb g" data-a="hx">Kapat</button><p><small>Link 15 dakika geçerli ve bir kez kullanılır. Kimseyle paylaşma: linki açan profiline girer.</small></p>`};
