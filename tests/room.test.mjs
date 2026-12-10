@@ -231,3 +231,33 @@ test("alıştırma masası: ipucu sadece orada ve sırası gelene verilir", asyn
   const b = await c2("pidbbbbbbbb1", "Veli"); await s2(b, { a: "start" });
   assert.match(await s2(b, { a: "hint" }), /alıştırma|Sıra/);
 });
+
+test("botlara karşı oyunda herkes çıkınca oyun durur, dönünce süre kaldığı yerden devam eder", async () => {
+  const { room, connect, leave } = await makeRoom();
+  let at = null; room.ctx.storage.setAlarm = async (t) => { at = t; }; room.ctx.storage.deleteAlarm = async () => { at = null; };
+  const a = await connect("pidaaaaaaaa1", "Ali");
+  await room.webSocketMessage(a, JSON.stringify({ a: "start" }));
+  room.g.t = 1; room.g.ts = Date.now() - 2000; await room.schedule();
+  assert.ok(at, "bot sırası zamanlandı");
+  const ts0 = room.g.ts, t0 = room.g.t, h0 = JSON.stringify(room.g.h);
+  await leave(a);
+  assert.equal(at, null, "zamanlayıcı silindi");
+  assert.ok(room.g.pz, "oyun durdu");
+  await room.alarm(); // geç gelen alarm da oynatmaz
+  assert.equal(room.g.t, t0); assert.equal(JSON.stringify(room.g.h), h0);
+  room.g.pz -= 60000; // bir dakika sonra döndü
+  const a2 = await connect("pidaaaaaaaa1", "Ali");
+  assert.equal(room.g.pz, undefined);
+  assert.ok(room.g.ts - ts0 >= 59000, "süre bekleme kadar ileri kaydı");
+  assert.ok(at, "oyun devam ediyor");
+  assert.equal(room.g.p[0].off, 0); void a2;
+});
+
+test("arkadaşlarla oyunda biri çıkarsa oyun durmaz, yerine bot oynar", async () => {
+  const { room, connect, leave } = await makeRoom();
+  let at = null; room.ctx.storage.setAlarm = async (t) => { at = t; }; room.ctx.storage.deleteAlarm = async () => { at = null; };
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await room.webSocketMessage(a, JSON.stringify({ a: "start" }));
+  await leave(b);
+  assert.ok(!room.g.pz); assert.ok(at, "devam ediyor"); void a;
+});

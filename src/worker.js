@@ -100,8 +100,11 @@ export class Room extends DurableObject {
     await this.schedule();
   }
 
+  // Masadaki bütün insan oyuncuların bağlantısı koptuysa oyun durur (botlar kendi kendine oynamaz)
+  paused() { const g = this.g; return !!g && (g.ph == "play" || g.ph == "ara") && g.p.every((p) => p.bot || p.off); }
   async schedule() {
     const g = this.g;
+    if (this.paused()) { await this.ctx.storage.deleteAlarm(); return; }
     if (g && g.ph == "ara") { await this.ctx.storage.setAlarm(g.au || Date.now()); return; } // el arası bitince yeni el
     if (!g || g.ph != "play") { await this.ctx.storage.deleteAlarm(); return; }
     useGame(g); const p = g.p[g.t];
@@ -112,6 +115,7 @@ export class Room extends DurableObject {
 
   async alarm() {
     const g = this.g;
+    if (this.paused()) return;
     if (g && g.ph == "ara") { if (Date.now() < (g.au || 0) - 50) return this.schedule(); useGame(g); nextHand(); return this.commit(true); }
     if (!g || g.ph != "play") return;
     useGame(g); const p = g.p[g.t];
@@ -149,7 +153,10 @@ export class Room extends DurableObject {
     if (still) return;
     if (this.g.ph == "lobby") { // bekleme odasında çıkan yer kaplamasın; geri gelince yeniden eklenir
       this.g.p.splice(s, 1); this.pids.splice(s, 1);
-    } else this.g.p[s].off = 1; // oyunda yerini korur, geri dönünce kaldığı yerden devam eder
+    } else {
+      this.g.p[s].off = 1; // oyunda yerini korur, geri dönünce kaldığı yerden devam eder
+      if (this.paused() && !this.g.pz) this.g.pz = Date.now(); // herkes çıktı: oyun bekler
+    }
     await this.commit(false);
   }
 
@@ -175,7 +182,10 @@ export class Room extends DurableObject {
         const b = g.p.findIndex((p, k) => !p.bot && !this.online(this.pids[k]) && p.name.toLocaleLowerCase("tr") == nm);
         if (b >= 0) { this.pids[b] = pid; s = b; }
       }
-      if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (fc) p.fc = fc; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü."; }
+      if (s >= 0 && g.pz) { // durmuş oyun: süreler kaldığı yerden devam etsin
+        const dt = Date.now() - g.pz; for (const k of ["ts", "au", "gr"]) if (g[k]) g[k] += dt; delete g.pz;
+      }
+      if (s >= 0) { const p = g.p[s]; const was = p.off || p.away; p.off = 0; p.away = 0; p.to = 0; if (fc) p.fc = fc; if (g.ph == "lobby") p.name = cleanName(m.name); else if (was) g.last = p.name + " geri döndü, oyun kaldığı yerden devam ediyor."; }
       await this.commit(false); this.voiceList(); return;
     }
     const g = this.g; if (!g) fail("Oda bulunamadı.");
