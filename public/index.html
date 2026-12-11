@@ -395,7 +395,6 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 .bok{position:absolute;left:515px;top:150px;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:6px}.bok>div{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;border-radius:14px;background:#fff6e6;color:#4c1b12;box-shadow:0 6px 20px #000a;font:600 14px/1.25 'Baloo 2',sans-serif;white-space:nowrap}.bok span{display:flex;flex-direction:column}.bok small{font-size:12px;color:#7a3a2a}.bok button{border:0;border-radius:10px;padding:8px 12px;background:linear-gradient(#e0762f,#c2541b);color:#fff;font:700 14px 'Baloo 2',sans-serif;cursor:pointer}.bok.w>div{opacity:.92}
 .okq div button{width:auto!important;height:auto!important;padding:6px 14px!important;display:flex;flex-direction:column;align-items:center;gap:2px}.okq .t{display:grid;place-items:center;width:40px;height:54px;border-radius:7px;background:#fffaf0;box-shadow:0 2px 0 #c9b48f,0 3px 6px #0004;font:800 26px/1 'Baloo 2',sans-serif;font-style:normal}.okq small{font:600 12px 'Baloo 2',sans-serif;color:#7a3a2a}
 .av2 .aph{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.av2 .aph~.tm{left:50%;right:auto;transform:translateX(-50%);background:#000a;border-radius:8px;padding:2px 5px;text-shadow:none}
-.pr .per .t.sw,.per .t.m.sw{outline:3px solid #3ddc6c!important;outline-offset:1px;animation:swp .8s ease-in-out infinite alternate!important}@keyframes swp{to{outline-color:#3ddc6c44}}
 .bub{max-width:300px;padding:5px 12px;border-radius:14px;background:#fff6e6;color:#4c1b12;font:700 15px/1.25 'Baloo 2',sans-serif;box-shadow:0 4px 12px #0009;z-index:35;animation:fo2 5s forwards;pointer-events:none}.bub b{color:#a3262c}
 @keyframes fo2{0%,82%{opacity:1}100%{opacity:0;visibility:hidden}}
 /* Yeni masa düzeni: yeşil masa, ortada her oyuncunun per bölümü, sağda gösterge ve deste */
@@ -533,7 +532,7 @@ function rackPers(){const out=[];for(let r=0;r<2;r++){let seg=[];for(let k=0;k<=
    if(pt.flat().length==seg.length||!ap)out.push(...pt);else for(let j=0;j<seg.length;j+=2)out.push([seg[j],seg[j+1]])}seg=[]}}return out}
 function ordP(p){const sl=wsl(p),key=t=>{const s=sl.find(x=>x.w==t);return s?s.n:J(t)?99:N(t)};return [...p.a].sort((a,b)=>key(a)-key(b))}
 function rxH(f){const now=Date.now();return rxMs.filter(x=>now-x.ts<2600&&f(x)).map(x=>`<span class="rxe" style="animation-delay:-${now-x.ts}ms;margin-left:${x.dx}px">${x.e}</span>`).join('')}
-function persOf(k){const sw=swSet();return g.tb.map((p,x)=>p.o==k?`<div class="per" data-k="${x}">${ordP(p).map(t=>tb(t,sw.has(t)?'m sw':'m')).join('')}${rxH(r=>r.pk==x)}</div>`:'').join('')}
+function persOf(k){return g.tb.map((p,x)=>p.o==k?`<div class="per" data-k="${x}">${ordP(p).map(t=>tb(t,'m')).join('')}${rxH(r=>r.pk==x)}</div>`:'').join('')}
 /* El arası: önce o elde kim kaç yedi (kısa), sonra toplam tablo, sonra yeni el */
 let araSt=0;
 function araHtml(){const s=g.sm,now=Date.now(),st=now<(g.at||0)?1:2;araSt=st;const cd=Math.max(0,Math.ceil(((st==1?g.at:g.au)-now)/1000));
@@ -722,7 +721,6 @@ function drawT(){
   h+=ar.map((b,k)=>`<button class="bt3 d" data-a="${b[0]}" style="${ar.length>1?`width:74px;left:${929+k*78}px`:''}">${b[1]}</button>`).join('');
   h+=!my?`<button class="bt3 c off">Sıra: ${g.p[g.t].name}</button>`:!g.d?`<button class="bt3 c go" data-a="draw">Taş Çek</button>`:`<button class="bt3 c" data-a="open">${g.o[i]?'Per Koy':'Aç'}</button>`;
   const sp=[];
-  if(my&&g.d&&g.o[i]&&CF().okal)sp.push(['okm',okm?'Okey al: açık':'Okey al',okm]);
   if(my&&g.d&&g.dd!=null&&!g.ly)sp.push(['ub','Taşı geri bırak']);
   h+=sp.map((b,k)=>`<button class="sp2${b[2]?' on':''}" data-a="${b[0]}" style="top:346px;width:${sp.length>1?74:152}px;left:${929+k*78}px;${sp.length>1?'font-size:11px;':''}">${b[1]}</button>`).join('')}
  else{h+=`<div class="bt3 c off" style="display:grid;place-items:center;top:388px;height:42px">İzliyorsun</div>`;if(frS().length)h+=`<button class="bt3 o" data-a="sitm">Oyuna otur</button>`}
@@ -1126,9 +1124,9 @@ function runS(p){const rs=p.a.filter(t=>!J(t));if(p.t!='s'||!rs.length)return nu
 let okq=null; // okeyi sıralı pere işlerken "hangi uca?" sorusu
 let swq=null; // taş hem pere işlenebiliyor hem okeyin yerine geçiyorsa: "okeyi al mı, işle mi?"
 const okW=(p,t)=>p.t=='s'?!!ev(p.a.concat(t)):p.a.length<4&&!!pv([p.a.find(x=>!J(x)),t]); // taş bu pere işlenir mi
-// Seçili taşın yerine geçebileceği perdeki okeyler (Okey al'a basmadan alınabilsin)
+// Seçili taşın yerine geçebileceği perdeki okey: taşla pere dokununca okey alınır
 function swOf(p,t){if(t==null||J(t)||!CF().okal)return null;const s=wsl(p).find(x=>N(t)==x.n&&x.cs.includes(C(t)));return s?s.w:null}
-function swSet(){const i=mi();if(i<0||g.t!=i||!g.d||!g.o[i]||sel.length!=1)return new Set();return new Set(g.tb.map(p=>swOf(p,sel[0])).filter(x=>x!=null))}
+
 function work(k,sd,f){const i=mi();if(i<0||g.t!=i||!g.d||sel.length!=1)return;const t=sel[0];
  if(!okm&&!f&&g.o[i]){const p=g.tb[k],w=p&&swOf(p,t);if(w!=null){if(okW(p,t)){swq={k,t,c:C(t),n:N(t)};return draw()}sel=[];okq=null;return send({a:'swap',k,t})}}
  if(!okm&&!f&&J(t)){const p=g.tb[k],s0=p?runS(p):null;if(s0!=null){const n=p.a.length,l=s0-1>=1&&n<13,r=s0+n<=13&&n<13;
