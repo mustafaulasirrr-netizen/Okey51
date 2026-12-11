@@ -822,7 +822,7 @@ function cntT(i){if(g.o[i])return '';const sv=stg;stg=rackPers();const ps=stg.fi
  const n=g.t==i&&g.d?g.h[i].length-1:-1,fS=ps.length&&ps.flat().length==n,fP=pr.length&&pr.flat().length==n; // elden bitme: baraj aranmaz
  const v=ps.reduce((a,x)=>a+ev(x).v,0),S=[...new Set(pr.map(pv))].reduce((a,x)=>a+x,0),oS=fS||v>g.tS+1e-6,oP=fP||S>g.tP;
  return `<div class="cnt"><span class="${oS?'cok':''}">Düz ${fm(v)} / ${nS()}${fS?' · elden biter':''}${oS?' ✓':''}</span><span class="${oP?'cok':''}">Çift ${S} / ${nP()}${fP?' · elden biter':''}${oP?' ✓':''}</span></div>`}
-const QM=['👏','😂','😡','🔥','🙈','Hadi be!','Okeyi kim çekti?','Bitir artık!','Kolay gelsin','Şansa bak!','Var gel!','Elini çabuk tut!','Sok çıkar'];
+const QM=['Var gel !','Sok çıkar !','Bu oyun gahbedir !','Bu eli dağıtanı ....'];
 let chp=0,chMs=[],rxMs=[],rxT=null,hn=null,hnK='';
 const tn=t=>J(t)?'okey':['Kırmızı','Mavi','Siyah','Sarı'][C(t)]+' '+N(t);
 function hintAsk(){const i=mi();if(!g||g.ph!='play'||!(g.cfg||{}).hint||i<0||g.t!=i){hnK='';return}const k=[g.n,g.d,g.h[i].length,g.tb.length,g.dd,g.ly].join('-');if(k!=hnK){hnK=k;hn=null;send({a:'hint'})}}
