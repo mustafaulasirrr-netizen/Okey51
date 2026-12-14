@@ -754,7 +754,7 @@ let aPrev=null,shT=0;
 /* Otomatik masa gibi karıştırma: taşlar ortaya dökülür, kapak kapanıp döner, açılınca taşlar
    her oyuncunun önünde masanın altından yükselir. Masa her güncellemede yeniden çizildiği için
    sahne ayrı bir katmanda oynar. Toplam ~2 sn. */
-const SH_MS=5000,SH_RISE=3500,DL0=3300;
+const SH_MS=5000,DL0=3300;
 function shuffleFx(st0){shT=Date.now();const old=document.getElementById('fx');if(old)old.remove();
  const st=st0||document.getElementById('stg');if(!st)return;
  const src=[[550,380],[550,50],[170,160],[930,160]],tl=[];
