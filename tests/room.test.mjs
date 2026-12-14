@@ -316,3 +316,17 @@ test("oda sahibi izleyiciye geçerse sahiplik masadaki sıradakine geçer, koltu
   assert.equal(await send(a, { a: "sitl", s: 2 }), undefined, "Ali Veli'nin karşısına oturur");
   assert.equal(room.g.p[1].sk, 2);
 });
+
+test("oyun sırasında izleyiciye geçen oyuncunun yerine bot oynar, Oyuna otur ile geri döner; izleyici sesli sohbete katılır", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "start" });
+  const h1 = room.g.h[1].slice();
+  assert.equal(await send(b, { a: "stand" }), undefined);
+  assert.equal(room.g.p[1].bot, 1); assert.deepEqual(room.g.h[1], h1, "eli bot devraldı");
+  const v = b.out.findLast((m) => m.g).g;
+  assert.ok(v.ws.includes("Veli"), "yancı masasında"); assert.equal(v.p[1].fr, 1, "yer boş görünür");
+  assert.equal(await send(b, { a: "vjoin" }), undefined, "izleyici mikrofonla katılır");
+  assert.equal(await send(b, { a: "sit", k: 1 }), undefined);
+  assert.equal(room.g.p[1].name, "Veli"); assert.ok(!room.g.p[1].bot);
+});

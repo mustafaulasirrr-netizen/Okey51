@@ -265,10 +265,13 @@ export class Room extends DurableObject {
       else { if (g.p.length >= 4) fail("Masa dolu."); g.p.push({ name: cleanName(at.nm), sk, fc: at.fc || "" }); this.pids.push(at.pid); }
       this.normSk(); await this.commit(false); this.voiceList(); return;
     }
-    if (m.a == "stand") { // izleyici moduna geç (bekleme odasında)
-      if (g.ph != "lobby") fail("Oyun sırasında izleyiciye geçilemez.");
+    if (m.a == "stand") { // izleyici moduna geç
       if (i < 0) return;
-      g.p.splice(i, 1); this.pids.splice(i, 1); this.normSk();
+      if (g.ph == "lobby") { g.p.splice(i, 1); this.pids.splice(i, 1); this.normSk(); }
+      else { // oyun sürüyorsa yerine bot geçer; istediğinde "Oyuna otur" ile geri döner
+        const nm = g.p[i].name; g.p[i] = { name: "Bot " + i, bot: 1 }; this.pids[i] = "bot" + i + "-" + rnd(1e9);
+        g.last = nm + " izleyiciye geçti, yerine bot oynuyor.";
+      }
       await this.commit(false); this.voiceList(); return;
     }
     if (m.a == "sit") { // izleyici boş yere (bot ya da bağlantısı kopmuş oyuncunun yeri) kendisi oturur
