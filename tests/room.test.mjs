@@ -347,3 +347,24 @@ test("eşli oyun: karşılıklı oturanların puanı toplanır, az olan takımı
   assert.deepEqual(w, [room.g.p[0].name, room.g.p[2].name].sort());
 });
 
+
+test("masaya vur: 20. saniyeden önce olmaz, turda bir kez, herkese gider", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(a, { a: "start" });
+  const c = await connect("pidccccccc01", "Can");
+  room.g.t = 1; room.g.ts = Date.now() - 5000;
+  assert.match(await send(a, { a: "knock" }), /sn daha bekle/);
+  room.g.ts = Date.now() - 21000; b.out.length = 0; c.out.length = 0;
+  assert.equal(await send(a, { a: "knock" }), undefined);
+  const k = b.out.find((m) => m.kn).kn;
+  assert.equal(k.f, 0); assert.equal(k.to, 1);
+  assert.ok(c.out.some((m) => m.kn), "izleyici de görür");
+  assert.match(await send(a, { a: "knock" }), /zaten/);
+  b.out.length = 0;
+  assert.equal(await send(b, { a: "knock" }), undefined);
+  assert.ok(!b.out.some((m) => m.kn), "sırası gelen kendine vuramaz");
+  assert.match(await send(c, { a: "knock" }), /İzleyiciler/);
+  room.g.ts = Date.now() - 22000; // yeni tur (farklı başlangıç zamanı)
+  assert.equal(await send(a, { a: "knock" }), undefined, "yeni turda yine vurabilir");
+});

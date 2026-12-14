@@ -6,6 +6,7 @@ import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, e
 
 const CODE_RE = /[^A-Z0-9]/g;
 const ACC_W = { b: 1, hk: 3, k: 3, g: 5, f: 10, t: 25 }; // aksesuarların açıldığı birincilik sayısı
+const knockMs = () => Math.min(20000, CF().tl * 1000 * 2 / 3); // masaya vur düğmesi sürenin 20. saniyesinde açılır
 const RECON_MS = 30000; // bağlantısı kopan oyuncuya geri dönmesi için tanınan süre (bot onayı bundan sonra)
 // Yönetici sayfası: gizli anahtarın yalnızca SHA-256 özeti burada (anahtarın kendisi repoda yok)
 const ADMIN_HASH = "ff4d638396306f9e12f6343a418e80c978b4d2f80a99f34ba5955389c93f4e54";
@@ -260,6 +261,19 @@ export class Room extends DurableObject {
       if (now - (at.rxt || 0) < 600) return;
       ws.serializeAttachment({ ...at, rxt: now });
       const out = JSON.stringify({ rx: { f: i, e, to, pk, id: now + "-" + rnd(1e6) } });
+      for (const o of this.ctx.getWebSockets()) { try { if (o.readyState === 1) o.send(out); } catch (x) {} }
+      return;
+    }
+    // Masaya vur: sırası gelen uzun düşünürken (20. saniyeden sonra) diğer oyuncular bir kez "Hadi oyna!" diyebilir
+    if (m.a == "knock") {
+      if (i < 0) fail("İzleyiciler masaya vuramaz.");
+      const p = g.p[g.t]; if (g.ph != "play" || g.pz || g.t == i || !p || p.bot || p.away || p.off) return;
+      const now = Date.now(), el = now - (g.ts || now);
+      if (el < knockMs()) fail("Masaya vurmak için " + Math.ceil((knockMs() - el) / 1000) + " sn daha bekle.");
+      const at = ws.deserializeAttachment() || {}, key = g.t + ":" + g.ts;
+      if (at.knk == key) fail("Bu turda zaten masaya vurdun.");
+      ws.serializeAttachment({ ...at, knk: key });
+      const out = JSON.stringify({ kn: { f: i, to: g.t, id: now + "-" + rnd(1e6) } });
       for (const o of this.ctx.getWebSockets()) { try { if (o.readyState === 1) o.send(out); } catch (x) {} }
       return;
     }
