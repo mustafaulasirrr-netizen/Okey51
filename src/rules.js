@@ -88,7 +88,7 @@ function score(w, t) {
     return { n: p.name, o: g.o[k] == "p" ? 2 : g.o[k] ? 1 : 0, left, base, ex, tot: ex + base };
   });
   rows.forEach((r, k) => (g.pen[k] = r.tot));
-  g.sm = { n: g.n, w: w < 0 ? null : g.p[w].name, cat, x, ed: ed ? 1 : 0, rows };
+  g.sm = { n: g.n, w: w < 0 ? null : g.p[w].name, cat, x, ed: ed ? 1 : 0, ok: w >= 0 && J(t) ? 1 : 0, rows }; // ok: okeyle bitti
   (g.hist = g.hist || []).push({ n: g.n, w, rows: rows.map((r) => r.tot), cat, x, sahte: g.sahte, ind: g.ind,
     d: rows.map((r, k) => ({ o: g.o[k] || 0, l: r.left, b: r.base, e: r.ex })), pl: (g.pl || []).slice() });
   g.p.forEach((_, k) => (g.tot[k] += g.pen[k]));
