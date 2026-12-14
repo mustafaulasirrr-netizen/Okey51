@@ -282,3 +282,37 @@ test("oda sahibi çıkarsa onay masadaki sıradaki kişiye geçer", async () => 
   assert.equal(await send(b, { a: "bok", k: 0 }), undefined);
   assert.equal(room.g.p[0].ok, 1);
 });
+
+test("davetle gelen önce izler, koltuğunu kendisi seçer; oyun sırası koltuklara göre", async () => {
+  const { room, send } = await makeRoom();
+  const mk = async (pid, name, pick) => { const ws = { readyState: 1, att: null, out: [], serializeAttachment(a) { this.att = a; }, deserializeAttachment() { return this.att; }, send(m) { this.out.push(JSON.parse(m)); }, close() {} };
+    room.ctx.getWebSockets = ((socks) => () => socks.filter((s) => s.readyState === 1))(room.__s = (room.__s || []).concat(ws));
+    await room.webSocketMessage(ws, JSON.stringify({ a: "hello", pid, name, pick })); return ws; };
+  const a = await mk("pidaaaaaaaa1", "Ali", 1); // oda boş: sahibi olarak oturur
+  assert.equal(room.g.p.length, 1); assert.equal(room.g.p[0].sk, 0);
+  const b = await mk("pidbbbbbbbb1", "Veli", 1);
+  assert.equal(room.g.p.length, 1, "Veli henüz oturmadı");
+  assert.deepEqual(b.out.findLast((m) => m.g).g.ws, ["Veli"], "yancı masasında");
+  assert.match(await send(b, { a: "sitl", s: 0 }), /dolu/);
+  assert.equal(await send(b, { a: "sitl", s: 2 }), undefined);
+  assert.equal(room.g.p[1].sk, 2); assert.deepEqual(b.out.findLast((m) => m.g).g.ws, []);
+  assert.equal(await send(b, { a: "sitl", s: 3 }), undefined, "yer değiştirir"); assert.equal(room.g.p[1].sk, 3);
+  const c = await mk("pidccccccc01", "Can", 1);
+  assert.match(await send(c, { a: "sitl", s: 3 }), /dolu/);
+  assert.equal(await send(c, { a: "sitl", s: 1 }), undefined);
+  assert.equal(await send(c, { a: "stand" }), undefined, "izleyici moduna geçer");
+  assert.equal(room.g.p.length, 2); assert.deepEqual(c.out.findLast((m) => m.g).g.ws, ["Can"]);
+  await send(a, { a: "start" });
+  assert.deepEqual(room.g.p.map((p) => p.name), ["Ali", "Bot 1", "Bot 2", "Veli"], "Veli 3. koltukta");
+  assert.equal(room.pids[3], "pidbbbbbbbb1");
+});
+
+test("oda sahibi izleyiciye geçerse sahiplik masadaki sıradakine geçer, koltuklar döner", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  await send(b, { a: "sitl", s: 2 });
+  await send(a, { a: "stand" });
+  assert.equal(room.g.p[0].name, "Veli"); assert.equal(room.g.p[0].sk, 0);
+  assert.equal(await send(a, { a: "sitl", s: 2 }), undefined, "Ali Veli'nin karşısına oturur");
+  assert.equal(room.g.p[1].sk, 2);
+});

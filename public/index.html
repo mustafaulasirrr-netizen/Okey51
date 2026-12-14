@@ -208,7 +208,7 @@ html.lb #app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(e
 .lh .lrc button{height:36px;padding:0 12px;border-radius:10px;border:0;background:#d9692f;color:#fff;font-weight:800;font-size:14px}
 .lh .lpc{padding:6px 12px;border-radius:999px;background:#0004;border:1px solid #f3c35b66;font-weight:700;font-size:15px}
 .lm{flex:1;min-height:0;display:flex;gap:16px;align-items:stretch}
-.lt{flex:1.3;min-height:0;display:grid;grid-template-columns:1fr 1.6fr 1fr;grid-template-rows:1fr 1.3fr 1fr;grid-template-areas:'. s2 .' 's1 tb s3' '. s0 .';gap:8px;align-items:center;justify-items:center}
+.lt{flex:1.3;min-height:0;display:grid;grid-template-columns:1fr 1.6fr 1fr;grid-template-rows:1fr 1.3fr 1fr;grid-template-areas:'yw s2 .' 's1 tb s3' '. s0 .';gap:8px;align-items:center;justify-items:center}
 .ltb{grid-area:tb;width:100%;height:100%;min-height:130px;border-radius:40%/50%;background:radial-gradient(ellipse at center,#3f9a52,#1f6a34 70%);border:10px solid #8a5a2b;box-shadow:0 0 0 4px #4a2a12,inset 0 0 40px #0007;display:grid;place-items:center;text-align:center;color:#fff;font-weight:700;font-size:15px;padding:10px}
 .ltb b{display:block;font-size:30px;letter-spacing:3px;color:#ffe9a8}
 .lse{width:100%;max-width:190px;min-height:96px;border-radius:18px;background:#3a1015;border:1px solid #8a2f37;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;line-height:1.15}
@@ -218,6 +218,9 @@ html.lb #app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(e
 .lse.me{border:2px solid #f3c35b}.lse.spk{box-shadow:0 0 0 3px #7fe0a0}
 .lse.em{background:#0002;border:2px dashed #fbeee055}.lse.em .av2{background:#0003;border:2px dashed #fbeee077;color:#fbeee0}
 .lse.wt{border:2px dashed #f3c35b}.lse.wt .av2{background:#0003;color:#f3c35b;border-color:#f3c35b;animation:pl 1.2s infinite}
+.lyw{grid-area:yw;align-self:start;justify-self:start;display:flex;flex-direction:column;gap:6px;max-width:100%}.lsb{white-space:nowrap;height:36px;padding:0 12px;border-radius:12px;border:1px solid #a3383f;background:#5c141c;color:#fbeee0;font:800 14px 'Baloo 2',sans-serif;cursor:pointer;display:inline-flex;align-items:center;align-self:flex-start}.lsb.on{background:#1f5a8a;border-color:#4f8fc4;cursor:default}
+.ywm{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 8px;border-radius:12px;background:#0003;border:1px dashed #fbeee044;font-size:12px}.ywm b{width:100%;font-size:12px;color:#f3c35b}.ywm span{padding:1px 8px;border-radius:9px;background:#ffffff14;font-weight:700}.ywm small{opacity:.7}
+button.lse.pk{cursor:pointer;font:inherit;color:inherit}button.lse.pk:hover{border-color:#f3c35b}button.lse.pk b{color:#f3c35b}
 .ls0{grid-area:s0}.ls1{grid-area:s1}.ls2{grid-area:s2}.ls3{grid-area:s3}
 .lp{flex:1;max-width:440px;min-height:0;display:flex;flex-direction:column;gap:10px}
 .lbx{flex:1;min-height:0;overflow:auto}.lgo,.lfx,.lrw{flex:none}
@@ -231,6 +234,7 @@ html.lb #app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(e
 .lw .er{margin:0}.lh .lrc i{font-style:normal}.lrw{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .hmd .b{font-family:'Baloo 2',sans-serif}.hmd .b.off{opacity:.75}.hmd .bx{background:none;padding:0}.hmd .ng h2{font-size:20px;margin:6px 0}
 @media (max-aspect-ratio:1/1){.lw{padding:10px;gap:8px}.lh{flex-wrap:nowrap;gap:6px}.lh .lbk{padding:0 10px}.lh .lbk span,.lh .lrc i{display:none}.lh .lrc{font-size:18px;gap:6px}.lh .lpc{font-size:13px;padding:5px 8px;white-space:nowrap}
+ .lsb{height:28px;padding:0 8px;font-size:12px;white-space:nowrap}.ywm{padding:3px 6px;font-size:11px}.ywm b{font-size:11px}
  .lm{flex-direction:column;gap:8px}.lt{flex:none;height:290px;grid-template-rows:1fr 1.2fr 1fr;gap:6px}.lp{max-width:none;flex:1;gap:8px}
  .lse{min-height:0;height:100%;max-height:92px;padding:4px;gap:2px}.lse .av2{width:34px;height:34px;font-size:17px;border-width:2px}.lse b{font-size:15px}.lse small{font-size:11px}
  .ltb{border-width:7px;font-size:13px;padding:6px}.ltb b{font-size:24px}
@@ -853,7 +857,7 @@ function send(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else err('Ba
 function connect(code,name){window.RM=code;if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'rm',r:code}));try{localStorage.setItem('okroom',code)}catch(e){}navGuard('/?oda='+code);
  ref=ref||{};if(!g){g={ph:'lobby',p:[],n:1,tot:[],cfg:{}};}draw();
  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws?room='+encodeURIComponent(code));
- ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name,fc:ls_('okfc','')}));if(vs){ws.send(JSON.stringify({a:'vjoin'}));if(vm)ws.send(JSON.stringify({a:'vmute',m:1}))}};
+ ws.onopen=()=>{wsTry=0;ws.send(JSON.stringify({a:'hello',pid:PID,name,fc:ls_('okfc',''),pick:1}));if(vs){ws.send(JSON.stringify({a:'vjoin'}));if(vm)ws.send(JSON.stringify({a:'vmute',m:1}))}};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err){err(m.err);return}
   if(m.vc){if(m.me!=null&&m.me!==vMe){const o=vMe;vMe=m.me;if(vs){Object.keys(pcs).forEach(vDrop);if(ans[o]){ans[vMe]=ans[o];delete ans[o]}}}vcl=m.vc;vmu=m.vm||[];vnm=m.vn||{};vSync();draw();return}
@@ -926,7 +930,7 @@ function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
    if(myName()&&!confirm('Bu tarayıcıdaki profilin'+(U.me?' ('+U.me.n+', kod '+U.me.c+')':'')+' yerine '+c.n+' (kod '+c.c+') profili açılsın mı?'))return;
    lsSet('okpid',c.pid);lsSet('okn',c.n);['okfc','okroom','okph'].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});location.replace('/');return}
   if('me' in m){U={me:m.me,fr:m.fr||[],iv:m.iv||[],vk:m.vk};if(m.me&&!pushChk){pushChk=1;pushCheck(1)}
-   if(m.me&&m.me.c!=ls_('okfc','')){lsSet('okfc',m.me.c);if(ws&&ws.readyState==1&&g)ws.send(JSON.stringify({a:'hello',pid:PID,name:myName()||'Oyuncu',fc:m.me.c}))}
+   if(m.me&&m.me.c!=ls_('okfc','')){lsSet('okfc',m.me.c);if(ws&&ws.readyState==1&&g)ws.send(JSON.stringify({a:'hello',pid:PID,name:myName()||'Oyuncu',fc:m.me.c,pick:1}))}
    if(m.me&&pendAdd){const c=pendAdd;pendAdd='';if(!window.RM)try{history.replaceState(null,'','/')}catch(x){}if(c!=m.me.c)uSend({a:'add',c});else toast('Bu senin kendi arkadaş linkin. Arkadaşına gönder.')}
    if(m.me&&!m.me.pv&&myPhoto()&&!phSent)phUp();
    if(m.me&&m.me.st&&!m.me.st.n&&!ls_('okstimp','')){const L=localStats();if(L.n){uSend({a:'imp',st:L})}lsSet('okstimp','1')}
@@ -972,15 +976,16 @@ function frHtml(){if(!U.me)return `<h3>Arkadaşlar</h3><p>${myName()?'Bağlanıy
 ${pushHtml()}<div class="frl">${U.fr.length?U.fr.map(f=>`<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${!f.on?'çevrimdışı':f.pl?'çevrimiçi · oyunda':'çevrimiçi'}${f.pn?' · 🔔':''} · ${f.c}</small></span>${inL&&g.p.some(p=>p.fc==f.c)?'<span class="ok2">Masada ✓</span>':inL&&inv.some(x=>x.c==f.c)?'<span class="ok2">Davet edildi</span>':f.on||f.pn?`<button data-a="hfinv" data-k="${f.c}">${inL?'Davet et':'Masaya çağır'}</button>`:''}<button class="g" data-a="hfdel" data-k="${f.c}" aria-label="${f.n} arkadaşını sil">Sil</button></div>`).join(''):'<p>Henüz arkadaşın yok. Kodunu arkadaşına gönder; o ekleyince ikiniz de birbirinizin listesinde görünürsünüz.</p>'}</div>
 <button class="hb g" data-a="hx">Kapat</button>`}
 /* Bekleme masası: oda kurulunca buraya gelinir. Davet edilen arkadaşların hepsi gelince "Oyunu başlat" açılır. */
-function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=>p.fc==c),wait=inv.filter(x=>!here(x.c)),base=i>=0?i:0,pos=['ls0','ls3','ls2','ls1'];let wq=wait.slice();
- const seat=k=>{const c=pos[(k-base+4)%4];
-  if(k<L){const p=g.p[k];return `<div class="lse ${c}${p.id=='me'?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}"><span class="av2">${(u=>u?`<img src="${u}" alt="">`:(p.name||'?')[0].toLocaleUpperCase('tr'))(p.id=='me'?myPhoto():p.fc?phUrl(p.fc,((U.fr||[]).find(f=>f.c==p.fc)||{}).pv):'')}<i class="${p.away?'off':''}"></i></span><b>${k==0?'👑 ':''}${p.name}</b><small>${p.id=='me'?'sen':p.away?'bağlantı yok':k==0?'oda sahibi':'masada'}${vcl.includes(k)?' · 🎤':''}</small></div>`}
-  const w=wq.shift();if(w)return `<div class="lse wt ${c}"><span class="av2">?</span><b>${w.n}</b><small>davet edildi · bekleniyor</small></div>`;
-  return `<div class="lse em ${c}"><span class="av2">+</span><b>Boş yer</b><small>başlayınca bot oturur</small></div>`};
+function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=>p.fc==c),wait=inv.filter(x=>!here(x.c)),skOf=k=>g.p[k].sk??k,base=i>=0?skOf(i):0,pos=['ls0','ls3','ls2','ls1'];
+ const seat=sk=>{const c=pos[(sk-base+4)%4],k=g.p.findIndex((p,x)=>skOf(x)==sk);
+  if(k>=0){const p=g.p[k];return `<div class="lse ${c}${p.id=='me'?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}"><span class="av2">${(u=>u?`<img src="${u}" alt="">`:(p.name||'?')[0].toLocaleUpperCase('tr'))(p.id=='me'?myPhoto():p.fc?phUrl(p.fc,((U.fr||[]).find(f=>f.c==p.fc)||{}).pv):'')}<i class="${p.away?'off':''}"></i></span><b>${k==0?'👑 ':''}${p.name}</b><small>${p.id=='me'?'sen':p.away?'bağlantı yok':k==0?'oda sahibi':'masada'}${vcl.includes(k)?' · 🎤':''}</small></div>`}
+  if(i!=0)return `<button class="lse em pk ${c}" data-a="lsit" data-s="${sk}"><span class="av2">+</span><b>${i<0?'Buraya otur':'Buraya geç'}</b><small>dokun, bu yere otur</small></button>`;
+  return `<div class="lse em ${c}"><span class="av2">+</span><b>Boş yer</b><small>${wait.length?'davetli gelince seçer':'başlayınca bot oturur'}</small></div>`};
+ const wsN=g.ws||[],yw=`<div class="lyw">${i>=0?`<button class="lsb" data-a="lstand">👁 İzleyici modu</button>`:'<span class="lsb on">👁 İzliyorsun</span>'}<div class="ywm"><b>Yancı masası</b>${wsN.length?wsN.map(n=>`<span>${n}</span>`).join(''):'<small>kimse izlemiyor</small>'}</div></div>`;
  let go;
  if(i==0)go=wait.length?`<button class="lgo" disabled>Davetliler bekleniyor<small>${wait.map(x=>x.n).join(', ')} gelince başlayabilirsin</small></button><button class="lfx" data-a="lforce">Beklemeden başlat</button>`
   :`<button class="lgo" data-a="start">OYUNU BAŞLAT<small>${L} kişi${L<4?' + '+(4-L)+' bot':''}</small></button>`;
- else go=`<button class="lgo" disabled>${i>0?'Oda sahibi başlatacak':'Oda dolu'}<small>${i>0?(g.p[0]?g.p[0].name:'Oda sahibi')+' başlatınca masaya geçersin':'İzleyici olarak bekliyorsun'}</small></button>`;
+ else go=`<button class="lgo" disabled>${i>0?'Oda sahibi başlatacak':L<4?'Yerini seç':'Masa dolu'}<small>${i>0?(g.p[0]?g.p[0].name:'Oda sahibi')+' başlatınca oyun başlar':L<4?'Masadaki boş bir yere dokunup otur':'İzleyici olarak bekliyorsun'}</small></button>`;
  const fr=U.fr||[];
  const frs=!myName()?'':!U.me?'<p>Arkadaş listen yükleniyor…</p>':fr.length?`<div class="frl">${fr.map(f=>{const inR=here(f.c),iv=inv.some(x=>x.c==f.c);
   return `<div class="frw">${fav(f)}<span><b>${f.n}</b><small>${inR?'masada':iv?'davet edildi':!f.on?'çevrimdışı'+(f.pn?' · 🔔 bildirimle çağrılır':''):f.pl?'çevrimiçi · oyunda':'çevrimiçi'}</small></span>${inR?'<span class="ok2">Masada ✓</span>':i<0?'':iv?`${f.on||f.pn?`<button class="g" data-a="linv" data-k="${f.c}">Tekrar çağır</button>`:''}<button class="g" data-a="lunv" data-k="${f.c}" aria-label="Daveti iptal et">×</button>`:f.on||f.pn?`<button data-a="linv" data-k="${f.c}"${L>=4?' disabled':''}>Davet et</button>`:''}</div>`}).join('')}</div>`
@@ -990,7 +995,7 @@ function drawLobby(){const i=mi(),L=g.p.length,inv=g.inv||[],here=c=>g.p.some(p=
 <header class="lh"><button class="lbk" data-a="leave" aria-label="Ana sayfaya dön">←<span> Ana sayfa</span></button><div class="lrc">Oda <b>${window.RM}</b><button data-a="inv"><i>Linki </i>Paylaş</button></div><span class="lpc">${L}/4 oyuncu</span></header>
 ${msg?`<p class="er">${msg}</p>`:''}
 <main class="lm">
-<section class="lt" aria-label="Masa">${[0,1,2,3].map(seat).join('')}<div class="ltb"><span>51 OKEY<b>${window.RM}</b>${wait.length?wait.length+' davetli bekleniyor':L<4?'Arkadaşlarını çağır':'Masa hazır'}</span></div></section>
+<section class="lt" aria-label="Masa">${yw}${[0,1,2,3].map(seat).join('')}<div class="ltb"><span>51 OKEY<b>${window.RM}</b>${wait.length?wait.map(x=>x.n).join(', ')+' bekleniyor':L<4?'Arkadaşlarını çağır':'Masa hazır'}</span></div></section>
 <aside class="lp">${go}
 <div class="lbx"><h3>Arkadaşlarını davet et <button data-a="hfr">+ Arkadaş ekle</button></h3>${frs}</div>
 <div class="lrw"><button class="${vs?'on':''}" data-a="vc">${vs?(vm?'🔇 Mikrofon kapalı':'🎤 Sesli sohbettesin'):'🎤 Sesli sohbet'}${vcl.length?' · '+vcl.length:''}</button>${vs?'<button data-a="vx">Sesliden çık</button>':''}<button data-a="lcfg">⚙️ Oda ayarları</button>${g.st&&g.st.games&&g.st.games.length?'<button data-a="lst">🏆 Odanın puanları</button>':''}<button data-a="mu">${mu?'🔇 Oyun sesi kapalı':'🔊 Oyun sesi açık'}</button></div>
@@ -1098,6 +1103,8 @@ function hAct(a,el){
 function act(a,el){if(a&&a[0]=='h'){const r=hAct(a,el);if(r!=='x')return}
  if(a=='bok')return send({a:'bok',k:+el.dataset.k});
  if(a=='shc'){shareCard();return}
+ if(a=='lsit')return send({a:'sitl',s:+el.dataset.s});
+ if(a=='lstand')return send({a:'stand'});
  if(a=='linv'){const f=(U.fr||[]).find(x=>x.c==el.dataset.k);if(f)lInv(f.c,f.n);return}
  if(a=='lunv')return send({a:'winx',c:el.dataset.k});
  if(a=='lforce'){if(confirm('Davet ettiğin arkadaşları beklemeden başlansın mı? Boş yerlere bot oturur.'))send({a:'start',force:1});return}

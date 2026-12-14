@@ -61,9 +61,9 @@ export class Room extends DurableObject {
     const g = this.g; if (!g) return null;
     const v = JSON.parse(JSON.stringify(g));
     v.p = g.p.map((p, k) => ({ name: p.name, bot: p.bot ? 1 : 0, away: p.away || p.off ? 1 : 0, id: k == s ? "me" : "p" + k, fc: p.fc || "",
-      on: this.online(this.pids[k]) ? 1 : 0, bk: p.ok ? 1 : 0, // bk: oda sahibi yerine botun oynamasını onayladı
+      on: this.online(this.pids[k]) ? 1 : 0, sk: p.sk ?? k, bk: p.ok ? 1 : 0, // bk: oda sahibi yerine botun oynamasını onayladı
       fr: g.ph != "lobby" && (p.bot || !this.online(this.pids[k])) ? 1 : 0 }));
-    v.own = this.owner();
+    v.own = this.owner(); v.ws = this.watchers();
     if (g.h) v.h = g.h.map((h, k) => (k == s ? h : Array(h.length).fill(null)));
     v.pc = g.pile ? g.pile.length : 0; delete v.pile;
     if (g.ph == "lobby" || g.ph == "end") v.st = this.st; // odanın kalıcı puan tablosu (oyun sırasında gönderilmez)
@@ -102,6 +102,22 @@ export class Room extends DurableObject {
   }
 
   // Masadaki bütün insan oyuncuların bağlantısı koptuysa oyun durur (botlar kendi kendine oynamaz)
+  // Bekleme odasında koltuklar (sk 0-3, sıra yönünde). Oda sahibi (g.p[0]) hep 0'da: sahibi değişirse herkes döner.
+  freeSk() { const u = new Set(this.g.p.map((p) => p.sk)); return [0, 1, 2, 3].find((k) => !u.has(k)); }
+  normSk() {
+    const g = this.g; if (!g || g.ph != "lobby" || !g.p.length) return;
+    g.p.forEach((p, k) => { if (!Number.isInteger(p.sk)) p.sk = k; });
+    const r = g.p[0].sk; if (r) g.p.forEach((p) => (p.sk = (p.sk - r + 4) % 4));
+  }
+  // Masayı izleyenler (yancı masası)
+  watchers() {
+    const seen = new Set(), out = [];
+    for (const o of this.ctx.getWebSockets()) {
+      if (o.readyState !== 1) continue; const a = o.deserializeAttachment() || {};
+      if (!a.pid || this.pids.includes(a.pid) || seen.has(a.pid)) continue; seen.add(a.pid); out.push(a.nm || "İzleyici");
+    }
+    return out;
+  }
   // Onay veren "oda sahibi": masadaki ilk bağlı insan oyuncu (asıl sahibi çıktıysa sıradaki)
   owner() { const g = this.g; if (!g) return -1; return g.p.findIndex((p, k) => !p.bot && !p.off && this.online(this.pids[k])); }
   // Arkadaşın yerine bot ancak oda sahibi onaylarsa oynar
@@ -155,11 +171,11 @@ export class Room extends DurableObject {
 
   async gone(ws) {
     const a = ws.deserializeAttachment() || {}; if (!a.pid || !this.g) return;
-    const s = this.pids.indexOf(a.pid); if (s < 0) return;
+    const s = this.pids.indexOf(a.pid); if (s < 0) { this.sendAll(true); return; } // izleyici çıktı: yancı masası güncellensin
     const still = this.ctx.getWebSockets().some((o) => o !== ws && o.readyState === 1 && (o.deserializeAttachment() || {}).pid === a.pid);
     if (still) return;
     if (this.g.ph == "lobby") { // bekleme odasında çıkan yer kaplamasın; geri gelince yeniden eklenir
-      this.g.p.splice(s, 1); this.pids.splice(s, 1);
+      this.g.p.splice(s, 1); this.pids.splice(s, 1); this.normSk();
     } else {
       this.g.p[s].off = 1; // oyunda yerini korur, geri dönünce kaldığı yerden devam eder
       if (this.paused() && !this.g.pz) this.g.pz = Date.now(); // herkes çıktı: oyun bekler
@@ -178,11 +194,11 @@ export class Room extends DurableObject {
         const nm = cleanName(m.name).toLocaleLowerCase("tr");
         const d = g.p.findIndex((p, k) => p.name.toLocaleLowerCase("tr") == nm && !this.online(this.pids[k]));
         if (d >= 0) { this.pids[d] = pid; s = d; }
-        else {
+        else if (!m.pick || !g.p.length) { // pick: davetle/linkle gelen kendi koltuğunu seçer (önce izler)
           const x = g.p.length >= 4 ? g.p.findIndex((p, k) => !this.online(this.pids[k])) : -1; // dolu ama bağlı olmayan varsa yerini aç
-          if (x >= 0) { g.p.splice(x, 1); this.pids.splice(x, 1); }
+          if (x >= 0) { g.p.splice(x, 1); this.pids.splice(x, 1); this.normSk(); }
         }
-        if (s < 0 && g.p.length < 4) { g.p.push({ name: cleanName(m.name) }); this.pids.push(pid); s = g.p.length - 1; }
+        if (s < 0 && (!m.pick || !g.p.length) && g.p.length < 4) { g.p.push({ name: cleanName(m.name), sk: this.freeSk() }); this.pids.push(pid); s = g.p.length - 1; this.normSk(); }
       }
       if (s < 0 && g.ph != "lobby") { // oyun sürüyorsa: kendi yerinden düşen (aynı isim) geri oturur; diğerleri izleyici olarak girer, "Oyuna otur" ile kendisi oturur
         const nm = cleanName(m.name).toLocaleLowerCase("tr");
@@ -235,6 +251,26 @@ export class Room extends DurableObject {
       for (const o of this.ctx.getWebSockets()) { const at = o.deserializeAttachment() || {}; if (at.v && o.readyState === 1 && this.vid(o) === to) { try { o.send(out); } catch (e) {} } }
       return;
     }
+    if (m.a == "sitl") { // bekleme odasında koltuk seç (izliyorsan otur, oturuyorsan yer değiştir)
+      if (g.ph != "lobby") fail("Oyun başladı; boş yer için \"Oyuna otur\"u kullan.");
+      const sk = m.s; if (![0, 1, 2, 3].includes(sk)) fail("Geçersiz yer.");
+      const o = g.p.findIndex((p) => p.sk === sk);
+      if (o >= 0 && o != i) {
+        if (this.online(this.pids[o])) fail("Bu yer dolu.");
+        if (o == 0) fail("Bu yer oda sahibinin.");
+        g.p.splice(o, 1); this.pids.splice(o, 1);
+      }
+      const at = ws.deserializeAttachment() || {}, me = this.pids.indexOf(at.pid);
+      if (me >= 0) { if (me == 0) fail("Oda sahibi yer değiştiremez, diğerleri onun etrafına oturur."); g.p[me].sk = sk; }
+      else { if (g.p.length >= 4) fail("Masa dolu."); g.p.push({ name: cleanName(at.nm), sk, fc: at.fc || "" }); this.pids.push(at.pid); }
+      this.normSk(); await this.commit(false); this.voiceList(); return;
+    }
+    if (m.a == "stand") { // izleyici moduna geç (bekleme odasında)
+      if (g.ph != "lobby") fail("Oyun sırasında izleyiciye geçilemez.");
+      if (i < 0) return;
+      g.p.splice(i, 1); this.pids.splice(i, 1); this.normSk();
+      await this.commit(false); this.voiceList(); return;
+    }
     if (m.a == "sit") { // izleyici boş yere (bot ya da bağlantısı kopmuş oyuncunun yeri) kendisi oturur
       if (i >= 0) fail("Zaten masadasın.");
       if (g.ph == "lobby") fail("Oyun başlamadı, odaya yeniden gir.");
@@ -277,7 +313,14 @@ export class Room extends DurableObject {
       const wait = (g.inv || []).filter((x) => !g.p.some((p) => p.fc == x.c));
       if (wait.length && !m.force) fail("Davet ettiğin arkadaşlar henüz gelmedi: " + wait.map((x) => x.n).join(", ") + ".");
       g.inv = [];
-      if (m.prac && g.p.length == 1) g.cfg = { ...(g.cfg || {}), hint: 1, tl: 60 }; // alıştırma: ipuçlu, bol süreli
+      { // koltuk sırasına diz: oyun sırası masadaki yerlere göre
+        this.normSk(); const ord = g.p.map((p, k) => k).sort((a, b) => (g.p[a].sk ?? a) - (g.p[b].sk ?? b));
+        const P = ord.map((k) => g.p[k]), I = ord.map((k) => this.pids[k]), byS = new Map(P.map((p, k) => [p.sk ?? k, k]));
+        const np = [], ni = [];
+        for (let sk = 0; sk < 4; sk++) { if (byS.has(sk)) { const k = byS.get(sk); np.push(P[k]); ni.push(I[k]); } else { np.push({ name: "Bot " + sk, bot: 1 }); ni.push("bot" + sk + "-" + rnd(1e9)); } }
+        g.p = np.map((p) => { const q = { ...p }; delete q.sk; return q; }); this.pids = ni;
+      }
+      if (m.prac && g.p.filter((p) => !p.bot).length == 1) g.cfg = { ...(g.cfg || {}), hint: 1, tl: 60 }; // alıştırma: ipuçlu, bol süreli
       while (g.p.length < 4) { g.p.push({ name: "Bot " + g.p.length, bot: 1 }); this.pids.push("bot" + g.p.length + "-" + rnd(1e9)); }
       g.tot = g.p.map(() => 0); g.n = 1; g.last = ""; g.cats = {}; g.hist = []; g.sm = null;
       deal(); return this.commit(true);
@@ -290,7 +333,7 @@ export class Room extends DurableObject {
     if (m.a == "new") {
       if (g.ph != "end") fail("Oyun henüz bitmedi.");
       const keep = g.p.map((p, k) => k).filter((k) => !g.p[k].bot && this.online(this.pids[k])); // sadece şu an bağlı olanlar kalır
-      this.g = { ph: "lobby", p: keep.map((k) => ({ name: g.p[k].name })), n: 1, tot: [], cfg: g.cfg || {} };
+      this.g = { ph: "lobby", p: keep.map((k, j) => ({ name: g.p[k].name, fc: g.p[k].fc || "", sk: j })), n: 1, tot: [], cfg: g.cfg || {} };
       this.pids = keep.map((k) => this.pids[k]); return this.commit(false);
     }
     if (g.ph == "ara") fail("Yeni el dağıtılıyor, biraz bekle.");
