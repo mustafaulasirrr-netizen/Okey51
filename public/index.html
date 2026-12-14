@@ -346,7 +346,10 @@ html.pm .stg .bt3.c{background:linear-gradient(#fff7e8,#ead5b2);color:#4c1b12;bo
 .deck.rise2,.gst.rise2{animation:rise2 .7s ease-out var(--d) both}
 @media (prefers-reduced-motion:reduce){#fx{display:none}.t.rise,.bkt.rise,.bkl.rise,.bkr.rise,.deck.rise2,.gst.rise2{animation:none}}
 #ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;transform-origin:0 0;will-change:transform}
-#ghost .t{margin:0;box-shadow:0 14px 22px #000a,0 0 0 3px #ffd24a;transform:rotate(-4deg)}
+#ghost .t{margin:0;box-shadow:0 14px 22px #000a,0 0 0 3px #ffd24a;transform:rotate(-4deg);transition:transform .14s ease-out}
+html.pm .rk .sl .t{transition:transform .24s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}html.pm .rk .sl .t.s{transform:translateY(-9px) scale(1.07)}
+html.pm .rk .sl .t.land{animation:land .34s cubic-bezier(.3,1.5,.5,1)}@keyframes land{0%{transform:translateY(-13px) scale(1.1)}60%{transform:translateY(2px) scale(.97,1.02)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){html.pm .rk .sl .t.land{animation:none}#ghost .t{transition:none}}
 #rack{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #rack .t.dg0{opacity:.25}
 #rack .sl.dtg{box-shadow:inset 0 0 0 3px #ffd24a,0 0 12px #ffd24a88;border-radius:6px;background:#ffd24a22}
@@ -766,14 +769,16 @@ A.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.
   try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}
  dr.cx=e.clientX;dr.cy=e.clientY;if(dr.raf)return;
  dr.raf=requestAnimationFrame(()=>{const d=dr;if(!d||!d.gh)return;d.raf=0;d.gh.style.transform=`translate(${d.cx}px,${d.cy}px) ${d.tr}`;
+  /* sürüklerken taş, gidiş yönüne doğru eğilir; durunca toparlanır */
+  const vx=d.cx-(d.lx??d.cx);d.lx=d.cx;d.tl=(d.tl??-4)*.6+Math.max(-12,Math.min(12,vx*.9-4))*.4;const gt=d.gh.firstChild;gt.style.transform=`rotate(${d.tl.toFixed(1)}deg)`;clearTimeout(d.tt);d.tt=setTimeout(()=>{if(dr===d){d.tl=-4;gt.style.transform='rotate(-4deg)'}},110);
   const tg=dTarget(d.cx,d.cy);if((tg&&tg.el)!==(d.tg&&d.tg.el)){if(d.tg)d.tg.el.classList.remove('dtg');if(tg)tg.el.classList.add('dtg');d.tg=tg}})});
-function dEnd(drop){const d=dr;dr=null;if(!d)return;if(d.raf)cancelAnimationFrame(d.raf);if(d.gh)d.gh.remove();if(d.tg)d.tg.el.classList.remove('dtg');
+function dEnd(drop){const d=dr;dr=null;if(!d)return;if(d.raf)cancelAnimationFrame(d.raf);clearTimeout(d.tt);let land=null;if(d.gh)d.gh.remove();if(d.tg)d.tg.el.classList.remove('dtg');
  if(!d.mv){sel=sel.includes(d.t)?sel.filter(x=>x!=d.t):[...sel,d.t];snd('s');draw();return}
  dragEnd=Date.now();const tg=drop?dTarget(d.cx??d.x,d.cy??d.y):null;
- if(tg&&tg.k=='sl'){rackMove(d.s,tg.s);sel=sel.filter(x=>x!=d.t);snd('r');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}
+ if(tg&&tg.k=='sl'){rackMove(d.s,tg.s);land=tg.s;sel=sel.filter(x=>x!=d.t);snd('r');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}
  else if(tg&&tg.k=='dz'){sel=[d.t];dPend=0;return act('disc')}
  else if(tg&&tg.k=='per'){sel=[d.t];dPend=0;return work(tg.p,tg.sd)}
- dPend=0;draw()}
+ dPend=0;draw();if(land!=null){const t=document.querySelector(`#rack .sl[data-s="${land}"] .t`);if(t)t.classList.add('land')}}
 A.addEventListener('pointerup',()=>dEnd(1));
 A.addEventListener('pointercancel',()=>dEnd(0));
 A.addEventListener('click',e=>{if(Date.now()-dragEnd<350){e.stopImmediatePropagation();e.preventDefault()}},true);
