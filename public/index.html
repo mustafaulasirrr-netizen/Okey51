@@ -544,15 +544,6 @@ html.pm .rk .sl .t.dlin{animation:dlin .5s cubic-bezier(.2,.8,.3,1) var(--d) bot
 .tmw{font-size:17px;text-align:center}
 .awd h3{margin:12px 0 6px}.awd>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}.aw{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:12px;background:linear-gradient(90deg,#ffd24a22,#0003);border:1px solid #ffd24a44;text-align:left}
 .aw i{font-size:26px;font-style:normal}.aw b{display:block;color:#ffd24a;font-size:14px}.aw em{display:block;font-style:normal;font-weight:800;color:#fff}.aw small{display:block;font-size:11px;opacity:.8}
-.dec{position:absolute;padding:0;border:0;background:none;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
-.dec.tea{left:48px;top:228px;width:40px;height:60px;transform-origin:50% 100%}.dec svg{width:100%;height:100%;overflow:visible}
-.dec.tea .stm{animation:stm 2.4s ease-in-out infinite}@keyframes stm{0%{opacity:0;transform:translateY(4px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-8px)}}
-.dec.tea.sip{animation:sip 1.3s ease-in-out both}@keyframes sip{0%{transform:none}25%{transform:translate(6px,-26px) rotate(-28deg)}60%{transform:translate(6px,-26px) rotate(-34deg)}100%{transform:none}}
-.dec.tsp{left:590px;top:36px;width:150px;height:38px;opacity:.95}
-.dec.tsp circle[style]{transform-box:fill-box;transform-origin:center}
-.dec.tsp.shk2 circle[style]{animation:bd .9s ease-out calc(var(--q)*18ms) both}@keyframes bd{0%{transform:none}20%{transform:translate(2px,-5px)}45%{transform:translate(-2px,3px)}70%{transform:translate(1px,-2px)}100%{transform:none}}
-.dec.tsp.shk2{animation:tsw .9s ease-out both}@keyframes tsw{25%{transform:rotate(-4deg)}55%{transform:rotate(3deg)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){.dec,.dec *{animation:none!important}}
 </style></head><body><h1>51 Okey</h1><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),K=t=>t%53,E=t=>{const k=K(t);return k==52&&g&&g.ok>=0?g.ok:k},J=t=>g&&g.ok>=0?K(t)==g.ok:K(t)==52,C=t=>J(t)?4:(E(t)/13|0),N=t=>J(t)?0:E(t)%13+1;
@@ -861,7 +852,7 @@ function drawT(){
  const zn=(k,cls,x,y,w,hh)=>{if(k==null)return `<div class="zn ${cls}"></div>`;const ps=g.tb.some(p=>p.o==k),me_=k==i;
   return `<div class="zn ${cls}${g.t==k?' cur':''}"><b>${me_&&m>=0?'SEN'+(CF().say?cntT(i):''):g.p[k].name}${g.o[k]?' · açtı '+((g.os||[])[k]||''):''}</b>${ps?'':`<em>${me_&&m>=0?'açınca perlerin buraya':g.o[k]?'':'henüz açmadı'}</em>`}</div>`+(ps?prT(k,x,y,w,hh).replace('class="pr"','class="pr zp"'):'')};
  let h=`<div class="felt" style="z-index:1"></div>
-  ${decHtml()}<div class="inf">${g.tr?`<b class="itr">${g.tr.lb}</b> · `:''}<b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''} <br>${chips}· Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b>${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
+  <div class="inf">${g.tr?`<b class="itr">${g.tr.lb}</b> · `:''}<b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''} <br>${chips}· Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b>${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
   <button class="ic sk ey${wm?' von':''}" data-a="wm" style="left:766px" aria-label="Yancılar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Yancılar${(g.ws||[]).length?' '+g.ws.length:''}</span></button><button class="ic sk${ss?' von':''}" data-a="ss" style="left:876px" aria-label="Skor tabelası">${CUP}<span>Skor</span></button><button class="ic${vs?' von':''}" data-a="vc" style="left:958px" aria-label="Sesli sohbet">${MIC(!!vs,vs&&vm)}${vcl.length?'<b class="vn">'+vcl.length+'</b>':''}</button><button class="ic" data-a="chat" style="left:991px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:1024px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:1057px" aria-label="Ayarlar">${GEAR}</button>
   <div class="brd"></div>
   ${zn(L>1?lf:null,'zl',109,84,212,244)}${zn(L>2?tp:null,'zt',333,84,364,112)}${zn(i,'zb',333,217,364,111)}${zn(L>3?rt:null,'zr',709,84,212,244)}
@@ -923,8 +914,7 @@ A.addEventListener('click',e=>{const b=e.target.closest('button'),a=b&&b.dataset
  else if(a=='pcd'){e.stopImmediatePropagation();const p=g.p[+b.dataset.k];rxT=null;if(p&&p.fc){pcd={ld:1};uSend({a:'pcard',c:p.fc})}draw()}
  else if(a=='pcx'){e.stopImmediatePropagation();pcd=null;draw()}
  else if(a=='pcadd'){e.stopImmediatePropagation();uSend({a:'add',c:b.dataset.k});if(pcd)pcd.fr=1;draw()}
- else if(a=='tea'){e.stopImmediatePropagation();teaTap();draw()}
- else if(a=='tsp'){e.stopImmediatePropagation();tspT=Date.now();tspSnd();draw()}
+
  else if(a=='oqL'||a=='oqR'){e.stopImmediatePropagation();if(okq){const q=okq;okq=null;sel=[q.t];work(q.k,a=='oqL'?'l':'r',1);sel=[];draw()}}
  else if(a=='oqX'){e.stopImmediatePropagation();okq=null;draw()}
  else if(a=='sqS'){e.stopImmediatePropagation();if(swq){const q=swq;swq=null;sel=[];send({a:'swap',k:q.k,t:q.t})}draw()}
@@ -1269,20 +1259,7 @@ const profHtml=first=>`<h3>${first?'Hoş geldin! Adın ne?':'Profil'}</h3><label
 function needName(){if(myName())return false;hMd=profHtml(1);drawHome();return true}
 function hShare(code){const u=location.origin+'/?oda='+code;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+code+' — gel masaya otur!',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}}}
 let admL=null,pcd=null;
-/* Masada süs: ince belli çay bardağı (dokununca bir yudum; bitince tazelenir) ve tespih (dokununca şıkırdar) */
-let teaL=Math.max(0,Math.min(3,+ls_('oktea','3')||3)),teaT=0,tspT=0;
-function teaTap(){teaT=Date.now();if(teaL>0){teaL--;sipSnd()}else{teaL=3;pourSnd()}lsSet('oktea',teaL)}
-function sipSnd(){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+.25;const n=ac.createBufferSource();n.buffer=nz();const fl=ac.createBiquadFilter();fl.type='bandpass';fl.Q.value=4;fl.frequency.setValueAtTime(700,t);fl.frequency.exponentialRampToValueAtTime(2400,t+.35);const gn=ac.createGain();gn.gain.setValueAtTime(.0008,t);gn.gain.exponentialRampToValueAtTime(.3,t+.08);gn.gain.exponentialRampToValueAtTime(.0008,t+.4);n.connect(fl);fl.connect(gn);gn.connect(ac.destination);n.start(t);n.stop(t+.42);hit(t+.75,2800,8,.25,.05)}catch(e){}}
-function pourSnd(){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;for(let q=0;q<14;q++){hit(t+q*.06+Math.random()*.03,1200+q*90,10,.12,.06)}}catch(e){}}
-function tspSnd(){if(mu)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;for(let q=0;q<16;q++){const r=Math.random();hit(t+q*.045+r*.03,3800+r*1400,9,.32*(1-q/20),.03);if(q%3==0)hit(t+q*.045+.012,2600+r*800,9,.18,.025)}}catch(e){}}
-function decHtml(){const te=Date.now()-teaT,ts=Date.now()-tspT,lv=[56,44,32,20][3-teaL];
- const beads=Array.from({length:21},(_,q)=>{const u=q/20,x=6+u*150,y=8+Math.sin(u*Math.PI)*18;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.3" style="--q:${q}"/>`}).join('');
- return `<button class="dec tea${te<1300?' sip':''}" data-a="tea" aria-label="Çay" style="animation-delay:-${te}ms"><svg viewBox="0 0 44 66"><ellipse cx="22" cy="61" rx="20" ry="4.5" fill="#d8d2c8"/><ellipse cx="22" cy="60" rx="13" ry="2.6" fill="#b9b2a6"/>
- <clipPath id="tcp"><path d="M10 10Q9 24 14 31Q17 37 14 45Q12 53 15 58H29Q32 53 30 45Q27 37 30 31Q35 24 34 10Z"/></clipPath>
- <rect clip-path="url(#tcp)" x="0" y="${66-lv}" width="44" height="${lv}" fill="#a3361b"/><rect clip-path="url(#tcp)" x="0" y="${66-lv}" width="44" height="3" fill="#d0642e" opacity=".8"/>
- <path d="M10 10Q9 24 14 31Q17 37 14 45Q12 53 15 58H29Q32 53 30 45Q27 37 30 31Q35 24 34 10Z" fill="#ffffff1c" stroke="#ffffffaa" stroke-width="1.2"/><path d="M13 13Q12 24 16 30" stroke="#fff9" stroke-width="1.6" fill="none"/>
- ${teaL>0?'<path class="stm" d="M18 6Q15 1 19 -4M25 6Q28 0 24 -5" stroke="#fff8" stroke-width="1.6" fill="none"/>':''}</svg></button>
- <button class="dec tsp${ts<900?' shk2':''}" data-a="tsp" aria-label="Tespih"><svg viewBox="0 0 175 44"><g fill="#7a2416" stroke="#4a1208" stroke-width="1">${beads}</g><circle cx="163" cy="12" r="5.5" fill="#c99a3a" stroke="#7a5a18"/><path d="M163 17L163 26" stroke="#c99a3a" stroke-width="3"/><path d="M160 26L157 42M163 26L163 43M166 26L169 42" stroke="#c99a3a" stroke-width="2"/></svg></button>`}
+
 const myCard=()=>{const S=myStats();return {me:1,n:myName(),c:(U.me||{}).c||'',ac:(U.me||{}).ac||'',tw:(U.me||{}).tw||0,ph:myPhoto(),st:{n:S.n||0,w:S.w||0,pt:S.pt||0}}};
 function pcdHtml(d){if(!d)return '';if(d.ld)return '<h3>👤 Oyuncu kartı</h3><p>Yükleniyor…</p><button class="hb" data-a="pcx">Kapat</button>';
  const S=d.st||{},rate=S.n?Math.round(100*S.w/S.n):0,fr=frOf(S.w||0),ph=d.ph||(d.c?phUrl(d.c,d.pv):''),nx=[...FRM].reverse().find(x=>(S.w||0)<x[0]);
