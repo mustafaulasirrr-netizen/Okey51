@@ -334,3 +334,15 @@ test("oyun sırasında izleyiciye geçen oyuncunun yerine bot oynar, Oyuna otur 
   assert.equal(await send(b, { a: "sit", k: 1 }), undefined);
   assert.equal(room.g.p[1].name, "Veli"); assert.ok(!room.g.p[1].bot);
 });
+
+test("eşli oyun: karşılıklı oturanların puanı toplanır, az olan takımın ikisi de kazanmış sayılır", async () => {
+  const { room, connect, send } = await makeRoom();
+  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli");
+  const c = await connect("pidcccccccc1", "Can"), d = await connect("piddddddddd1", "Deniz"); void b; void c; void d;
+  assert.equal(await send(a, { a: "cfg", cfg: { es: 1, isl: 1 } }), undefined); assert.equal(room.g.cfg.es, 1);
+  await send(a, { a: "start" });
+  room.g.ph = "end"; room.g.tot = [100, -50, 120, 400]; // takım 0-2: 220, takım 1-3: 350
+  await room.commit(false);
+  const w = Object.values(room.st.p).filter((e) => e.w).map((e) => e.n).sort();
+  assert.deepEqual(w, [room.g.p[0].name, room.g.p[2].name].sort());
+});

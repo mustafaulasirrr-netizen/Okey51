@@ -11,8 +11,8 @@ test("profil oluşur, arkadaş kodla karşılıklı eklenir, çevrimiçi görün
   assert.match(await send(a, { a: "add", c: ca }), /kendi kodun/);
   assert.match(await send(a, { a: "add", c: "ZZZZZZ" }), /bulunamadı/);
   assert.equal(await send(a, { a: "add", c: cb.toLowerCase() }), undefined);
-  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pl: 0, pv: 0, pn: 0, s: { n: 0, w: 0, pt: 0 } }]);
-  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pl: 0, pv: 0, pn: 0, s: { n: 0, w: 0, pt: 0 } }], "karşı taraf da listede görür");
+  assert.deepEqual(last(a).fr, [{ c: cb, n: "Veli", on: 1, pl: 0, pv: 0, pn: 0, ac: "", s: { n: 0, w: 0, pt: 0 } }]);
+  assert.deepEqual(last(b).fr, [{ c: ca, n: "Ali", on: 1, pl: 0, pv: 0, pn: 0, ac: "", s: { n: 0, w: 0, pt: 0 } }], "karşı taraf da listede görür");
   await close(b);
   assert.equal(last(a).fr[0].on, 0, "çıkınca çevrimdışı görünür");
   const b2 = await open("pidbbbbbbbbbbbb1", "Veli");
@@ -218,4 +218,16 @@ test("turnuva: 4 kişilik kurulur, yarı finaller ve final oynanır, şampiyon b
   await play(fin, [500, 90]); tr = last(W[0]).tr;
   assert.equal(tr.st, "done"); assert.equal(tr.w, w1);
   assert.equal(await send(W[0], { a: "tleave" }), undefined); assert.equal(last(W[0]).tr, null);
+});
+
+test("aksesuarlar birincilikle açılır, oyuncu kartı masadaki herkese görünür", async () => {
+  const { open, send, last, store } = makeUsers();
+  const a = await open("pidaaaaaaaaaaaa1", "Ali"), b = await open("pidbbbbbbbbbbbb1", "Veli");
+  await send(a, { a: "acc", v: "hkgb" }); assert.equal(last(a).me.ac, "", "hiç birinciliği yok: hiçbiri açık değil");
+  store["p:pidaaaaaaaaaaaa1"].st = { n: 9, w: 6, pt: 100 };
+  await send(a, { a: "acc", v: "hfgb" }); assert.equal(last(a).me.ac, "gb", "fes 10 birincilikte açılır");
+  await send(a, { a: "acc", v: "hkgb" }); assert.equal(last(a).me.ac, "hkgb");
+  b.out.length = 0; await send(b, { a: "pcard", c: last(a).me.c });
+  const pc = b.out.find((x) => x.pcard).pcard; assert.equal(pc.n, "Ali"); assert.equal(pc.ac, "hkgb"); assert.deepEqual(pc.st, { n: 9, w: 6, pt: 100 }); assert.equal(pc.fr, 0);
+  await send(b, { a: "pvq", cs: [last(a).me.c] }); const r = b.out.find((x) => x.pvs); assert.equal(r.pac[last(a).me.c], "hkgb"); assert.equal(r.pws[last(a).me.c], 6);
 });

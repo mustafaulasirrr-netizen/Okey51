@@ -5,6 +5,7 @@ import { DurableObject } from "cloudflare:workers";
 import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, endDraw, botMove, autoMove, hintFor } from "./rules.js";
 
 const CODE_RE = /[^A-Z0-9]/g;
+const ACC_W = { b: 1, hk: 3, k: 3, g: 5, f: 10, t: 25 }; // aksesuarların açıldığı birincilik sayısı
 const RECON_MS = 30000; // bağlantısı kopan oyuncuya geri dönmesi için tanınan süre (bot onayı bundan sonra)
 // Yönetici sayfası: gizli anahtarın yalnızca SHA-256 özeti burada (anahtarın kendisi repoda yok)
 const ADMIN_HASH = "ff4d638396306f9e12f6343a418e80c978b4d2f80a99f34ba5955389c93f4e54";
@@ -96,11 +97,13 @@ export class Room extends DurableObject {
   // Oyun bitince sonucu odanın kalıcı tablosuna yaz (51'de en az puan kazanır).
   record() {
     const g = this.g; if (!g || g.ph != "end" || g.rec) return; g.rec = 1;
-    const best = Math.min(...g.tot), key = (n) => n.toLocaleLowerCase("tr");
+    const key = (n) => n.toLocaleLowerCase("tr");
+    // Eşli oyunda karşılıklı oturanlar (0-2, 1-3) takımdır: takım puanı toplanır, az olan takımın ikisi de kazanır
+    const es = (g.cfg || {}).es && g.p.length == 4, sc = (k) => (es ? g.tot[k] + g.tot[(k + 2) % 4] : g.tot[k]), best = Math.min(...g.p.map((_, k) => sc(k)));
     g.p.forEach((p, k) => {
       if (p.bot) return;
       const e = this.st.p[key(p.name)] || (this.st.p[key(p.name)] = { n: p.name, g: 0, w: 0, t: 0, b: null });
-      e.n = p.name; e.g++; e.t += g.tot[k]; if (g.tot[k] == best) e.w++; e.b = e.b == null ? g.tot[k] : Math.min(e.b, g.tot[k]);
+      e.n = p.name; e.g++; e.t += g.tot[k]; if (sc(k) == best) e.w++; e.b = e.b == null ? g.tot[k] : Math.min(e.b, g.tot[k]);
     });
     this.st.games.push({ d: Date.now(), r: g.p.map((p, k) => ({ n: p.name, t: g.tot[k], bot: p.bot ? 1 : 0 })) });
     this.st.games = this.st.games.slice(-20); this.st.n = (this.st.n || 0) + 1;
@@ -320,7 +323,7 @@ export class Room extends DurableObject {
     if (m.a == "cfg") {
       if (i != 0) fail("Ev kurallarını oda sahibi değiştirir."); if (g.ph != "lobby") fail("Kurallar oyun başlamadan değişir.");
       const c = m.cfg || {}, out = {};
-      for (const k of ["isl", "per10", "sol10", "lim2", "okal"]) out[k] = c[k] ? 1 : 0;
+      for (const k of ["isl", "per10", "sol10", "lim2", "okal", "es"]) out[k] = c[k] ? 1 : 0; // es: eşli (2'ye 2) oyun
       for (const k of UI_KEYS) if ((g.cfg || {})[k] !== undefined) out[k] = g.cfg[k];
       out.tl = [20, 30, 45, 60].includes(+c.tl) ? +c.tl : 30;
       out.bd = [1, 3, 5, 8].includes(+c.bd) ? +c.bd : 5; // botların düşünme süresi (sn)
@@ -507,7 +510,7 @@ export class Users extends DurableObject {
     const fr = [];
     for (const c of p.fr || []) {
       const fp = await this.ctx.storage.get("c:" + c); const f = fp && (await this.prof(fp));
-      if (f) { const ss = this.socks(fp), st = f.st || {}; fr.push({ c, n: f.name, on: ss.length ? 1 : 0, pl: ss.some((o) => (o.deserializeAttachment() || {}).r) ? 1 : 0, pv: f.pv || 0, pn: (f.ps || []).length ? 1 : 0, s: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0 } }); }
+      if (f) { const ss = this.socks(fp), st = f.st || {}; fr.push({ c, n: f.name, on: ss.length ? 1 : 0, pl: ss.some((o) => (o.deserializeAttachment() || {}).r) ? 1 : 0, pv: f.pv || 0, pn: (f.ps || []).length ? 1 : 0, ac: f.acc || "", s: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0 } }); }
     }
     fr.sort((a, b) => b.on - a.on || a.n.localeCompare(b.n, "tr"));
     const now = Date.now(), iv = (p.iv || []).filter((x) => now - x.ts < INV_MS);
@@ -516,7 +519,7 @@ export class Users extends DurableObject {
     const T = p.tr ? await this.ctx.storage.get("T:" + p.tr) : null, nm = (q) => (T.ps.find((x) => x.pid == q) || {}).n || "?";
     const tr = T ? { id: T.id, sz: T.sz, st: T.st, own: T.own == pid ? 1 : 0, ps: T.ps.map((x) => ({ n: x.n, c: x.c, me: x.pid == pid ? 1 : 0 })), w: T.w ? nm(T.w) : "",
       rd: T.rd.map((r) => ({ lb: r.lb, ad: r.ad, tb: r.tb.map((t) => ({ r: t.r, lb: t.lb, done: t.res ? 1 : 0, me: t.ps.includes(pid) ? 1 : 0, ps: t.ps.map((q) => ({ n: nm(q), t: t.res ? t.res[q] ?? null : null, up: t.up && t.up.includes(q) ? 1 : 0 })) })) })) } : null;
-    return { vk: (await this.vapid()).pub, adm, tr, me: { n: p.name, c: p.code, pv: p.pv || 0, pn: (p.ps || []).length, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
+    return { vk: (await this.vapid()).pub, adm, tr, me: { n: p.name, c: p.code, pv: p.pv || 0, ac: p.acc || "", tw: p.tw || 0, pn: (p.ps || []).length, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
   }
   /* ---------------- Turnuva ----------------
      4 kişilik: 2 masa × 2 kişi (+2 bot), masa birincileri finalde.  8 kişilik: 2 masa × 4 kişi, her masadan ilk 2 finale.
@@ -630,6 +633,17 @@ export class Users extends DurableObject {
         await this.tTables(T, [ids.slice(0, h), ids.slice(h)], "Yarı final");
         await this.ctx.storage.put("T:" + T.id, T); await this.tPushAll(T); return;
       }
+      if (m.a == "acc") { // avatar aksesuarları: birincilik sayısıyla açılır (şapka: k kasket / f fes / t taç, g gözlük, b bıyık)
+        const w = (p.st && p.st.w) || 0, v = String(m.v || ""), out = [];
+        const h = (v.match(/h([kft])/) || [])[1]; if (h && w >= ACC_W[h]) out.push("h" + h);
+        if (v.includes("g") && w >= ACC_W.g) out.push("g"); if (v.includes("b") && w >= ACC_W.b) out.push("b");
+        p.acc = out.join(""); await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;
+      }
+      if (m.a == "pcard") { // oyuncu kartı (masadaki biri; arkadaş olması gerekmez)
+        const cc = String(m.c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6), fp = cc && (await this.ctx.storage.get("c:" + cc)), f = fp && (await this.prof(fp));
+        if (!f) fail("Oyuncu bulunamadı."); const st = f.st || {};
+        ws.send(JSON.stringify({ pcard: { n: f.name, c: f.code, pv: f.pv || 0, ac: f.acc || "", tw: f.tw || 0, f: f.first || 0, fr: (p.fr || []).includes(cc) ? 1 : 0, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0 } } })); return;
+      }
       if (m.a == "tok") { // aktarma linki için tek kullanımlık, 15 dakikalık anahtar
         let t; do { t = Array.from({ length: 12 }, () => FC[rnd(FC.length)]).join(""); } while (await this.ctx.storage.get("t:" + t));
         await this.ctx.storage.put("t:" + t, { pid, exp: Date.now() + INV_MS });
@@ -698,12 +712,12 @@ export class Users extends DurableObject {
       }
       if (m.a == "vis") { ws.serializeAttachment({ ...at, v: m.v ? 1 : 0 }); return; }
       if (m.a == "pvq") { // masadaki oyuncuların fotoğraf sürümleri (arkadaş olmasalar da oyunda fotoğrafları görünsün)
-        const out = {}, pws = {}; // pws: birincilik sayısı (profil çerçevesi için)
+        const out = {}, pws = {}, pac = {}; // pws: birincilik sayısı (profil çerçevesi için), pac: avatar aksesuarları
         for (const c of (Array.isArray(m.cs) ? m.cs : []).slice(0, 8)) {
           const cc = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (!cc) continue;
-          const fp = await this.ctx.storage.get("c:" + cc), f = fp && (await this.prof(fp)); out[cc] = (f && f.pv) || 0; pws[cc] = (f && f.st && f.st.w) || 0;
+          const fp = await this.ctx.storage.get("c:" + cc), f = fp && (await this.prof(fp)); out[cc] = (f && f.pv) || 0; pws[cc] = (f && f.st && f.st.w) || 0; pac[cc] = (f && f.acc) || "";
         }
-        ws.send(JSON.stringify({ pvs: out, pws })); return;
+        ws.send(JSON.stringify({ pvs: out, pws, pac })); return;
       }
       if (m.a == "ix") { // daveti kapat
         const r = String(m.r || ""); p.iv = (p.iv || []).filter((x) => x.r != r);
