@@ -5,6 +5,7 @@ import { DurableObject } from "cloudflare:workers";
 import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, endDraw, botMove, autoMove, hintFor } from "./rules.js";
 
 const CODE_RE = /[^A-Z0-9]/g;
+const RECON_MS = 30000; // bağlantısı kopan oyuncuya geri dönmesi için tanınan süre (bot onayı bundan sonra)
 // Yönetici sayfası: gizli anahtarın yalnızca SHA-256 özeti burada (anahtarın kendisi repoda yok)
 const ADMIN_HASH = "ff4d638396306f9e12f6343a418e80c978b4d2f80a99f34ba5955389c93f4e54";
 const MODES = ["bot", "oda", "prac", "izle", "sesli"];
@@ -40,8 +41,9 @@ const cleanMsg = (s) => String(s || "").replace(/[<>&"'`]/g, "").trim().slice(0,
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.g = null; this.pids = []; this.chat = []; this.st = { p: {}, games: [] };
+    this.g = null; this.pids = []; this.chat = []; this.st = { p: {}, games: [] }; this.tr = null;
     ctx.blockConcurrencyWhile(async () => {
+      this.tr = (await ctx.storage.get("tr")) || null; // turnuva masası: {tid, ps (oyuncu kimlikleri), lb (etiket), sent}
       this.st = (await ctx.storage.get("st")) || this.st;
       this.g = (await ctx.storage.get("g")) || null;
       this.pids = (await ctx.storage.get("pids")) || [];
@@ -50,6 +52,13 @@ export class Room extends DurableObject {
   }
 
   async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === "/tinit" && req.method === "POST") { // yalnızca Users nesnesinden (dışarıdan bu yola ulaşılamaz)
+      const d = await req.json();
+      this.tr = { tid: String(d.tid), ps: (d.ps || []).map(String), lb: String(d.lb || "Turnuva"), sent: 0 };
+      this.g = { ph: "lobby", p: [], n: 1, tot: [], cfg: {}, inv: (d.inv || []).map((x) => ({ c: String(x.c), n: cleanName(x.n) })) }; this.pids = [];
+      await this.ctx.storage.put({ tr: this.tr, g: this.g, pids: this.pids }); return new Response("ok");
+    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -65,9 +74,9 @@ export class Room extends DurableObject {
     const g = this.g; if (!g) return null;
     const v = JSON.parse(JSON.stringify(g));
     v.p = g.p.map((p, k) => ({ name: p.name, bot: p.bot ? 1 : 0, away: p.away || p.off ? 1 : 0, id: k == s ? "me" : "p" + k, fc: p.fc || "",
-      on: this.online(this.pids[k]) ? 1 : 0, sk: p.sk ?? k, bk: p.ok ? 1 : 0, // bk: oda sahibi yerine botun oynamasını onayladı
+      on: this.online(this.pids[k]) ? 1 : 0, sk: p.sk ?? k, rw: p.off && p.oa ? Math.max(0, p.oa + RECON_MS - Date.now()) : 0, /* rw: bağlantı koptu, geri dönmesi için kalan bekleme */ bk: p.ok ? 1 : 0, // bk: oda sahibi yerine botun oynamasını onayladı
       fr: g.ph != "lobby" && (p.bot || !this.online(this.pids[k])) ? 1 : 0 }));
-    v.own = this.owner(); v.ws = this.watchers();
+    v.own = this.owner(); v.ws = this.watchers(); if (this.tr) v.tr = { lb: this.tr.lb };
     if (g.h) v.h = g.h.map((h, k) => (k == s ? h : Array(h.length).fill(null)));
     v.pc = g.pile ? g.pile.length : 0; delete v.pile;
     if (g.ph == "lobby" || g.ph == "end") v.st = this.st; // odanın kalıcı puan tablosu (oyun sırasında gönderilmez)
@@ -100,6 +109,12 @@ export class Room extends DurableObject {
   async commit(stamp = true) {
     if (this.g && stamp) { this.g.ts = Date.now(); if (this.g.gr && this.g.ts < this.g.gr) this.g.ts = this.g.gr; }
     this.record();
+    if (this.tr && !this.tr.sent && this.g && this.g.ph == "end") { // turnuva masası bitti: sonuçlar turnuvaya
+      this.tr.sent = 1; const g = this.g;
+      const res = this.tr.ps.map((pid) => { const k = this.pids.indexOf(pid); return { pid, t: k >= 0 && !g.p[k].bot ? g.tot[k] : null }; });
+      try { await this.env.USERS.get(this.env.USERS.idFromName("all")).fetch("https://in/tres", { method: "POST", body: JSON.stringify({ tid: this.tr.tid, res }) }); } catch (e) { this.tr.sent = 0; }
+      await this.ctx.storage.put({ tr: this.tr });
+    }
     await this.ctx.storage.put({ g: this.g, pids: this.pids, chat: this.chat, st: this.st });
     this.sendAll(true);
     await this.schedule();
@@ -181,7 +196,7 @@ export class Room extends DurableObject {
     if (this.g.ph == "lobby") { // bekleme odasında çıkan yer kaplamasın; geri gelince yeniden eklenir
       this.g.p.splice(s, 1); this.pids.splice(s, 1); this.normSk();
     } else {
-      this.g.p[s].off = 1; // oyunda yerini korur, geri dönünce kaldığı yerden devam eder
+      this.g.p[s].off = 1; this.g.p[s].oa = Date.now(); // oyunda yerini korur, geri dönünce kaldığı yerden devam eder
       if (this.paused() && !this.g.pz) this.g.pz = Date.now(); // herkes çıktı: oyun bekler
     }
     await this.commit(false);
@@ -197,12 +212,13 @@ export class Room extends DurableObject {
       if (s < 0 && g.ph == "lobby") { // aynı isimle başka telefondan/tarayıcıdan gelen: eski kaydının yerine geçer
         const nm = cleanName(m.name).toLocaleLowerCase("tr");
         const d = g.p.findIndex((p, k) => p.name.toLocaleLowerCase("tr") == nm && !this.online(this.pids[k]));
-        if (d >= 0) { this.pids[d] = pid; s = d; }
-        else if (!m.pick || !g.p.length) { // pick: davetle/linkle gelen kendi koltuğunu seçer (önce izler)
+        const trOk = !this.tr || this.tr.ps.includes(pid), auto = trOk && (this.tr || !m.pick || !g.p.length); // turnuva: sadece turnuva oyuncuları oturur (kendiliğinden)
+        if (d >= 0 && trOk) { this.pids[d] = pid; s = d; }
+        else if (auto) { // pick: davetle/linkle gelen kendi koltuğunu seçer (önce izler)
           const x = g.p.length >= 4 ? g.p.findIndex((p, k) => !this.online(this.pids[k])) : -1; // dolu ama bağlı olmayan varsa yerini aç
           if (x >= 0) { g.p.splice(x, 1); this.pids.splice(x, 1); this.normSk(); }
         }
-        if (s < 0 && (!m.pick || !g.p.length) && g.p.length < 4) { g.p.push({ name: cleanName(m.name), sk: this.freeSk() }); this.pids.push(pid); s = g.p.length - 1; this.normSk(); }
+        if (s < 0 && auto && g.p.length < 4) { g.p.push({ name: cleanName(m.name), sk: this.freeSk() }); this.pids.push(pid); s = g.p.length - 1; this.normSk(); }
       }
       if (s < 0 && g.ph != "lobby") { // oyun sürüyorsa: kendi yerinden düşen (aynı isim) geri oturur; diğerleri izleyici olarak girer, "Oyuna otur" ile kendisi oturur
         const nm = cleanName(m.name).toLocaleLowerCase("tr");
@@ -221,6 +237,7 @@ export class Room extends DurableObject {
     if (m.a == "bok") { // oda sahibi: bağlantısı kopan/oynamayan arkadaşın yerine bot oynasın
       if (i < 0 || i != this.owner()) fail("Bunu oda sahibi onaylar.");
       const k = +m.k, p = g.p[k]; if (!p || p.bot || !(p.off || p.away)) fail("Bu oyuncu şu an masada.");
+      if (p.off && p.oa && Date.now() - p.oa < RECON_MS) fail(p.name + " geri bağlanabilir, " + Math.ceil((p.oa + RECON_MS - Date.now()) / 1000) + " sn daha bekleniyor.");
       p.ok = 1; g.last = "Oda sahibi onayladı: " + p.name + " dönene kadar yerine bot oynuyor.";
       return this.commit(false);
     }
@@ -257,6 +274,7 @@ export class Room extends DurableObject {
     }
     if (m.a == "sitl") { // bekleme odasında koltuk seç (izliyorsan otur, oturuyorsan yer değiştir)
       if (g.ph != "lobby") fail("Oyun başladı; boş yer için \"Oyuna otur\"u kullan.");
+      if (this.tr && !this.tr.ps.includes((ws.deserializeAttachment() || {}).pid)) fail("Bu bir turnuva masası; sadece bu masanın oyuncuları oturur.");
       const sk = m.s; if (![0, 1, 2, 3].includes(sk)) fail("Geçersiz yer.");
       const o = g.p.findIndex((p) => p.sk === sk);
       if (o >= 0 && o != i) {
@@ -280,6 +298,7 @@ export class Room extends DurableObject {
     }
     if (m.a == "sit") { // izleyici boş yere (bot ya da bağlantısı kopmuş oyuncunun yeri) kendisi oturur
       if (i >= 0) fail("Zaten masadasın.");
+      if (this.tr && !this.tr.ps.includes((ws.deserializeAttachment() || {}).pid)) fail("Bu bir turnuva masası; sadece bu masanın oyuncuları oturur.");
       if (g.ph == "lobby") fail("Oyun başlamadı, odaya yeniden gir.");
       const k = m.k, p = g.p[k];
       if (!Number.isInteger(k) || !p) fail("Geçersiz yer.");
@@ -334,11 +353,13 @@ export class Room extends DurableObject {
     }
     if (m.a == "again") { // rövanş: aynı masa, aynı oyuncular, puanlar sıfırdan
       if (g.ph != "end") fail("Oyun henüz bitmedi.");
+      if (this.tr) fail("Turnuva masasında rövanş yok; sonuç turnuvaya yazıldı.");
       g.tot = g.p.map(() => 0); g.n = 1; g.last = "Rövanş başladı!"; g.cats = {}; g.hist = []; g.sm = null; g.rec = 0;
       deal(); return this.commit(true);
     }
     if (m.a == "new") {
       if (g.ph != "end") fail("Oyun henüz bitmedi.");
+      if (this.tr) fail("Turnuva masası; yeni oyun için ana sayfaya dön.");
       const keep = g.p.map((p, k) => k).filter((k) => !g.p[k].bot && this.online(this.pids[k])); // sadece şu an bağlı olanlar kalır
       this.g = { ph: "lobby", p: keep.map((k, j) => ({ name: g.p[k].name, fc: g.p[k].fc || "", sk: j })), n: 1, tot: [], cfg: g.cfg || {} };
       this.pids = keep.map((k) => this.pids[k]); return this.commit(false);
@@ -448,6 +469,7 @@ export class Users extends DurableObject {
       const b = Uint8Array.from(atob(d), (ch) => ch.charCodeAt(0));
       return new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
     }
+    if (url.pathname === "/tres" && req.method === "POST") { await this.tRes(await req.json()); return new Response("ok"); } // turnuva masası sonucu (yalnızca Room'dan)
     if (url.protocol == "https:") this.org = url.origin;
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
@@ -491,7 +513,40 @@ export class Users extends DurableObject {
     const now = Date.now(), iv = (p.iv || []).filter((x) => now - x.ts < INV_MS);
     const st = p.st || {};
     const adm = ((await this.ctx.storage.get("admin")) || []).includes(pid) ? 1 : 0;
-    return { vk: (await this.vapid()).pub, adm, me: { n: p.name, c: p.code, pv: p.pv || 0, pn: (p.ps || []).length, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
+    const T = p.tr ? await this.ctx.storage.get("T:" + p.tr) : null, nm = (q) => (T.ps.find((x) => x.pid == q) || {}).n || "?";
+    const tr = T ? { id: T.id, sz: T.sz, st: T.st, own: T.own == pid ? 1 : 0, ps: T.ps.map((x) => ({ n: x.n, c: x.c, me: x.pid == pid ? 1 : 0 })), w: T.w ? nm(T.w) : "",
+      rd: T.rd.map((r) => ({ lb: r.lb, ad: r.ad, tb: r.tb.map((t) => ({ r: t.r, lb: t.lb, done: t.res ? 1 : 0, me: t.ps.includes(pid) ? 1 : 0, ps: t.ps.map((q) => ({ n: nm(q), t: t.res ? t.res[q] ?? null : null, up: t.up && t.up.includes(q) ? 1 : 0 })) })) })) } : null;
+    return { vk: (await this.vapid()).pub, adm, tr, me: { n: p.name, c: p.code, pv: p.pv || 0, pn: (p.ps || []).length, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
+  }
+  /* ---------------- Turnuva ----------------
+     4 kişilik: 2 masa × 2 kişi (+2 bot), masa birincileri finalde.  8 kişilik: 2 masa × 4 kişi, her masadan ilk 2 finale.
+     Masalar normal oda (Room) olarak açılır; oyun bitince Room sonucu /tres ile buraya bildirir. Az puan kazanır. */
+  async tPushAll(T) { for (const x of T.ps) await this.push(x.pid); }
+  async tTables(T, groups, lb) {
+    const rd = { lb, ad: T.sz == 4 ? 1 : 2, tb: [] };
+    for (let k = 0; k < groups.length; k++) {
+      let r; do { r = "T" + Array.from({ length: 5 }, () => FC[rnd(FC.length)]).join(""); } while (await this.ctx.storage.get("tr:" + r));
+      await this.ctx.storage.put("tr:" + r, T.id);
+      const tl = groups.length > 1 ? lb + " " + (k + 1) : lb, ps = groups[k];
+      await this.env.ROOMS.get(this.env.ROOMS.idFromName(r)).fetch("https://in/tinit", { method: "POST", body: JSON.stringify({ tid: T.id, ps, lb: "🏆 Turnuva · " + tl, inv: ps.map((q) => { const x = T.ps.find((y) => y.pid == q); return { c: x.c, n: x.n }; }) }) });
+      rd.tb.push({ r, lb: tl, ps, res: null, up: null });
+    }
+    T.rd.push(rd);
+    for (const t of rd.tb) for (const q of t.ps) { const f = await this.prof(q); if (f) await this.notify(q, f, { t: "51 Okey Turnuvası", b: t.lb + " masan hazır, hadi otur!", r: t.r }); }
+  }
+  async tRes(d) {
+    const T = await this.ctx.storage.get("T:" + String(d.tid || "")); if (!T || T.st == "done") return;
+    const rd = T.rd[T.rd.length - 1]; let t = null;
+    for (const x of rd.tb) if (!x.res && (d.res || []).length && d.res.every((y) => x.ps.includes(y.pid))) t = x;
+    if (!t) return;
+    t.res = {}; for (const y of d.res) t.res[y.pid] = y.t == null ? null : Math.round(+y.t) || 0;
+    const ord = t.ps.filter((q) => t.res[q] != null).sort((a, b) => t.res[a] - t.res[b]); // gelmeyen/çekilen elenir
+    t.up = ord.slice(0, rd.ad);
+    if (rd.tb.every((x) => x.res)) {
+      if (rd.tb.length > 1) { await this.ctx.storage.put("T:" + T.id, T); await this.tTables(T, [rd.tb.flatMap((x) => x.up)], "Final"); }
+      else { T.st = "done"; T.w = t.up[0] || ""; if (T.w) { const f = await this.prof(T.w); if (f) { f.tw = (f.tw || 0) + 1; await this.ctx.storage.put("p:" + T.w, f); } } }
+    }
+    await this.ctx.storage.put("T:" + T.id, T); await this.tPushAll(T);
   }
   async push(pid) { const ss = this.socks(pid); if (!ss.length) return; const msg = JSON.stringify(await this.state(pid)); for (const o of ss) { try { o.send(msg); } catch (e) {} } }
   async pushFriends(p) { for (const c of (p && p.fr) || []) { const fp = await this.ctx.storage.get("c:" + c); if (fp) await this.push(fp); } }
@@ -539,6 +594,41 @@ export class Users extends DurableObject {
         const all = await this.ctx.storage.list({ prefix: "p:" }), out = [];
         for (const [, x] of all) { if (!x.last) continue; const st = x.st || {}; out.push({ n: x.name, c: x.code, f: x.first || 0, l: x.last || 0, v: x.vis || 0, g: st.n || 0, w: st.w || 0, md: x.md || {}, gm: x.gm || {} }); }
         out.sort((a, b) => b.l - a.l); ws.send(JSON.stringify({ adm: out })); return;
+      }
+      if (m.a == "tnew") { // turnuva kur (4 ya da 8 kişilik)
+        if (p.tr) { const o = await this.ctx.storage.get("T:" + p.tr); if (o && o.st != "done") fail("Zaten bir turnuvadasın."); }
+        const sz = m.sz == 8 ? 8 : 4; let id; do { id = Array.from({ length: 6 }, () => FC[rnd(FC.length)]).join(""); } while (await this.ctx.storage.get("T:" + id));
+        const T = { id, sz, own: pid, st: "reg", ps: [{ pid, n: p.name, c: p.code }], rd: [], w: "", ts: Date.now() };
+        p.tr = id; await this.ctx.storage.put({ ["T:" + id]: T, ["p:" + pid]: p }); await this.push(pid); return;
+      }
+      if (m.a == "tjoin") {
+        const id = String(m.id || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6), T = await this.ctx.storage.get("T:" + id);
+        if (!T) fail("Turnuva bulunamadı.");
+        if (T.ps.some((x) => x.pid == pid)) { p.tr = id; await this.ctx.storage.put("p:" + pid, p); await this.push(pid); return; }
+        if (p.tr && p.tr != id) { const o = await this.ctx.storage.get("T:" + p.tr); if (o && o.st != "done") fail("Önce diğer turnuvadan ayrıl."); }
+        if (T.st != "reg") fail("Bu turnuva başladı, artık katılınamaz.");
+        if (T.ps.length >= T.sz) fail("Turnuva dolu.");
+        T.ps.push({ pid, n: p.name, c: p.code }); p.tr = id;
+        await this.ctx.storage.put({ ["T:" + id]: T, ["p:" + pid]: p }); await this.tPushAll(T); return;
+      }
+      if (m.a == "tleave") {
+        const T = p.tr && (await this.ctx.storage.get("T:" + p.tr)); delete p.tr; await this.ctx.storage.put("p:" + pid, p);
+        if (T && T.st == "reg") {
+          if (T.own == pid) { // kuran ayrılırsa turnuva iptal
+            for (const x of T.ps) { if (x.pid == pid) continue; const f = await this.prof(x.pid); if (f && f.tr == T.id) { delete f.tr; await this.ctx.storage.put("p:" + x.pid, f); await this.push(x.pid); } }
+            await this.ctx.storage.delete("T:" + T.id);
+          } else { T.ps = T.ps.filter((x) => x.pid != pid); await this.ctx.storage.put("T:" + T.id, T); await this.tPushAll(T); }
+        }
+        await this.push(pid); return;
+      }
+      if (m.a == "tstart") {
+        const T = p.tr && (await this.ctx.storage.get("T:" + p.tr)); if (!T) fail("Turnuva bulunamadı.");
+        if (T.own != pid) fail("Turnuvayı kuran başlatır."); if (T.st != "reg") fail("Turnuva zaten başladı.");
+        if (T.ps.length < T.sz) fail("Turnuva için " + T.sz + " kişi gerekli (" + T.ps.length + "/" + T.sz + ").");
+        const ids = T.ps.map((x) => x.pid); for (let k = ids.length - 1; k > 0; k--) { const j = rnd(k + 1); [ids[k], ids[j]] = [ids[j], ids[k]]; }
+        const h = ids.length / 2; T.st = "run";
+        await this.tTables(T, [ids.slice(0, h), ids.slice(h)], "Yarı final");
+        await this.ctx.storage.put("T:" + T.id, T); await this.tPushAll(T); return;
       }
       if (m.a == "tok") { // aktarma linki için tek kullanımlık, 15 dakikalık anahtar
         let t; do { t = Array.from({ length: 12 }, () => FC[rnd(FC.length)]).join(""); } while (await this.ctx.storage.get("t:" + t));
@@ -608,12 +698,12 @@ export class Users extends DurableObject {
       }
       if (m.a == "vis") { ws.serializeAttachment({ ...at, v: m.v ? 1 : 0 }); return; }
       if (m.a == "pvq") { // masadaki oyuncuların fotoğraf sürümleri (arkadaş olmasalar da oyunda fotoğrafları görünsün)
-        const out = {};
+        const out = {}, pws = {}; // pws: birincilik sayısı (profil çerçevesi için)
         for (const c of (Array.isArray(m.cs) ? m.cs : []).slice(0, 8)) {
           const cc = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (!cc) continue;
-          const fp = await this.ctx.storage.get("c:" + cc), f = fp && (await this.prof(fp)); out[cc] = (f && f.pv) || 0;
+          const fp = await this.ctx.storage.get("c:" + cc), f = fp && (await this.prof(fp)); out[cc] = (f && f.pv) || 0; pws[cc] = (f && f.st && f.st.w) || 0;
         }
-        ws.send(JSON.stringify({ pvs: out })); return;
+        ws.send(JSON.stringify({ pvs: out, pws })); return;
       }
       if (m.a == "ix") { // daveti kapat
         const r = String(m.r || ""); p.iv = (p.iv || []).filter((x) => x.r != r);

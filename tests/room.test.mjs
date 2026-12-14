@@ -266,6 +266,9 @@ test("arkadaş çıkınca yerine bot ancak oda sahibi onaylarsa oynar, dönünce
   const v = a.out.findLast((m) => m.g).g; assert.equal(v.own, 0); assert.equal(v.p[1].away, 1); assert.equal(v.p[1].bk, 0);
   const c = await connect("pidccccccc01", "Can"); // izleyici onaylayamaz
   assert.match(await send(c, { a: "bok", k: 1 }), /oda sahibi/);
+  assert.match(await send(a, { a: "bok", k: 1 }), /geri bağlanabilir, (30|29) sn/, "ilk 30 sn geri dönmesi beklenir");
+  assert.ok(room.g.p[1].oa && room.view(0).p[1].rw > 25000, "istemci kalan bekleme süresini görür");
+  room.g.p[1].oa -= 31000;
   assert.equal(await send(a, { a: "bok", k: 1 }), undefined);
   assert.ok(at && at - Date.now() < 2000, "onaydan sonra bot hemen oynar");
   await room.alarm(); assert.notEqual(room.g.t, 1, "bot Veli yerine oynadı");
@@ -279,6 +282,7 @@ test("oda sahibi çıkarsa onay masadaki sıradaki kişiye geçer", async () => 
   await send(a, { a: "start" });
   await leave(a);
   assert.equal(room.owner(), 1);
+  room.g.p[0].oa -= 31000;
   assert.equal(await send(b, { a: "bok", k: 0 }), undefined);
   assert.equal(room.g.p[0].ok, 1);
 });

@@ -185,3 +185,37 @@ test("yönetici listesi: sayım başlamadan önceki (hiç girmemiş) eski profil
   await send(a, { a: "adm" });
   assert.deepEqual(a.out.find((x) => Array.isArray(x.adm)).adm.map((x) => x.n).sort(), ["Ali", "Eski"], "girince listeye eklenir");
 });
+
+test("turnuva: 4 kişilik kurulur, yarı finaller ve final oynanır, şampiyon belirlenir", async () => {
+  const { users, open, send, last } = makeUsers();
+  const rooms = {}, P = ["pidaaaaaaaaaaaa1", "pidbbbbbbbbbbbb1", "pidcccccccccccc1", "piddddddddddddd1"], N = ["Ali", "Veli", "Can", "Deniz"];
+  users.env = { ROOMS: { idFromName: (r) => r, get: (r) => ({ fetch: async (u, o) => { if (!rooms[r]) { rooms[r] = await makeRoom(); rooms[r].room.env = { USERS: { idFromName: () => 1, get: () => ({ fetch: (u2, o2) => users.fetch(new Request(u2, o2)) }) } }; } return rooms[r].room.fetch(new Request(u, o)); } }) } };
+  const W = []; for (let k = 0; k < 4; k++) W.push(await open(P[k], N[k]));
+  await send(W[0], { a: "tnew", sz: 4 });
+  const id = last(W[0]).tr.id; assert.match(id, /^[A-Z0-9]{6}$/);
+  assert.match(await send(W[0], { a: "tstart" }), /4 kişi gerekli/);
+  for (let k = 1; k < 4; k++) assert.equal(await send(W[k], { a: "tjoin", id: id.toLowerCase() }), undefined);
+  assert.equal(last(W[0]).tr.ps.length, 4);
+  assert.match(await send(W[1], { a: "tstart" }), /kuran başlatır/);
+  assert.equal(await send(W[0], { a: "tstart" }), undefined);
+  let tr = last(W[0]).tr; assert.equal(tr.st, "run"); assert.equal(tr.rd[0].tb.length, 2);
+  // bir masa oynanır: masada sadece turnuva oyuncuları oturur, oyun bitince sonuç turnuvaya gider
+  const play = async (tb, tots) => {
+    const R = rooms[tb.r]; const ws = [];
+    for (const q of tb.ps) { const k = N.indexOf(q.n); ws.push(await R.connect(P[k], N[k])); }
+    const x = await R.connect("pidxxxxxxxxx1", "Yabanci"); assert.equal(R.room.pids.includes("pidxxxxxxxxx1"), false, "yabancı oturamaz");
+    assert.equal(R.room.view(0).tr.lb.startsWith("🏆 Turnuva"), true);
+    await R.send(ws[0], { a: "start" });
+    const g = R.room.g; g.ph = "end"; g.tot = g.p.map((p, k) => (p.bot ? 0 : tots[tb.ps.findIndex((q) => q.n == p.name)]));
+    await R.room.commit(false); void x;
+  };
+  await play(tr.rd[0].tb[0], [300, -50]); tr = last(W[0]).tr;
+  assert.equal(tr.rd.length, 1, "diğer masa bitmeden final yok");
+  await play(tr.rd[0].tb[1], [120, 400]); tr = last(W[0]).tr;
+  assert.equal(tr.rd.length, 2); assert.equal(tr.rd[1].lb, "Final");
+  const fin = tr.rd[1].tb[0], w0 = tr.rd[0].tb[0].ps.find((q) => q.up).n, w1 = tr.rd[0].tb[1].ps.find((q) => q.up).n;
+  assert.deepEqual(fin.ps.map((q) => q.n), [w0, w1], "masa birincileri (en az puan) finalde");
+  await play(fin, [500, 90]); tr = last(W[0]).tr;
+  assert.equal(tr.st, "done"); assert.equal(tr.w, w1);
+  assert.equal(await send(W[0], { a: "tleave" }), undefined); assert.equal(last(W[0]).tr, null);
+});
