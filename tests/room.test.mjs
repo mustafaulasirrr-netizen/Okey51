@@ -347,15 +347,3 @@ test("eşli oyun: karşılıklı oturanların puanı toplanır, az olan takımı
   assert.deepEqual(w, [room.g.p[0].name, room.g.p[2].name].sort());
 });
 
-test("utanç tacı: oyunu sonuncu bitiren rövanşın ilk 5 dakikası palyaço burnu takar", async () => {
-  const { room, connect, send } = await makeRoom();
-  const a = await connect("pidaaaaaaaa1", "Ali"), b = await connect("pidbbbbbbbb1", "Veli"); void b;
-  await send(a, { a: "start" });
-  room.g.ph = "end"; room.g.tot = room.g.p.map((p) => (p.name == "Veli" ? 900 : 100)); await room.commit(false);
-  assert.deepEqual(room.g.los, ["Veli"]);
-  await send(a, { a: "again" });
-  assert.deepEqual(room.g.cl.n, ["Veli"]); assert.ok(room.g.cl.u - Date.now() > 290000);
-  assert.match(room.g.last, /Utanç tacı: Veli/);
-  room.g.ph = "end"; room.g.tot = room.g.p.map((p) => (p.bot ? 900 : 100)); room.g.rec = 0; await room.commit(false);
-  await send(a, { a: "again" }); assert.equal(room.g.cl, null, "sonuncu bot ise kimse takmaz");
-});

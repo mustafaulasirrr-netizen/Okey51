@@ -559,27 +559,11 @@ html.pm .rk .sl .t.dlin{animation:dlin .5s cubic-bezier(.2,.8,.3,1) var(--d) bot
 .av2 .fbg{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);z-index:8;padding:0 6px;border-radius:10px;background:linear-gradient(#ff8a00,#d7261e);color:#fff;font:800 12px/18px 'Baloo 2',sans-serif;white-space:nowrap;box-shadow:0 2px 6px #000a;animation:fbg .6s ease-in-out infinite alternate}
 @keyframes fbg{to{transform:translateX(-50%) scale(1.12)}}
 .fstr{margin:2px 0 6px;text-align:center;font-weight:800;color:#ffb14a;animation:fbgp .6s ease-in-out infinite alternate}@keyframes fbgp{to{color:#ff6a2a}}
-.gst.gflip .t{animation:gflip 1.15s cubic-bezier(.3,.6,.3,1) var(--d) both}
-@keyframes gflip{0%{transform:perspective(260px) rotateY(180deg) scale(1.5);filter:brightness(.25);opacity:0}15%{opacity:1}65%{transform:perspective(260px) rotateY(0) scale(1.5);filter:none}100%{transform:none}}
-.gsx b{font-size:44px;-webkit-text-stroke:2px #000a;animation:acx 2.3s cubic-bezier(.2,1.4,.4,1) both}.gsx small{display:block;margin-top:4px;font:800 20px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 6px #000;animation:acx 2.3s ease both}
-.gwash{position:absolute;left:50%;top:50%;width:1400px;height:900px;margin:-450px 0 0 -700px;background:radial-gradient(var(--c),transparent 62%);opacity:0;animation:gw 1.6s ease-out both;mix-blend-mode:screen}
-@keyframes gw{0%{opacity:0;transform:scale(.2)}25%{opacity:.75}100%{opacity:0;transform:scale(1.2)}}
 .memo{display:flex;gap:14px;align-items:center;margin:8px 0 14px;padding:10px;border-radius:16px;background:#0003;border:1px solid #ffd24a55}
 .memo img,.memo .mld{width:150px;height:188px;border-radius:10px;object-fit:cover;box-shadow:0 6px 16px #000a;flex:none}.memo .mld{display:grid;place-items:center;text-align:center;font-size:13px;background:#0004}
 .memo b{display:block;font-size:20px;color:#ffd24a}.memo small{display:block;margin:2px 0 8px;opacity:.85}.memo .b{margin:2px 6px 2px 0}
-@media (prefers-reduced-motion:reduce){.zz i,.zz span,.av2.fire,.av2 .fbg,.fstr,.gst.gflip .t,.gwash{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.zz i,.zz span,.av2.fire,.av2 .fbg,.fstr{animation:none!important}}
 
-/* ===== Utanç tacı, özel gün süsleri ===== */
-.av2 .cln{position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-30%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a9a,#e3101a 45%,#8a0008);box-shadow:0 2px 4px #0008;z-index:7;animation:cln 1.2s ease-in-out infinite}
-.av2.me .cln{transform:translate(-50%,-75%)}
-.av2 .clb{position:absolute;left:-12px;bottom:-8px;font-size:18px;z-index:8;filter:drop-shadow(0 2px 2px #000a)}
-@keyframes cln{50%{transform:translate(-50%,-30%) scale(1.15)}}.av2.me .cln{animation:none}
-.hol{position:absolute;left:20px;top:-2px;width:1060px;height:70px;pointer-events:none;z-index:4;overflow:visible}
-.hbl{animation:hbl 1.5s ease-in-out infinite;filter:drop-shadow(0 0 4px var(--c))}@keyframes hbl{50%{opacity:.35;filter:none}}
-.hfn{animation:hfn 2.4s ease-in-out infinite;transform-box:fill-box;filter:drop-shadow(0 0 6px var(--c))}@keyframes hfn{0%,100%{rotate:-6deg}50%{rotate:6deg}}
-.hbt{animation:hbt 2s ease-in-out infinite;transform-box:fill-box;transform-origin:top}@keyframes hbt{50%{transform:skewX(6deg)}}
-.hhol{margin:0 auto;padding:4px 14px;border-radius:20px;background:#ffd24a22;border:1px solid #ffd24a66;color:#ffd24a;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (prefers-reduced-motion:reduce){.hbl,.hfn,.hbt,.av2 .cln{animation:none}}
 </style></head><body><h1>51 Okey</h1><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),K=t=>t%53,E=t=>{const k=K(t);return k==52&&g&&g.ok>=0?g.ok:k},J=t=>g&&g.ok>=0?K(t)==g.ok:K(t)==52,C=t=>J(t)?4:(E(t)/13|0),N=t=>J(t)?0:E(t)%13+1;
@@ -796,24 +780,10 @@ function avT(k,x,y,d,me_){return avH(k,d,me_,`left:${x-d/2}px;top:${y-d/2}px;`)}
 /* Rakipler köşelerde küçük etiket: mini avatar (süre halkasıyla) + ad + puan */
 function opT(k,cls,st){return `<div class="opc ${cls}${g.t==k?' cur':''}${spk.has(k)?' spk':''}" data-k="${k}" style="${st}">${avH(k,26,0,'')}${tmB(k)}<span>${g.p[k].name}</span>${micB(k)}<small>${g.tot[k]??0}</small>${g.p[k].away?'<em>'+(g.p[k].bk?'yerine bot oynuyor':'bağlantı yok · bekleniyor')+'</em>':g.o[k]?`<em>açtı ${(g.os||[])[k]||''}</em>`:''}</div>`}
 /* Üst üste el kazanan alev alır (bu oyundaki son eller) */
-/* Özel günlerde masada süs (hava efekti yok): yılbaşı ışıkları, bayram fenerleri, milli bayramlarda bayrak süsü */
-const HOLB=[['2027-03-08','2027-03-12','bay','Ramazan Bayramı'],['2027-05-15','2027-05-20','bay','Kurban Bayramı'],['2028-02-25','2028-02-29','bay','Ramazan Bayramı'],['2028-05-03','2028-05-08','bay','Kurban Bayramı'],['2029-02-13','2029-02-17','bay','Ramazan Bayramı'],['2029-04-23','2029-04-27','bay','Kurban Bayramı']];
-function holiday(){const d=new Date(),M=d.getMonth()+1,D=d.getDate(),ymd=d.toLocaleDateString('sv');
- for(const [a,b,t,n] of HOLB)if(ymd>=a&&ymd<=b)return {t,n,msg:'🌙 İyi bayramlar! '+n+' kutlu olsun'};
- if((M==12&&D>=10)||(M==1&&D<=6))return {t:'yil',n:'Yılbaşı',msg:'🎄 Mutlu yıllar!'};
- const ml={'4-23':'23 Nisan Ulusal Egemenlik ve Çocuk Bayramı','5-19':'19 Mayıs Gençlik ve Spor Bayramı','8-30':'30 Ağustos Zafer Bayramı','10-29':'29 Ekim Cumhuriyet Bayramı','10-28':'29 Ekim Cumhuriyet Bayramı'}[M+'-'+D];
- return ml?{t:'mil',n:ml,msg:'🇹🇷 '+ml+' kutlu olsun!'}:null}
-function holHtml(){const h=holiday();if(!h)return '';const W=1060,S=8,el=[];let wire='';
- for(let q=0;q<S;q++){const x0=q*W/S,x1=(q+1)*W/S;wire+=`${q?'':'M0 6 '}Q${(x0+x1)/2} ${h.t=='mil'?20:30} ${x1} 6 `}
- const pt=(u)=>{const q=Math.min(S-1,Math.floor(u*S)),f=u*S-q,x=u*W;return [x,6+(1-Math.pow(2*f-1,2))*(h.t=='mil'?7:12)]};
- if(h.t=='yil'){const C=['#ff4d4d','#ffd24a','#4dd2ff','#7dff6a','#ff7ae0'];for(let q=0;q<=48;q++){const [x,y]=pt(q/48);el.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2" y="0" width="4" height="4" fill="#333"/><ellipse class="hbl" cx="0" cy="9" rx="4" ry="6" fill="${C[q%5]}" style="--c:${C[q%5]};animation-delay:${(q%5)*.3}s"/></g>`)}}
- else if(h.t=='bay'){const C=['#ffb31a','#ff5a6a','#5fd08a','#6cb0e0'];for(let q=1;q<16;q++){const [x,y]=pt(q/16),l=q%2?8:3;el.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M0 0V${l}" stroke="#c99a3a" stroke-width="1"/><g class="hfn" style="--c:${C[q%4]};animation-delay:${q*.17}s" transform="translate(0 ${l})"><rect x="-6" y="0" width="12" height="3" fill="#c99a3a"/><rect x="-6" y="3" width="12" height="13" rx="5" fill="${C[q%4]}" opacity=".95"/><rect x="-4" y="16" width="8" height="2" fill="#c99a3a"/></g>${q%4==0?`<path transform="translate(0 ${l+30}) scale(.5)" d="M10 -12A13 13 0 1 0 10 12A10 10 0 1 1 10 -12Z" fill="#ffe9a8"/>`:''}</g>`)}}
- else{for(let q=0;q<30;q++){const [x0,y0]=pt(q/30),[x1,y1]=pt((q+1)/30),mx=(x0+x1)/2;el.push(`<path class="hbt" style="animation-delay:${(q%6)*.2}s" d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}L${mx.toFixed(1)} ${((y0+y1)/2+15).toFixed(1)}Z" fill="${q%2?'#e30a17':'#fff'}" stroke="#0002"/>`+(q%2?`<circle cx="${(mx-1).toFixed(1)}" cy="${((y0+y1)/2+6).toFixed(1)}" r="2.6" fill="#fff"/><circle cx="${(mx).toFixed(1)}" cy="${((y0+y1)/2+6).toFixed(1)}" r="2.1" fill="#e30a17"/>`:''))}}
- return `<svg class="hol hol-${h.t}" viewBox="0 -4 ${W} 70" aria-hidden="true"><path d="${wire}" stroke="${h.t=='yil'?'#2a3a2a':'#8a6a3a'}" stroke-width="1.6" fill="none"/>${el.join('')}</svg>`}
 function streak(k){const H=g.hist||[];let n=0;for(let q=H.length-1;q>=0&&H[q].w==k;q--)n++;return n}
 function avH(k,d,me_,pos){const p=g.p[k],cur=g.t==k,hum=!p.bot&&!p.away,lt=p.bot?'B'+((p.name.match(/\d+/)||[''])[0]):(p.name.trim()[0]||'?').toLocaleUpperCase('tr');
  const sk_=streak(k),rs=g.ph=='ara'&&g.sm&&g.sm.rows[k],mxP=rs?Math.max(...g.sm.rows.map(r=>r.tot)):0,rc=!rs?'':g.sm.w==p.name?' jmp':rs.tot>0?(rs.tot==mxP?' blush b2':' blush'):'';
- return `<div class="av2 ${frC(winsOf(k))}${rc}${sk_>=3?' fire fire2':sk_>=2?' fire':''}${cur?' cur':''}${me_?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="${pos}width:${d}px;height:${d}px;--g:linear-gradient(135deg,${AVG[k%4]})"><svg viewBox="0 0 100 100"><circle class="rg" cx="50" cy="50" r="47" ${cur&&hum?'data-tm':''}/></svg>${(u=>u?`<img class="aph" src="${u}" alt="">`:`<span>${lt}</span>`)(avPh(k))}${hum?'<i class="on"></i>':''}${sk_>=2?`<b class="fbg">🔥${sk_}</b>`:''}${accH(accOf(k))}${g.cl&&Date.now()<g.cl.u&&g.cl.n.includes(p.name)?'<b class="cln"></b><b class="clb">🤡</b>':''}${cur&&hum&&g.ph=='play'?'<b class="zz"><i>⏳</i><span>z</span><span>z</span><span>z</span></b>':''}${me_&&cur&&hum?'<b class="tm" data-tt></b>':''}${rc==' jmp'?'<b class="emo">🏆</b>':rc.includes('b2')?'<b class="emo">😤</b>':rc?'<b class="emo">😣</b>':''}</div>`}
+ return `<div class="av2 ${frC(winsOf(k))}${rc}${sk_>=3?' fire fire2':sk_>=2?' fire':''}${cur?' cur':''}${me_?' me':''}${spk.has(k)?' spk':''}" data-sk="${k}" style="${pos}width:${d}px;height:${d}px;--g:linear-gradient(135deg,${AVG[k%4]})"><svg viewBox="0 0 100 100"><circle class="rg" cx="50" cy="50" r="47" ${cur&&hum?'data-tm':''}/></svg>${(u=>u?`<img class="aph" src="${u}" alt="">`:`<span>${lt}</span>`)(avPh(k))}${hum?'<i class="on"></i>':''}${sk_>=2?`<b class="fbg">🔥${sk_}</b>`:''}${accH(accOf(k))}${cur&&hum&&g.ph=='play'?'<b class="zz"><i>⏳</i><span>z</span><span>z</span><span>z</span></b>':''}${me_&&cur&&hum?'<b class="tm" data-tt></b>':''}${rc==' jmp'?'<b class="emo">🏆</b>':rc.includes('b2')?'<b class="emo">😤</b>':rc?'<b class="emo">😣</b>':''}</div>`}
 const ES=()=>!!(CF().es&&g&&g.p.length==4),tmB=k=>ES()?`<i class="tmb tm${k%2}">${k%2?'B':'A'}</i>`:'';
 const tmTot=k=>g.tot[k]+g.tot[(k+2)%4],tmNm=k=>g.p[k].name+' & '+g.p[(k+2)%4].name;
 function tmHtml(){if(!ES())return '';const a=tmTot(0),b=tmTot(1);return `<div class="tms"><div class="tm0${a<=b?' w':''}"><i class="tmb tm0">A</i><span>${tmNm(0)}</span><b>${a}</b></div><div class="tm1${b<=a?' w':''}"><i class="tmb tm1">B</i><span>${tmNm(1)}</span><b>${b}</b></div></div>`}
@@ -862,11 +832,7 @@ function shuffleFx(st0){shT=Date.now();const old=document.getElementById('fx');i
 function riseAll(st){const el=Date.now()-shT,dl=k=>(DL0+k-el)+'ms';
  st.querySelectorAll('#rack .t').forEach((t,k)=>{t.classList.remove('deal');const [x,y]=ctrOf(st,t);t.style.setProperty('--fx',(550-x)+'px');t.style.setProperty('--fy',(195-y)+'px');t.style.setProperty('--d',dl(k*95));t.classList.add('dlin')});
  st.querySelectorAll('.bkt,.bkl,.bkr').forEach((b,k)=>{b.style.setProperty('--d',dl(1200+k*120));b.classList.add('rise')});
- st.querySelectorAll('.deck').forEach(b=>{b.style.setProperty('--d',dl(570));b.classList.add('rise2')});
- st.querySelectorAll('.gst').forEach(b=>{b.style.setProperty('--d',dl(900));b.classList.add('gflip')})}
-/* Gösterge dönerek açılınca rengi masayı bir anlığına boyar */
-function gstFx(){if(!g||g.ph!='play'||g.ind==null)return;const c=C(g.ind),n=N(g.ind),cl=['#ff3b45','#3b8bff','#9a9a9a','#ffb31a'][c]||'#ffd24a',cn=['kırmızı','mavi','siyah','sarı'][c]||'';
- bigFx(`<div class="gwash" style="--c:${cl}"></div><b style="color:${cl}">${g.sahte?'2000’lik el!':'Gösterge '+cn+' '+n}</b><small>${g.sahte?'sahte okey gösterge':'okey: '+cn+' '+(n%13+1)}</small>`,'gsx',2300);beep(196,.25);setTimeout(()=>beep(294,.35),160)}
+ st.querySelectorAll('.deck,.gst').forEach(b=>{b.style.setProperty('--d',dl(570));b.classList.add('rise2')})}
 function shSnd(){if(mu)return;for(let k=0;k<22;k++)setTimeout(()=>snd('t'),40+Math.random()*1300);for(let k=0;k<15;k++)setTimeout(()=>snd('r'),DL0+500+k*95);
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();const t=ac.currentTime+2.4,o=ac.createOscillator(),gn=ac.createGain();
   o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(140,t+.5);o.frequency.linearRampToValueAtTime(60,t+.9);
@@ -889,7 +855,7 @@ function anim(){const st=document.getElementById('stg');if(!st||!g.ds)return;con
  const play=(el,c,vars)=>{if(!el)return;if(vars)for(const k in vars)el.style.setProperty(k,vars[k]);el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
  if(cur.ph=='ara'&&old.ph=='play'&&g.sm&&g.sm.ok)okeyFx(); // okeyle biten: ekran sallanır, altın patlama
  if(cur.ph=='play'&&(old.ph!='play'||old.id!=cur.id)){ // yeni el: karıştırma, sonra taşlar ortadan tek tek dağıtılır
-  shuffleFx(st);riseAll(st);clearTimeout(gstFx.t);gstFx.t=setTimeout(gstFx,DL0+900+1150);return}
+  shuffleFx(st);riseAll(st);return}
  if(Date.now()<shT+SH_MS)riseAll(st); // karıştırma sürerken yeniden çizimde de taşlar yükselmeye devam etsin
  if(cur.ph!='play')return;
  const ctr=el=>ctrOf(st,el),avC=k=>{const a=st.querySelector(`.av2[data-sk="${k}"]`);return a?ctr(a):null};
@@ -915,7 +881,7 @@ function drawT(){
  const zn=(k,cls,x,y,w,hh)=>{if(k==null)return `<div class="zn ${cls}"></div>`;const ps=g.tb.some(p=>p.o==k),me_=k==i;
   return `<div class="zn ${cls}${g.t==k?' cur':''}"><b>${me_&&m>=0?'SEN'+(CF().say?cntT(i):''):g.p[k].name}${g.o[k]?' · açtı '+((g.os||[])[k]||''):''}</b>${ps?'':`<em>${me_&&m>=0?'açınca perlerin buraya':g.o[k]?'':'henüz açmadı'}</em>`}</div>`+(ps?prT(k,x,y,w,hh).replace('class="pr"','class="pr zp"'):'')};
  let h=`<div class="felt" style="z-index:1"></div>
-  ${holHtml()}<div class="inf">${g.tr?`<b class="itr">${g.tr.lb}</b> · `:''}<b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''} <br>${chips}· Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b>${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
+  <div class="inf">${g.tr?`<b class="itr">${g.tr.lb}</b> · `:''}<b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''} <br>${chips}· Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b>${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
   <button class="ic sk ey${wm?' von':''}" data-a="wm" style="left:766px" aria-label="Yancılar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Yancılar${(g.ws||[]).length?' '+g.ws.length:''}</span></button><button class="ic sk${ss?' von':''}" data-a="ss" style="left:876px" aria-label="Skor tabelası">${CUP}<span>Skor</span></button><button class="ic${vs?' von':''}" data-a="vc" style="left:958px" aria-label="Sesli sohbet">${MIC(!!vs,vs&&vm)}${vcl.length?'<b class="vn">'+vcl.length+'</b>':''}</button><button class="ic" data-a="chat" style="left:991px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:1024px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:1057px" aria-label="Ayarlar">${GEAR}</button>
   <div class="brd"></div>
   ${zn(L>1?lf:null,'zl',109,84,212,244)}${zn(L>2?tp:null,'zt',333,84,364,112)}${zn(i,'zb',333,217,364,111)}${zn(L>3?rt:null,'zr',709,84,212,244)}
@@ -1121,7 +1087,7 @@ function connect(code,name){window.RM=code;if(uws&&uws.readyState==1)uws.send(JS
   if(m.hint){hn=m.hint;if(g&&g.ph=='play')draw()}
   if(m.chat){const nw=m.chat.filter(x=>!chMs.some(y=>y.id==x.id));chMs=m.chat;
    if(!m.g&&nw.length&&g&&g.ph=='play'){snd('s');if(nw.some(x=>x.k!=mi())){try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}}draw()}}
-  if(m.g){const v=m.g;v.pile=Array(v.pc||0).fill(0);if(m.now){const dt=Date.now()-m.now;if(v.ts)v.ts+=dt;if(v.at)v.at+=dt;if(v.au)v.au+=dt}if(v.cl&&m.now)v.cl.u+=Date.now()-m.now;if(v.ph!='play'){sel=[];stg=[]}(v.p||[]).forEach(p=>p.rwD=p.rw?Date.now()+p.rw:0);g=v;if(v.ph=='end')recLocal(v);draw();
+  if(m.g){const v=m.g;v.pile=Array(v.pc||0).fill(0);if(m.now){const dt=Date.now()-m.now;if(v.ts)v.ts+=dt;if(v.at)v.at+=dt;if(v.au)v.au+=dt}if(v.ph!='play'){sel=[];stg=[]}(v.p||[]).forEach(p=>p.rwD=p.rw?Date.now()+p.rw:0);g=v;if(v.ph=='end')recLocal(v);draw();
   if(hAuto&&v.ph=='lobby'&&mi()>=0){const x=hAuto;hAuto='';if(x=='start'&&mi()==0)send({a:'start'});else if(x=='prac'&&mi()==0)send({a:'start',prac:1});else if(x=='voice')voice()}
   if(pendInv.length&&v.ph=='lobby'&&mi()>=0){const P=pendInv;pendInv=[];P.forEach(f=>lInv(f.c,f.n))}}};
  const w0=ws;ws.onclose=()=>{if(ws!==w0)return;const d=Math.min(8000,800*(++wsTry));clearTimeout(wsT);wsT=setTimeout(()=>{if(window.RM==code&&!ws)connect(code,name)},d);ws=null}}
@@ -1319,7 +1285,7 @@ const HI={
 function homeHtml(){const n=myName(),ph=myPhoto(),S=myStats(),inv=urlCode(),last=ls_('okroom',''),rc=inv||last;
  const big=(a,cls,ic,t,sub)=>`<button class="hcd${cls}" data-a="${a}">${ic}<span class="tt"><b>${t}</b><small>${sub}</small></span></button>`,sm=(a,ic,t)=>`<button data-a="${a}">${ic}${t}</button>`;
  return `<div class="hw" id="hw">
-<header class="hh"><div class="hlg"><i>51</i><b>51 OKEY</b></div>${(h=>h?`<span class="hhol">${h.msg}</span>`:'')(holiday())}<span class="hpt">${HI.crownO}Toplam puan: ${S.n?S.pt:'—'}</span></header>
+<header class="hh"><div class="hlg"><i>51</i><b>51 OKEY</b></div><span class="hpt">${HI.crownO}Toplam puan: ${S.n?S.pt:'—'}</span></header>
 <main class="hmn">
 <aside class="hpr">
 ${ph?`<img class="hph ${frC(S.w||0)}" src="${ph}" alt="${n||'Profil'} fotoğrafı">`:`<div class="hph ini ${frC(S.w||0)}" aria-hidden="true">${(n||'?')[0].toLocaleUpperCase('tr')}</div>`}

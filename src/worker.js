@@ -6,13 +6,7 @@ import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, e
 
 const CODE_RE = /[^A-Z0-9]/g;
 const ACC_W = { b: 1, hk: 3, k: 3, g: 5, f: 10, t: 25 }; // aksesuarların açıldığı birincilik sayısı
-const RECON_MS = 30000;
-const CLOWN_MS = 5 * 60000; // utanç tacı: önceki oyunun sonuncusu yeni oyunun ilk 5 dakikası palyaço burnu takar
-function clown(g) {
-  const n = (g.los || []).filter((x) => g.p.some((p) => !p.bot && p.name == x)); delete g.los;
-  g.cl = n.length ? { n, u: Date.now() + CLOWN_MS } : null;
-  if (n.length) g.last = (g.last ? g.last + " " : "") + "🤡 Utanç tacı: " + n.join(" & ") + " geçen oyunun sonuncusu, 5 dakika palyaço burnu takıyor!";
-} // bağlantısı kopan oyuncuya geri dönmesi için tanınan süre (bot onayı bundan sonra)
+const RECON_MS = 30000; // bağlantısı kopan oyuncuya geri dönmesi için tanınan süre (bot onayı bundan sonra)
 // Yönetici sayfası: gizli anahtarın yalnızca SHA-256 özeti burada (anahtarın kendisi repoda yok)
 const ADMIN_HASH = "ff4d638396306f9e12f6343a418e80c978b4d2f80a99f34ba5955389c93f4e54";
 const MODES = ["bot", "oda", "prac", "izle", "sesli"];
@@ -106,7 +100,6 @@ export class Room extends DurableObject {
     const key = (n) => n.toLocaleLowerCase("tr");
     // Eşli oyunda karşılıklı oturanlar (0-2, 1-3) takımdır: takım puanı toplanır, az olan takımın ikisi de kazanır
     const es = (g.cfg || {}).es && g.p.length == 4, sc = (k) => (es ? g.tot[k] + g.tot[(k + 2) % 4] : g.tot[k]), best = Math.min(...g.p.map((_, k) => sc(k)));
-    const worst = Math.max(...g.p.map((_, k) => sc(k))); g.los = g.p.filter((p, k) => sc(k) == worst).map((p) => p.name); // utanç tacı: sonuncu(lar)
     g.p.forEach((p, k) => {
       if (p.bot) return;
       const e = this.st.p[key(p.name)] || (this.st.p[key(p.name)] = { n: p.name, g: 0, w: 0, t: 0, b: null });
@@ -358,20 +351,20 @@ export class Room extends DurableObject {
       }
       if (m.prac && g.p.filter((p) => !p.bot).length == 1) g.cfg = { ...(g.cfg || {}), hint: 1, tl: 60 }; // alıştırma: ipuçlu, bol süreli
       while (g.p.length < 4) { g.p.push({ name: "Bot " + g.p.length, bot: 1 }); this.pids.push("bot" + g.p.length + "-" + rnd(1e9)); }
-      g.tot = g.p.map(() => 0); g.n = 1; g.last = ""; g.cats = {}; g.hist = []; g.sm = null; clown(g);
+      g.tot = g.p.map(() => 0); g.n = 1; g.last = ""; g.cats = {}; g.hist = []; g.sm = null;
       deal(); return this.commit(true);
     }
     if (m.a == "again") { // rövanş: aynı masa, aynı oyuncular, puanlar sıfırdan
       if (g.ph != "end") fail("Oyun henüz bitmedi.");
       if (this.tr) fail("Turnuva masasında rövanş yok; sonuç turnuvaya yazıldı.");
-      g.tot = g.p.map(() => 0); g.n = 1; g.last = "Rövanş başladı!"; g.cats = {}; g.hist = []; g.sm = null; g.rec = 0; clown(g);
+      g.tot = g.p.map(() => 0); g.n = 1; g.last = "Rövanş başladı!"; g.cats = {}; g.hist = []; g.sm = null; g.rec = 0;
       deal(); return this.commit(true);
     }
     if (m.a == "new") {
       if (g.ph != "end") fail("Oyun henüz bitmedi.");
       if (this.tr) fail("Turnuva masası; yeni oyun için ana sayfaya dön.");
       const keep = g.p.map((p, k) => k).filter((k) => !g.p[k].bot && this.online(this.pids[k])); // sadece şu an bağlı olanlar kalır
-      this.g = { los: g.los, ph: "lobby", p: keep.map((k, j) => ({ name: g.p[k].name, fc: g.p[k].fc || "", sk: j })), n: 1, tot: [], cfg: g.cfg || {} };
+      this.g = { ph: "lobby", p: keep.map((k, j) => ({ name: g.p[k].name, fc: g.p[k].fc || "", sk: j })), n: 1, tot: [], cfg: g.cfg || {} };
       this.pids = keep.map((k) => this.pids[k]); return this.commit(false);
     }
     if (g.ph == "ara") fail("Yeni el dağıtılıyor, biraz bekle.");
