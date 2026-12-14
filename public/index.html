@@ -399,6 +399,7 @@ html.pm .pr .t .cr,html.pm .pr .t small{display:none}html.pm .pr .t .sk{font-siz
 .bok{position:absolute;left:515px;top:150px;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:6px}.bok>div{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;border-radius:14px;background:#fff6e6;color:#4c1b12;box-shadow:0 6px 20px #000a;font:600 14px/1.25 'Baloo 2',sans-serif;white-space:nowrap}.bok span{display:flex;flex-direction:column}.bok small{font-size:12px;color:#7a3a2a}.bok button{border:0;border-radius:10px;padding:8px 12px;background:linear-gradient(#e0762f,#c2541b);color:#fff;font:700 14px 'Baloo 2',sans-serif;cursor:pointer}.bok.w>div{opacity:.92}
 .okq div button{width:auto!important;height:auto!important;padding:6px 14px!important;display:flex;flex-direction:column;align-items:center;gap:2px}.okq .t{display:grid;place-items:center;width:40px;height:54px;border-radius:7px;background:#fffaf0;box-shadow:0 2px 0 #c9b48f,0 3px 6px #0004;font:800 26px/1 'Baloo 2',sans-serif;font-style:normal}.okq small{font:600 12px 'Baloo 2',sans-serif;color:#7a3a2a}
 .av2 .aph{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.av2 .aph~.tm{left:50%;right:auto;transform:translateX(-50%);background:#000a;border-radius:8px;padding:2px 5px;text-shadow:none}
+html .ic.sk.ey{width:104px}.ic.ey svg{width:17px;height:17px;flex:none}.ywl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.ywl span{padding:3px 10px;border-radius:10px;background:#ffffff1a;font-weight:700}
 .bub{max-width:300px;padding:5px 12px;border-radius:14px;background:#fff6e6;color:#4c1b12;font:700 15px/1.25 'Baloo 2',sans-serif;box-shadow:0 4px 12px #0009;z-index:35;animation:fo2 5s forwards;pointer-events:none}.bub b{color:#a3262c}
 @keyframes fo2{0%,82%{opacity:1}100%{opacity:0;visibility:hidden}}
 /* Yeni masa düzeni: yeşil masa, ortada her oyuncunun per bölümü, sağda gösterge ve deste */
@@ -706,7 +707,7 @@ function drawT(){
   return `<div class="zn ${cls}${g.t==k?' cur':''}"><b>${me_&&m>=0?'SEN'+(CF().say?cntT(i):''):g.p[k].name}${g.o[k]?' · açtı '+((g.os||[])[k]||''):''}</b>${ps?'':`<em>${me_&&m>=0?'açınca perlerin buraya':g.o[k]?'':'henüz açmadı'}</em>`}</div>`+(ps?prT(k,x,y,w,hh).replace('class="pr"','class="pr zp"'):'')};
  let h=`<div class="felt" style="z-index:1"></div>
   <div class="inf"><b>El ${g.n}/11</b> · Düz ≥ ${nS()} · Çift ≥ ${nP()}${g.sahte?' · <b>2000’lik el</b>':''} <br>${chips}· Bu el <b>${g.sahte?2000:g.n==11?1000:(g.cats&&g.cats[C(g.ind)])||1000}</b>${g.last?`<div class="lst">${g.last}</div>`:''}${si?`<div class="si">${si}</div>`:''}</div>
-  <button class="ic sk${ss?' von':''}" data-a="ss" style="left:876px" aria-label="Skor tabelası">${CUP}<span>Skor</span></button><button class="ic${vs?' von':''}" data-a="vc" style="left:958px" aria-label="Sesli sohbet">${MIC(!!vs,vs&&vm)}${vcl.length?'<b class="vn">'+vcl.length+'</b>':''}</button><button class="ic" data-a="chat" style="left:991px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:1024px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:1057px" aria-label="Ayarlar">${GEAR}</button>
+  <button class="ic sk ey${wm?' von':''}" data-a="wm" style="left:766px" aria-label="İzleyiciler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>İzleyiciler${(g.ws||[]).length?' '+g.ws.length:''}</span></button><button class="ic sk${ss?' von':''}" data-a="ss" style="left:876px" aria-label="Skor tabelası">${CUP}<span>Skor</span></button><button class="ic${vs?' von':''}" data-a="vc" style="left:958px" aria-label="Sesli sohbet">${MIC(!!vs,vs&&vm)}${vcl.length?'<b class="vn">'+vcl.length+'</b>':''}</button><button class="ic" data-a="chat" style="left:991px" aria-label="Mesaj"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9.5l-4.5 4v-4H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/></svg></button><button class="ic" data-a="mu" style="left:1024px" aria-label="Ses">${SPK(mu)}</button><button class="ic" data-a="menu" style="left:1057px" aria-label="Ayarlar">${GEAR}</button>
   <div class="brd"></div>
   ${zn(L>1?lf:null,'zl',109,84,212,244)}${zn(L>2?tp:null,'zt',333,84,364,112)}${zn(i,'zb',333,217,364,111)}${zn(L>3?rt:null,'zr',709,84,212,244)}
   ${L>2?opT(tp,'tp','left:550px;top:10px;transform:translateX(-50%)'):''}
@@ -748,14 +749,16 @@ function drawT(){
  else if(g.sm&&smh!=g.sm.n)md=smHtml();
  else if(m<0&&g.ph=='play'&&spAsk!=window.RM&&lobSeen!=window.RM&&!menu&&!ss)md=`<h3>Oyun sürüyor</h3><p>Masayı izleyebilir${frS().length?' ya da boş bir yere (bot ya da bağlantısı kopan oyuncu yerine) oturup oyuna katılabilir':''}sin. Her iki durumda da sesli sohbete katılabilirsin.</p>${frS().length?'<button class="sp3" data-a="spsit">🪑 Masaya otur</button>':''}<button class="sp3" data-a="spw">👁 İzle</button><button class="sp3" data-a="spvc">🎤 İzle ve sesli sohbete katıl</button>`;
  else if(sitM&&m<0&&frS().length)md=`<h3>Nereye oturmak istersin?</h3>${frS().map(k=>`<button class="sp3" data-a="sit" data-k="${k}">${g.p[k].name}${g.p[k].bot?' (bot)':' (bağlantısı yok)'} yerine otur</button>`).join('')}<button class="sp3" data-a="sitm">Vazgeç</button>`;
+ else if(wm)md=`<h3>👁 İzleyiciler <small style="font-size:13px;opacity:.75">yancı masası</small></h3>${(g.ws||[]).length?`<div class="ywl">${g.ws.map(n=>`<span>${n}</span>`).join('')}</div>`:'<p>Şu an masayı izleyen yok.</p>'}${m>=0&&g.ph=='play'?'<button class="sp3" data-a="gstand">👁 İzleyici moduna geç</button>':m<0&&frS().length?'<button class="sp3" data-a="sitm">🪑 Oyuna otur</button>':''}<button class="sp3" data-a="wm">Kapat</button>`;
  else if(ss)md=`<h3>Skor tabelası</h3>${histTable()}<button class="sp3" data-a="ss">Kapat</button>`;
- else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br>${uiHtml('sp3')}<br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}${m>=0&&g.ph=='play'?'<button class="sp3" data-a="gstand">👁 İzleyici moduna geç</button>':m<0&&frS().length?'<button class="sp3" data-a="sitm">🪑 Oyuna otur</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl"><b>Yancı masası:</b> ${(g.ws||[]).length?g.ws.join(', '):'kimse izlemiyor'}</p><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
+ else if(menu)md=`<h3>Ayarlar</h3>Oda kodu: <b>${window.RM}</b><br>${uiHtml('sp3')}<br><button class="sp3" data-a="inv">Davet gönder</button><button class="sp3" data-a="mu">Ses: ${mu?'kapalı':'açık'}</button><button class="sp3" data-a="vc">${vcTxt()}</button>${vs?'<button class="sp3" data-a="vx">Sesli sohbetten çık</button>':''}<button class="sp3" data-a="leave">← Odadan çık</button><p class="rl">${cfgTxt()}</p><p class="rl">${rules.replace(/<summary>.*?<\/summary>/,'').replace(/<[^>]+>/g,'')}</p><button class="sp3" data-a="menu">Kapat</button>`;
  if(md)h+=`<div class="shd"></div><div class="mdl">${md}</div>`;
  A.innerHTML=`<div class="stg${okm?' okm':''}" id="stg">${h}</div>`;fitStage();tick();anim();
  if(hintOk()){const mk=(t,c)=>{const e=A.querySelector(`#rack [data-t="${t}"]`);if(e)e.classList.add(c)};(hn.op||hn.lp||[]).flat().forEach(t=>mk(t,'hg'));(hn.wk||[]).forEach(w=>mk(w[0],'hg'));if(hn.ds!=null)mk(hn.ds,'hr')}hintAsk();
  const mine=my&&!g.d;if(mine&&!wasM){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}wasM=mine;document.title=mine?'● Sıra sende - 51 Okey':'51 Okey'}
 A.addEventListener('click',e=>{const b=e.target.closest('button'),a=b&&b.dataset.a;if(!a)return;
- if(a=='menu'){e.stopImmediatePropagation();menu=!menu;chp=0;msg='';draw()}
+ if(a=='menu'){e.stopImmediatePropagation();menu=!menu;wm=0;chp=0;msg='';draw()}
+ else if(a=='wm'){e.stopImmediatePropagation();wm=!wm;menu=0;chp=0;draw()}
  else if(a=='chat'){e.stopImmediatePropagation();chp=!chp;draw()}
  else if(a=='say'){e.stopImmediatePropagation();chp=0;say(QM[+b.dataset.m]);draw()}
  else if(a=='rxs'){e.stopImmediatePropagation();if(rxT)send({a:'rx',e:b.dataset.m,to:rxT.to,pk:rxT.pk});rxT=null;draw()}
@@ -889,7 +892,7 @@ function newRoom(){const nm=(($('#nm')&&$('#nm').value.trim())||(()=>{try{return
  closeWs();g=null;sel=[];stg=[];chMs=[];rxMs=[];rxT=null;msg='';connect(mkCode(),nm)}
 function join(){const nm=(($('#nm')&&$('#nm').value.trim())||myName()||'Oyuncu').slice(0,14),rm=((($('#rm')&&$('#rm').value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))||mkCode();try{localStorage.setItem('okn',nm)}catch(e){}connect(rm,nm)};
 /* İzleyici: oyun sürerken gelen kişi önce izler, boş yere (bot ya da bağlantısı kopan oyuncu) kendisi oturur */
-let sitM=0,spAsk='',lobSeen='';const frS=()=>g&&g.p?g.p.map((p,k)=>p.fr?k:-1).filter(k=>k>=0):[];
+let wm=0,sitM=0,spAsk='',lobSeen='';const frS=()=>g&&g.p?g.p.map((p,k)=>p.fr?k:-1).filter(k=>k>=0):[];
 
 
 /* ---- Profil, arkadaşlar ve davetler (sunucuda tek "Users" odası) ----
@@ -1115,8 +1118,8 @@ function act(a,el){if(a&&a[0]=='h'){const r=hAct(a,el);if(r!=='x')return}
  if(a=='spw'){spAsk=window.RM;return draw()}
  if(a=='spvc'){spAsk=window.RM;draw();return voice()}
  if(a=='spsit'){spAsk=window.RM;a='sitm'}
- if(a=='gstand'){if(!confirm('İzleyici moduna geçersen yerine bot oynar. İstediğinde boş yere "Oyuna otur" ile dönebilirsin. Geçilsin mi?'))return;menu=0;sel=[];return send({a:'stand'})}
- if(a=='sitm'){const f=frS();if(f.length==1&&!sitM)return send({a:'sit',k:f[0]});sitM=!sitM;return draw()}
+ if(a=='gstand'){wm=0;if(!confirm('İzleyici moduna geçersen yerine bot oynar. İstediğinde boş yere "Oyuna otur" ile dönebilirsin. Geçilsin mi?'))return;menu=0;sel=[];return send({a:'stand'})}
+ if(a=='sitm'){wm=0;const f=frS();if(f.length==1&&!sitM)return send({a:'sit',k:f[0]});sitM=!sitM;return draw()}
  if(a=='sit'){sitM=0;return send({a:'sit',k:+el.dataset.k})}
  if(a=='newroom'){if(!ref&&needName())return;return newRoom()}
  if(a=='leave')return leaveRoom();
