@@ -537,7 +537,7 @@ export class Users extends DurableObject {
       if (m.a == "adm") { // yalnızca yönetici: tüm oyuncuların giriş/oyun listesi
         if (!((await this.ctx.storage.get("admin")) || []).includes(pid)) fail("Yetkin yok.");
         const all = await this.ctx.storage.list({ prefix: "p:" }), out = [];
-        for (const [, x] of all) { const st = x.st || {}; out.push({ n: x.name, c: x.code, f: x.first || 0, l: x.last || 0, v: x.vis || 0, g: st.n || 0, w: st.w || 0, md: x.md || {}, gm: x.gm || {} }); }
+        for (const [, x] of all) { if (!x.last) continue; const st = x.st || {}; out.push({ n: x.name, c: x.code, f: x.first || 0, l: x.last || 0, v: x.vis || 0, g: st.n || 0, w: st.w || 0, md: x.md || {}, gm: x.gm || {} }); }
         out.sort((a, b) => b.l - a.l); ws.send(JSON.stringify({ adm: out })); return;
       }
       if (m.a == "tok") { // aktarma linki için tek kullanımlık, 15 dakikalık anahtar

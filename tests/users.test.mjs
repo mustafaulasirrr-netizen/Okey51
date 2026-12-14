@@ -173,3 +173,15 @@ test("yönetici sayfası: yalnızca anahtarı bilen cihaz görür, girişler ve 
   assert.ok(!("ps" in va) && !("fr" in va), "listede gizli alan yok");
 
 });
+
+test("yönetici listesi: sayım başlamadan önceki (hiç girmemiş) eski profiller görünmez", async () => {
+  const { open, send, store } = makeUsers();
+  const a = await open("pidaaaaaaaaaaaa1", "Ali");
+  store["p:pideskieskieski1"] = { name: "Eski", code: "ESKI11", fr: [], iv: [], st: { n: 5, w: 2 } };
+  store.admin = ["pidaaaaaaaaaaaa1"];
+  await send(a, { a: "adm" });
+  assert.deepEqual(a.out.find((x) => Array.isArray(x.adm)).adm.map((x) => x.n), ["Ali"]);
+  const e = await open("pideskieskieski1", "Eski"); void e;
+  await send(a, { a: "adm" });
+  assert.deepEqual(a.out.find((x) => Array.isArray(x.adm)).adm.map((x) => x.n).sort(), ["Ali", "Eski"], "girince listeye eklenir");
+});
