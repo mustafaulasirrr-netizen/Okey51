@@ -5,6 +5,10 @@ import { DurableObject } from "cloudflare:workers";
 import { useGame, CF, fail, rnd, deal, nextHand, discard, doOpen, work, swapW, endDraw, botMove, autoMove, hintFor } from "./rules.js";
 
 const CODE_RE = /[^A-Z0-9]/g;
+// Yönetici sayfası: gizli anahtarın yalnızca SHA-256 özeti burada (anahtarın kendisi repoda yok)
+const ADMIN_HASH = "ff4d638396306f9e12f6343a418e80c978b4d2f80a99f34ba5955389c93f4e54";
+const MODES = ["bot", "oda", "prac", "izle", "sesli"];
+async function sha256hex(t) { return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))), (b) => b.toString(16).padStart(2, "0")).join(""); }
 
 export default {
   async fetch(req, env) {
@@ -486,7 +490,8 @@ export class Users extends DurableObject {
     fr.sort((a, b) => b.on - a.on || a.n.localeCompare(b.n, "tr"));
     const now = Date.now(), iv = (p.iv || []).filter((x) => now - x.ts < INV_MS);
     const st = p.st || {};
-    return { vk: (await this.vapid()).pub, me: { n: p.name, c: p.code, pv: p.pv || 0, pn: (p.ps || []).length, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
+    const adm = ((await this.ctx.storage.get("admin")) || []).includes(pid) ? 1 : 0;
+    return { vk: (await this.vapid()).pub, adm, me: { n: p.name, c: p.code, pv: p.pv || 0, pn: (p.ps || []).length, st: { n: st.n || 0, w: st.w || 0, pt: st.pt || 0, g: st.g || [] } }, fr, iv };
   }
   async push(pid) { const ss = this.socks(pid); if (!ss.length) return; const msg = JSON.stringify(await this.state(pid)); for (const o of ss) { try { o.send(msg); } catch (e) {} } }
   async pushFriends(p) { for (const c of (p && p.fr) || []) { const fp = await this.ctx.storage.get("c:" + c); if (fp) await this.push(fp); } }
@@ -503,7 +508,12 @@ export class Users extends DurableObject {
           let code; do { code = Array.from({ length: 6 }, () => FC[rnd(FC.length)]).join(""); } while (await this.ctx.storage.get("c:" + code));
           p = { name: nm, code, fr: [], iv: [] };
           await this.ctx.storage.put({ ["p:" + pid]: p, ["c:" + code]: pid });
-        } else if (p && nm && nm != p.name) { p.name = nm; await this.ctx.storage.put("p:" + pid, p); }
+        } else if (p && nm && nm != p.name) { p.name = nm; }
+        if (p) { // giriş sayacı: 30 dakikadan uzun aradan sonraki her bağlantı yeni giriş sayılır
+          const now = Date.now(); p.first = p.first || now;
+          if (!p.last || now - p.last > 30 * 60000) p.vis = (p.vis || 0) + 1;
+          p.last = now; await this.ctx.storage.put("p:" + pid, p);
+        }
         await this.push(pid); await this.pushFriends(p); return;
       }
       if (m.a == "claim") { // profil aktarma linki: yeni cihaz, linkteki tek kullanımlık anahtarla profile bağlanır
@@ -514,6 +524,22 @@ export class Users extends DurableObject {
         ws.send(JSON.stringify({ claim: { pid: t.pid, n: tp.name, c: tp.code } })); return;
       }
       const pid = at.pid, p = await this.prof(pid); if (!p) fail("Önce profilini oluştur.");
+      if (m.a == "admc") { // yönetici linki: anahtar doğruysa bu cihazın profili yönetici olur
+        if ((await sha256hex(String(m.k || "").slice(0, 64))) !== ADMIN_HASH) fail("Geçersiz anahtar.");
+        const ad = (await this.ctx.storage.get("admin")) || [];
+        if (!ad.includes(pid)) { ad.push(pid); await this.ctx.storage.put("admin", ad.slice(-5)); }
+        await this.push(pid); return;
+      }
+      if (m.a == "lg") { // hangi moda girildi
+        const md = String(m.m || ""); if (!MODES.includes(md)) return;
+        p.md = p.md || {}; p.md[md] = (p.md[md] || 0) + 1; await this.ctx.storage.put("p:" + pid, p); return;
+      }
+      if (m.a == "adm") { // yalnızca yönetici: tüm oyuncuların giriş/oyun listesi
+        if (!((await this.ctx.storage.get("admin")) || []).includes(pid)) fail("Yetkin yok.");
+        const all = await this.ctx.storage.list({ prefix: "p:" }), out = [];
+        for (const [, x] of all) { const st = x.st || {}; out.push({ n: x.name, c: x.code, f: x.first || 0, l: x.last || 0, v: x.vis || 0, g: st.n || 0, w: st.w || 0, md: x.md || {}, gm: x.gm || {} }); }
+        out.sort((a, b) => b.l - a.l); ws.send(JSON.stringify({ adm: out })); return;
+      }
       if (m.a == "tok") { // aktarma linki için tek kullanımlık, 15 dakikalık anahtar
         let t; do { t = Array.from({ length: 12 }, () => FC[rnd(FC.length)]).join(""); } while (await this.ctx.storage.get("t:" + t));
         await this.ctx.storage.put("t:" + t, { pid, exp: Date.now() + INV_MS });
@@ -530,6 +556,7 @@ export class Users extends DurableObject {
         const st = p.st || { n: 0, w: 0, pt: 0, g: [], seen: [] }; st.seen = st.seen || [];
         if (!k || st.seen.includes(k)) return;
         const rk = I(m.rk, 1, 4), pt = I(m.p, -100000, 100000);
+        const gmd = MODES.includes(m.md) ? m.md : "oda"; p.gm = p.gm || {}; p.gm[gmd] = (p.gm[gmd] || 0) + 1;
         st.seen = st.seen.concat(k).slice(-60); st.n = (st.n || 0) + 1; if (rk == 1) st.w = (st.w || 0) + 1; st.pt = (st.pt || 0) + pt;
         st.g = [{ d: Date.now(), r: cleanRoom(m.r), p: pt, k: rk, c: I(m.c, 1, 4), o: String(m.o || "").replace(/[<>&"'`]/g, "").slice(0, 120) }].concat(st.g || []).slice(0, 20);
         p.st = st; await this.ctx.storage.put("p:" + pid, p); await this.push(pid); await this.pushFriends(p); return;

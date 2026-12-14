@@ -151,3 +151,25 @@ test("davet, uygulaması açık olmayan arkadaşın telefonuna şifreli bildirim
     assert.deepEqual(bp.ps, []);
   } finally { globalThis.fetch = of; }
 });
+
+test("yönetici sayfası: yalnızca anahtarı bilen cihaz görür, girişler ve modlar sayılır", async () => {
+  const { open, send, last, store } = makeUsers();
+
+  const src = await import("node:fs").then((fs) => fs.readFileSync(new URL("../src/worker.js", import.meta.url), "utf8"));
+  assert.match(src, /const ADMIN_HASH = "[0-9a-f]{64}"/, "repoda yalnızca özet var");
+  const a = await open("pidaaaaaaaaaaaa1", "Ali"), b = await open("pidbbbbbbbbbbbb1", "Veli");
+  assert.equal(last(a).adm, 0);
+  assert.match(await send(b, { a: "adm" }), /Yetkin yok/);
+  assert.match(await send(b, { a: "admc", k: "yanlis" }), /Geçersiz/);
+  assert.equal(store.admin, undefined);
+  store.admin = ["pidaaaaaaaaaaaa1"]; // gerçek anahtar repoda olmadığından doğrudan kayıt
+  await send(a, { a: "lg", m: "bot" }); await send(a, { a: "lg", m: "bot" }); await send(b, { a: "lg", m: "izle" }); await send(b, { a: "lg", m: "kotu" });
+  await send(b, { a: "res", k: "R1:1:1", p: 10, rk: 1, c: 2, r: "R1", o: "x", md: "oda" });
+  a.out.length = 0; await send(a, { a: "adm" });
+  const L = a.out.find((x) => Array.isArray(x.adm)).adm;
+  const va = L.find((x) => x.n == "Ali"), vb = L.find((x) => x.n == "Veli");
+  assert.deepEqual(va.md, { bot: 2 }); assert.equal(va.v, 1); assert.ok(va.f && va.l);
+  assert.deepEqual(vb.md, { izle: 1 }); assert.deepEqual(vb.gm, { oda: 1 }); assert.equal(vb.g, 1); assert.equal(vb.w, 1);
+  assert.ok(!("ps" in va) && !("fr" in va), "listede gizli alan yok");
+
+});

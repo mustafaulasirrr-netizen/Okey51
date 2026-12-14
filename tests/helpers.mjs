@@ -42,7 +42,7 @@ export function makeUsers() {
   const socks = [], store = {};
   const ctx = {
     acceptWebSocket: () => {},
-    storage: { get: async (k) => store[k], put: async (k, v) => (typeof k == "string" ? (store[k] = v) : Object.assign(store, k)), delete: async (k) => delete store[k] },
+    storage: { get: async (k) => store[k], put: async (k, v) => (typeof k == "string" ? (store[k] = v) : Object.assign(store, k)), delete: async (k) => delete store[k], list: async ({ prefix }) => new Map(Object.keys(store).filter((k) => k.startsWith(prefix)).sort().map((k) => [k, store[k]])) },
     getWebSockets: () => socks.filter((s) => s.readyState === 1),
   };
   const users = new Users(ctx, {});

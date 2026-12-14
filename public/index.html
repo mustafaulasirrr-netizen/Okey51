@@ -158,7 +158,10 @@ html.hm #iab{position:fixed;top:0;left:0;right:0;z-index:70}
 .hbt{height:68px;padding:0 24px;background:#1f1a1c;border-top:1px solid #5a2228;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:center}
 .hbt button{height:52px;border-radius:14px;border:0;background:none;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700}
 .hbt button.on{background:#5c141c;color:#f3c35b;font-weight:800}
+.hadm{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px dashed #f3c35b88;background:#3a0f14cc;color:#f3c35b;font-weight:700;font-size:15px;cursor:pointer}.hadm small{color:#f3c35b99;font-weight:400}
+.hmd .adw{overflow:auto;max-height:62vh;font-size:12px}.hmd .adw td,.hmd .adw th{white-space:nowrap}.hmd .adw small{color:#bbb}.hmd .adt td{color:#f3c35b;font-weight:700}.hmd .adms{font-size:12px;opacity:.85;margin:6px 0}
 .hmd{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.hmd>div:has(#admt){width:min(1100px,100%)}
 .hmd>div{width:min(560px,100%);max-height:100%;overflow:auto;background:#3a1015;border:1px solid #8a2f37;border-radius:22px;padding:18px 20px;color:#fbeee0;font:500 15px/1.45 'Baloo 2',sans-serif}
 .hmd h3{margin:0 0 10px;font-size:24px}.hmd label{display:block;font-weight:700;color:#f3c35b;margin:10px 0 4px}
 .hmd input[type=text]{width:100%;height:46px;padding:0 12px;border-radius:12px;border:1px solid #a3383f;background:#26080c;color:#fbeee0;font:700 19px 'Baloo 2'}
@@ -900,6 +903,8 @@ let wm=0,sitM=0,spAsk='',lobSeen='';const frS=()=>g&&g.p?g.p.map((p,k)=>p.fr?k:-
    ?arkadas=KOD linkiyle eklersin, ikiniz de birbirinizin listesine düşersiniz.
    Oda kurunca bekleme masasından arkadaşını çağırırsın; davet ona anında bildirim olarak gider. */
 let phSent=0,U={me:null,fr:[],iv:[]},uws=null,uT=0,uTry=0,uQ=[],pendInv=[],lMd='';
+let pendAdm=(new URLSearchParams(location.search).get('yonetici')||'').replace(/[^a-z0-9]/g,'').slice(0,64);if(pendAdm){try{history.replaceState(null,'','/')}catch(e){}}
+const admS=()=>{if(pendAdm&&myName())uSend({a:'admc',k:pendAdm})};
 let pendClaim=(new URLSearchParams(location.search).get('profil')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 /* ---- Telefon bildirimi: arkadaşın seni masaya çağırınca uygulama kapalıyken de haber gelir ---- */
 let pushSt='',pushChk=0,pendDav=(new URLSearchParams(location.search).get('davet')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
@@ -924,7 +929,7 @@ addEventListener('visibilitychange',()=>{if(uws&&uws.readyState==1)uws.send(JSON
 let pendAdd=(new URLSearchParams(location.search).get('arkadas')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
  const s=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/u');uws=s;
- s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||'',v:document.hidden?0:1}));if(pendClaim)s.send(JSON.stringify({a:'claim',t:pendClaim}));uQ.forEach(x=>s.send(x));uQ=[]};
+ s.onopen=()=>{uTry=0;s.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||'',v:document.hidden?0:1}));if(pendClaim)s.send(JSON.stringify({a:'claim',t:pendClaim}));if(pendAdm&&myName())s.send(JSON.stringify({a:'admc',k:pendAdm}));uQ.forEach(x=>s.send(x));uQ=[]};
  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
   if(m.err){if(pendClaim){pendClaim='';try{history.replaceState(null,'','/')}catch(x){}}toast(m.err)}if(m.ok)toast(m.ok);
   if(m.tok){hMd=xferHtml(m.tok);draw()}
@@ -933,7 +938,9 @@ function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
    if(c.pid==PID)return toast('Bu profil zaten bu cihazda açık.');
    if(myName()&&!confirm('Bu tarayıcıdaki profilin'+(U.me?' ('+U.me.n+', kod '+U.me.c+')':'')+' yerine '+c.n+' (kod '+c.c+') profili açılsın mı?'))return;
    lsSet('okpid',c.pid);lsSet('okn',c.n);['okfc','okroom','okph'].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});location.replace('/');return}
-  if('me' in m){U={me:m.me,fr:m.fr||[],iv:m.iv||[],vk:m.vk};if(m.me&&!pushChk){pushChk=1;pushCheck(1)}
+  if(Array.isArray(m.adm)){admL=m.adm;if(hMd.includes('id="admt"')){hMd=admHtml();draw()}return}
+  if(m.err&&pendAdm&&m.err.includes('anahtar'))pendAdm='';
+  if('me' in m){U={me:m.me,fr:m.fr||[],iv:m.iv||[],vk:m.vk,adm:m.adm};if(m.adm&&pendAdm){pendAdm='';hToast('📊 Yönetim sayfası bu cihazda açıldı')}if(m.me&&!pushChk){pushChk=1;pushCheck(1)}
    if(m.me&&m.me.c!=ls_('okfc','')){lsSet('okfc',m.me.c);if(ws&&ws.readyState==1&&g)ws.send(JSON.stringify({a:'hello',pid:PID,name:myName()||'Oyuncu',fc:m.me.c,pick:1}))}
    if(m.me&&pendAdd){const c=pendAdd;pendAdd='';if(!window.RM)try{history.replaceState(null,'','/')}catch(x){}if(c!=m.me.c)uSend({a:'add',c});else toast('Bu senin kendi arkadaş linkin. Arkadaşına gönder.')}
    if(m.me&&!m.me.pv&&myPhoto()&&!phSent)phUp();
@@ -941,7 +948,7 @@ function uConn(){if(uws||(!myName()&&!pendClaim))return;clearTimeout(uT);
    uDraw()}};
  s.onclose=()=>{if(uws!==s)return;uws=null;uT=setTimeout(uConn,Math.min(15000,1000*++uTry))}}
 function uSend(o){const t=JSON.stringify(o);if(uws&&uws.readyState==1)uws.send(t);else{uQ.push(t);uConn()}}
-function uHi(){if(uws&&uws.readyState==1)uws.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||''}));else uConn()}
+function uHi(){if(uws&&uws.readyState==1){uws.send(JSON.stringify({a:'hi',pid:PID,n:myName(),r:window.RM||''}));admS()}else uConn()}
 // Profil fotoğrafının küçük (96 px) kopyası sunucuya gider, arkadaşlar listede görür
 function phUp(){const src=myPhoto();if(!src)return;phSent=1;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=96/Math.min(im.width,im.height);c.width=c.height=96;
  c.getContext('2d').drawImage(im,(96-im.width*z)/2,(96-im.height*z)/2,im.width*z,im.height*z);uSend({a:'ph',d:c.toDataURL('image/jpeg',.8)})};im.src=src}
@@ -1019,7 +1026,7 @@ const myStats=()=>U.me&&U.me.st?U.me.st:localStats();
 // Bu cihazda biten oyunları kaydet (oynanan, birincilik, toplam puan, son oyunlar)
 function recLocal(v){try{const me=v.p.findIndex(p=>p.id=='me');if(me<0||!window.RM)return;const key=window.RM+':'+(v.st&&v.st.n||0)+':'+(v.hist||[]).length;
  const t=v.tot[me]||0,rank=1+v.tot.filter(x=>x<t).length,o=v.p.map((p,k)=>p.name+' '+v.tot[k]).join(' · ');
- uSend({a:'res',k:key,p:t,rk:rank,c:v.p.length,r:window.RM,o});
+ uSend({a:'res',k:key,p:t,rk:rank,c:v.p.length,r:window.RM,o,md:(v.cfg||{}).hint?'prac':v.p.filter(p=>!p.bot).length<2?'bot':'oda'});
  const S=localStats();S.seen=S.seen||[];if(S.seen.includes(key))return;S.seen=S.seen.concat(key).slice(-40);
  S.n=(S.n||0)+1;if(rank==1)S.w=(S.w||0)+1;S.pt=(S.pt||0)+t;
  S.g=[{d:Date.now(),r:window.RM,p:t,k:rank,c:v.p.length,o}].concat(S.g||[]).slice(0,20);lsSet('okst',JSON.stringify(S))}catch(e){}}
@@ -1061,7 +1068,7 @@ ${big('newroom',' or',HI.table,'ODA KUR','Kod oluşur, davet linki hazır')}
 <div class="hcd jn"><label for="rm"><b>ODAYA KATIL</b><small>Arkadaşının kodunu yaz</small></label><div class="hjr"><input id="rm" placeholder="KOD" maxlength="6" autocapitalize="characters" autocomplete="off" value="${inv&&inv!=last?inv:''}"><button data-a="join">GİR</button></div></div>
 ${big('hbot','',HI.bot,'HIZLI OYUN','Hemen başla · 1 kişi + 3 bot')}
 </div>
-<div class="hc6">${sm('hscore',HI.bars,'Skor tablosu')}${sm('hhist',HI.clock,'Geçmiş oyunlar')}${sm('hrooms',HI.rm2,'Odalarım')}${sm('hprac',HI.cap,'Alıştırma')}${sm('hfr',HI.ppl,'Arkadaşlar'+((U.fr||[]).some(f=>f.on)?'<small class="hon">'+U.fr.filter(f=>f.on).length+' çevrimiçi</small>':''))}${sm('hvoice',HI.mic,'Sesli sohbet')}${sm('hrules',HI.book,'Kurallar')}${sm('hset',HI.snd,'Ses / ayarlar')}</div>
+<div class="hc6">${sm('hscore',HI.bars,'Skor tablosu')}${sm('hhist',HI.clock,'Geçmiş oyunlar')}${sm('hrooms',HI.rm2,'Odalarım')}${sm('hprac',HI.cap,'Alıştırma')}${sm('hfr',HI.ppl,'Arkadaşlar'+((U.fr||[]).some(f=>f.on)?'<small class="hon">'+U.fr.filter(f=>f.on).length+' çevrimiçi</small>':''))}${sm('hvoice',HI.mic,'Sesli sohbet')}${sm('hrules',HI.book,'Kurallar')}${sm('hset',HI.snd,'Ses / ayarlar')}</div>${U.adm?'<button class="hadm" data-a="hadm">📊 Yönetim · kim kaç kez girdi, ne oynadı <small>(sadece sen görürsün)</small></button>':''}
 </section>
 </main>
 </div>${mdWrap()}`}
@@ -1074,7 +1081,13 @@ const toast=t=>{if(!ref||(g&&g.ph=='lobby'))hToast(t);else err(t)};
 const profHtml=first=>`<h3>${first?'Hoş geldin! Adın ne?':'Profil'}</h3><label for="nm">Adın (masada görünür)</label><input type="text" id="nm" maxlength="14" value="${myName()}" autocomplete="nickname"><label for="hpf">Fotoğrafın (arkadaşların da görür)</label><input type="file" id="hpf" accept="image/*"><br><button class="hb" data-a="hsave">Kaydet</button>${myPhoto()&&ls_('okph','')?'<button class="hb g" data-a="hphx">Fotoğrafı kaldır</button>':''}${first?'':'<button class="hb g" data-a="hx">Kapat</button><p><small>Başka telefonda ya da tarayıcıda da aynı profille oynamak için:</small><br><button class="hb g" data-a="hxfer">Profilimi başka cihaza aktar</button></p>'}`;
 function needName(){if(myName())return false;hMd=profHtml(1);drawHome();return true}
 function hShare(code){const u=location.origin+'/?oda='+code;if(navigator.share)navigator.share({title:'51 Okey',text:'51 Okey odası: '+code+' — gel masaya otur!',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u)}catch(x){}}}
-function hGo(code,auto){if(needName())return;hAuto=auto||'';lMd='';if((U.iv||[]).some(x=>x.r==code))uSend({a:'ix',r:code});hMd='';closeWs();g=null;sel=[];stg=[];chMs=[];rxMs=[];rxT=null;msg='';connect(code,myName())}
+let admL=null;
+const hE=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function admHtml(){const L=admL,dt=x=>x?new Date(x).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—',n=(o,k)=>(o&&o[k])||0;
+ if(!L)return '<h3>📊 Yönetim</h3><p id="admt">Yükleniyor…</p><button class="hb" data-a="hx">Kapat</button>';
+ const sum=k=>L.reduce((a,x)=>a+n(x.md,k),0),now=Date.now();
+ return `<h3>📊 Yönetim · ${L.length} oyuncu</h3><p class="adms">Son 24 saatte giren: <b>${L.filter(x=>now-x.l<864e5).length}</b> · Toplam giriş: <b>${L.reduce((a,x)=>a+(x.v||0),0)}</b> · Biten oyun: <b>${L.reduce((a,x)=>a+(x.g||0),0)}</b></p><div class="adw" id="admt"><table><tr><th>Ad</th><th>Kod</th><th>İlk giriş</th><th>Son giriş</th><th>Giriş</th><th>Biten oyun</th><th>1.lik</th><th>Bot</th><th>Oda</th><th>Alıştırma</th><th>Yancı</th><th>Sesli</th></tr>${L.map(x=>`<tr><td>${hE(x.n)}</td><td>${hE(x.c)}</td><td>${dt(x.f)}</td><td>${dt(x.l)}</td><td>${x.v||0}</td><td>${x.g||0}</td><td>${x.w||0}</td>${['bot','oda','prac','izle','sesli'].map(k=>`<td>${n(x.md,k)}${n(x.gm,k)?`<small> (${n(x.gm,k)} bitti)</small>`:''}</td>`).join('')}</tr>`).join('')}<tr class="adt"><td>Toplam</td><td></td><td></td><td></td><td></td><td></td><td></td>${['bot','oda','prac','izle','sesli'].map(k=>`<td>${sum(k)}</td>`).join('')}</tr></table></div><p class="adms">Bot/Oda/Alıştırma/Yancı/Sesli: o moda kaç kez girdiği (parantez içinde biten oyun). Giriş: 30 dakikadan uzun aradan sonraki her açılış.</p><button class="hb" data-a="hadm">Yenile</button> <button class="hb" data-a="hx">Kapat</button>`}
+function hGo(code,auto){if(needName())return;hAuto=auto||'';lMd='';if((U.iv||[]).some(x=>x.r==code))uSend({a:'ix',r:code});uSend({a:'lg',m:auto=='start'?'bot':auto=='prac'?'prac':auto=='voice'?'sesli':'oda'});hMd='';closeWs();g=null;sel=[];stg=[];chMs=[];rxMs=[];rxT=null;msg='';connect(code,myName())}
 function hAct(a,el){
  if(a=='hx'){hMd='';return draw()}
  if(a=='hxfer'){if(!U.me)return toast('Profil sunucusuna bağlanılıyor, biraz sonra tekrar dene.');hMd='<h3>Başka cihazda oyna</h3><p>Link hazırlanıyor…</p>';uSend({a:'tok'});return draw()}
@@ -1097,6 +1110,7 @@ function hAct(a,el){
  if(a=='hvoice')return hGo(mkCode(),'voice');
  if(a=='hinv'){if(needName())return;const c=mkCode();hShare(c);return hGo(c)}
  if(a=='hrules'){hMd=`<h3>Kurallar</h3>${rules.replace("<details>","<details open>")}<button class="hb" data-a="hx">Kapat</button>`;return draw()}
+ if(a=='hadm'){if(!U.adm)return;hMd=admHtml();uSend({a:'adm'});return draw()}
  if(a=='hset'){mu=!mu;return hToast('Oyun sesleri '+(mu?'kapalı':'açık'))}
  if(a=='hscore'||a=='hhist'||a=='hrooms'){const S=myStats(),G=S.g||[];
   if(a=='hscore')hMd=`<h3>Skor tablon</h3><table><tr><td>Oynanan oyun</td><th>${S.n||0}</th></tr><tr><td>Birincilik</td><th>${S.w||0}</th></tr><tr><td>Toplam puan (düşük iyidir)</td><th>${S.n?S.pt:'—'}</th></tr><tr><td>Oyun başına ortalama</td><th>${S.n?Math.round(S.pt/S.n):'—'}</th></tr></table>${rankHtml()}<p><small>Profiline kayıtlı; profilini başka cihaza aktarınca skorların da gelir. Odanın kendi puan tablosu oyunun içinde, Skor düğmesinde.</small></p><button class="hb" data-a="hx">Kapat</button>`;
@@ -1108,13 +1122,14 @@ function act(a,el){if(a&&a[0]=='h'){const r=hAct(a,el);if(r!=='x')return}
  if(a=='bok')return send({a:'bok',k:+el.dataset.k});
  if(a=='shc'){shareCard();return}
  if(a=='lsit')return send({a:'sitl',s:+el.dataset.s});
- if(a=='lstand')return send({a:'stand'});
+ if(a=='lstand'){uSend({a:'lg',m:'izle'});return send({a:'stand'})}
  if(a=='linv'){const f=(U.fr||[]).find(x=>x.c==el.dataset.k);if(f)lInv(f.c,f.n);return}
  if(a=='lunv')return send({a:'winx',c:el.dataset.k});
  if(a=='lforce'){if(confirm('Davet ettiğin arkadaşları beklemeden başlansın mı? Boş yerlere bot oturur.'))send({a:'start',force:1});return}
  if(a=='lcfg'||a=='lst'){lMd=a;return draw()}
  if(a=='lmx'){lMd='';return draw()}
  if(a=='join'){if(!ref&&needName())return;return join()}
+ if(a=='spw'||a=='spvc')uSend({a:'lg',m:'izle'});
  if(a=='spw'){spAsk=window.RM;return draw()}
  if(a=='spvc'){spAsk=window.RM;draw();return voice()}
  if(a=='spsit'){spAsk=window.RM;a='sitm'}
