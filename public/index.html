@@ -843,7 +843,7 @@ function fxLayer(ms){const st=document.getElementById('stg');if(!st)return null;
 const ctrOf=(st,el)=>{let x=el.offsetWidth/2,y=el.offsetHeight/2;for(let e=el;e&&e!==st;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}return [x,y]};
 // Rakibe giden / rakipten gelen taş: kapalı (arka yüz) ya da açık taş olarak uçar
 function flyT(st,from,to,face,d=0){const L=fxLayer(900+d);if(!L)return;const [x0,y0]=from,[x1,y1]=to;L.innerHTML=`<i class="ftl${face?'':' bk'}" style="left:${x0}px;top:${y0}px;--dx:${x1-x0}px;--dy:${y1-y0}px;animation-delay:${d}ms">${face||''}</i>`}
-// Büyük yazı (AÇTI!, ÇİFT AÇTI!, OKEY!)
+// Büyük yazı (OKEY!)
 function bigFx(html,cls,ms){const L=fxLayer(ms);if(L)L.innerHTML=`<div class="bfx ${cls}">${html}</div>`}
 function okeyFx(){bigFx(`<div class="okf"></div><b>OKEY!</b><small>okeyle bitti · ceza ×2</small>`+Array.from({length:28},(_,q)=>`<i style="--a:${q*360/28}deg;--l:${140+(q%4)*45}px;animation-delay:${(q%5)*60}ms"></i>`).join(''),'okx',2600);
  A.classList.remove('shk');void A.offsetWidth;A.classList.add('shk');setTimeout(()=>A.classList.remove('shk'),800);
@@ -869,7 +869,7 @@ function anim(){const st=document.getElementById('stg');if(!st||!g.ds)return;con
  // perlere inen taşlar: oynayanın avatarından (sen isen ıstakadan) dalga gibi uçar
  const opn=cur.o.findIndex((o,k)=>o&&!old.o[k]),who=opn>=0?opn:old.t,wf=who==m?(r=>r?ctr(r):null)(st.querySelector('#rack')):avC(who);let q=0;
  st.querySelectorAll('.pr .t').forEach(t=>{if(old.tb.has(+t.dataset.t))return;if(wf){const [x,y]=ctr(t);play(t,'fly',{'--fx':(wf[0]-x)+'px','--fy':(wf[1]-y)+'px','--d':(q++*(opn>=0?55:90))+'ms'})}else play(t,'pop')});
- if(opn>=0){const nm=opn==m?'SEN':g.p[opn].name,cf=cur.o[opn]=='p';bigFx(`<b>${nm} ${cf?'ÇİFT AÇTI!':'AÇTI!'}</b>${cf?Array.from({length:16},(_,q)=>`<i style="--a:${q*22.5}deg;--l:${120+(q%3)*40}px"></i>`).join(''):''}`,cf?'acx cf':'acx',1900);
+ if(opn>=0){const cf=cur.o[opn]=='p';
   const av=st.querySelector(`.av2[data-sk="${opn}"]`);if(av)play(av,'jmp1');beep(cf?880:660,.1);setTimeout(()=>beep(cf?1175:880,.14),110)}
  if(cur.pc!=old.pc)play(st.querySelector('.deck'),'bump')}
 function drawT(){
