@@ -352,6 +352,8 @@ function danger(i, t) {
   (g.ds[nx] || []).forEach((x) => { if (!J(x) && E(x) == E(t)) d -= 1; else if (!J(x) && C(x) == C(t) && Math.abs(N(x) - N(t)) == 1) d -= 0.5; });
   return d * (g.o[nx] ? 2 : 1);
 }
+// Açmış bir rakibin elinde az taş kaldı: el her an bitebilir.
+const hotFor = (i) => G.p.some((_, k) => k != i && G.o[k] && G.h[k].length <= 4);
 function wantPairs(i) {
   const g = G, o = g.o[i];
   if (o) return o == "p";
@@ -374,8 +376,9 @@ function pickDiscard(i) {
       sc = ps.prs.length * 40 + ps.S * (o ? 0 : 0.5) - (sn.get(E(t)) ? 0 : 3) - ps.singles.reduce((s, x) => s + (sn.get(E(x)) ? 2 : 0), 0) - (o ? ps.singles.reduce((s, x) => s + N(x), 0) * 0.2 : 0);
     } else {
       const sp = bestSplit(rest, o ? "n" : "v");
-      sc = o ? sp.c * 30 + potential(sp.left, sn, own) * 4 - sp.left.reduce((s, x) => s + (J(x) ? 0 : N(x)), 0) * 0.4
-        : Math.min(sp.v, g.tS + 2) * 4 + sp.c * 1 + potential(sp.left, sn, own) * 2 + N(t) * -0.05;
+      const hot = hotFor(i);
+      sc = o ? sp.c * 30 + potential(sp.left, sn, own) * (hot ? 1.5 : 4) - sp.left.reduce((s, x) => s + (J(x) ? 0 : N(x)), 0) * (hot ? 2.5 : 0.4)
+        : Math.min(sp.v, g.tS + 4) * 5 + sp.c * 1 + potential(sp.left, sn, own) * 1 + N(t) * -0.05;
     }
     sc -= danger(i, t) * 2;
     if (CF().isl && isIslek(t)) sc -= 10000; // işlek atmak 500 ceza
@@ -396,8 +399,8 @@ function openPlan(i, h) {
     const ps = pairSplit(h); if (ps.S > g.tP && h.length - ps.prs.length * 2 >= 1) return ps.prs;
     return null;
   }
-  // Barajı geçmeye yetecek en az okeyle aç: okey boşuna 4. taş yapılmaz, sonra yeni per kurmak ya da okeyle bitmek için elde kalır.
-  const nj = h.filter(J).length;
+  // Okey başına 6 puan "elde tutma değeri": yüksek açılış rakibin barajını yükseltir, ama okey yalnızca gerçekten değer katıyorsa harcanır.
+  const nj = h.filter(J).length; let pick = null, pv_ = -Infinity;
   for (let k = 0; k <= nj; k++) {
     const hk = keepJ(h, k); let sp = bestSplit(hk, "v");
     if (sp.c >= h.length) { // hepsi pere giriyor: atmak için bir taş ayır (en düşük değer kaybıyla)
@@ -405,8 +408,11 @@ function openPlan(i, h) {
       for (const t of new Set(hk.filter((x) => !J(x)))) { const r = hk.filter((x) => x !== t), q = bestSplit(r, "v"); if (q.c < h.length && (!b || q.v > b.v)) b = q; }
       if (!b) continue; sp = b;
     }
-    if (sp.m.length && sp.v > g.tS + 1e-6) return sp.m;
+    if (!sp.m.length || sp.v <= g.tS + 1e-6) continue;
+    const used = sp.m.flat().filter(J).length, sc = sp.v - used * 6;
+    if (sc > pv_) { pv_ = sc; pick = sp.m; }
   }
+  if (pick) return pick;
   const ps = pairSplit(h); // düz yetmiyorsa çiftle açmayı dene
   if (ps.prs.length >= 5 && ps.S > g.tP && h.length - ps.prs.length * 2 >= 1) return ps.prs;
   return null;
@@ -415,6 +421,8 @@ function openPlan(i, h) {
 function layPlan(i, h) {
   const g = G;
   if (g.o[i] == "p") { const ps = pairSplit(h).prs.filter((p) => !p.some(J) || h.length <= 4); return ps.slice(0, Math.max(0, Math.floor((h.length - 1) / 2))); }
+  // Rakip bitmek üzereyse okey elde 25 sayılır: ne kadar çok taş inerse o kadar iyi.
+  if (hotFor(i)) { let m = bestSplit(h, "n").m; while (m.length && h.length - m.flat().length < 1) m = m.slice(0, -1); return m; }
   // Okey ancak en az 2 gerçek taşla yeni bir per kuruyorsa kullanılır (4. taş yapmak boşa harcamaktır).
   let sp = bestSplit(keepJ(h, 0), "n");
   for (let k = 1, nj = h.filter(J).length; k <= nj; k++) { const q = bestSplit(keepJ(h, k), "n"); if (realC(q) - realC(sp) >= 2 * (k - sp.m.flat().filter(J).length)) sp = q; }
@@ -456,7 +464,7 @@ function botMove(i) {
     let moved = true;
     while (moved && g.h[i].length > 1) {
       moved = false;
-      const ts = g.h[i].filter((t) => !J(t)); // okey elde kalsın: okeyle bitirmek iki kat yazdırır
+      const ts = g.h[i].filter((t) => !J(t) || (hotFor(i) && g.h[i].length > 2)); // okey elde kalsın (okeyle bitmek iki kat yazdırır); rakip bitmek üzereyse okey de işlenir
       for (const t of ts) {
         if (g.h[i].length < 2) break;
         const ks = g.tb.map((p, k) => k).filter((k) => okPer(g.tb[k], t) && (!CF().lim2 || ((g.wk || {})[k] || 0) < 2)).sort((a, b) => (g.tb[a].o == i) - (g.tb[b].o == i));

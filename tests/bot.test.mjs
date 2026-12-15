@@ -91,3 +91,14 @@ test("açmış bot okeyi yalnızca yeni per kurmak için kullanır", () => {
   assert.ok(!mine.some((a) => a.length == 4 && a.includes(OKEY) && a.some((t) => t == tile(BLUE, 7))), "okey 7'lere 4. taş olmadı");
   assert.ok(mine.some((a) => a.includes(OKEY) && a.includes(tile(RED, 10)) && a.includes(tile(RED, 11))), "okey kırmızı 10-11 ile yeni per kurdu");
 });
+
+test("rakip bitmek üzereyken açmış bot okeyi elde tutmaz, masaya işler", () => {
+  const g = setup(), i = g.t, o = (i + 1) % 4;
+  g.o[i] = "s"; g.o[o] = "s";
+  g.tb = [{ o: i, t: "s", a: [tile(BLUE, 3), tile(BLUE, 4), tile(BLUE, 5)] }, { o, t: "s", a: [tile(BLACK, 9), tile(YELLOW, 9), tile(BLUE, 9)] }];
+  g.h[o] = [tile(RED, 13), tile(BLACK, 12)]; // rakibin elinde 2 taş kaldı
+  g.h[i] = [OKEY, tile(BLACK, 1), tile(YELLOW, 4), tile(RED, 7)];
+  g.d = 1;
+  botMove(i);
+  assert.ok(!g.h[i].includes(OKEY), "okey elde kalmadı (elde 25 sayılırdı)");
+});
