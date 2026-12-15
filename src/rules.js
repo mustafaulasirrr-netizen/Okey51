@@ -304,6 +304,9 @@ function bestSplit(h, by) {
   let ji = 0; const m = res.m.map((t) => t.map((x) => (J(x) ? js[ji++] : x)));
   return { c: res.c, v: res.v, m, left: h.filter((t) => !m.some((q) => q.includes(t))) };
 }
+// Okeyleri idareli kullan: elde yalnızca ilk k okey kalsın (diğerleri hesaba katılmaz).
+const keepJ = (h, k) => { let n = 0; return h.filter((t) => !J(t) || n++ < k); };
+const realC = (sp) => sp.m.flat().filter((t) => !J(t)).length;
 // Çiftler: aynı renk ve sayıdaki iki taş; okey, en yüksek tek taşla çift olur.
 function pairSplit(h) {
   const js = h.filter(J), by = new Map(), prs = [], singles = [];
@@ -393,13 +396,17 @@ function openPlan(i, h) {
     const ps = pairSplit(h); if (ps.S > g.tP && h.length - ps.prs.length * 2 >= 1) return ps.prs;
     return null;
   }
-  let sp = bestSplit(h, "v");
-  if (sp.c >= h.length) { // hepsi pere giriyor: atmak için bir taş ayır (en düşük değer kaybıyla)
-    let b = null;
-    for (const t of new Set(h.filter((x) => !J(x)))) { const r = h.filter((x) => x !== t), q = bestSplit(r, "v"); if (q.c < h.length && (!b || q.v > b.v)) b = q; }
-    if (!b) return null; sp = b;
+  // Barajı geçmeye yetecek en az okeyle aç: okey boşuna 4. taş yapılmaz, sonra yeni per kurmak ya da okeyle bitmek için elde kalır.
+  const nj = h.filter(J).length;
+  for (let k = 0; k <= nj; k++) {
+    const hk = keepJ(h, k); let sp = bestSplit(hk, "v");
+    if (sp.c >= h.length) { // hepsi pere giriyor: atmak için bir taş ayır (en düşük değer kaybıyla)
+      let b = null;
+      for (const t of new Set(hk.filter((x) => !J(x)))) { const r = hk.filter((x) => x !== t), q = bestSplit(r, "v"); if (q.c < h.length && (!b || q.v > b.v)) b = q; }
+      if (!b) continue; sp = b;
+    }
+    if (sp.m.length && sp.v > g.tS + 1e-6) return sp.m;
   }
-  if (sp.m.length && sp.v > g.tS + 1e-6) return sp.m;
   const ps = pairSplit(h); // düz yetmiyorsa çiftle açmayı dene
   if (ps.prs.length >= 5 && ps.S > g.tP && h.length - ps.prs.length * 2 >= 1) return ps.prs;
   return null;
@@ -408,7 +415,10 @@ function openPlan(i, h) {
 function layPlan(i, h) {
   const g = G;
   if (g.o[i] == "p") { const ps = pairSplit(h).prs.filter((p) => !p.some(J) || h.length <= 4); return ps.slice(0, Math.max(0, Math.floor((h.length - 1) / 2))); }
-  const sp = bestSplit(h, "n"); let m = sp.m;
+  // Okey ancak en az 2 gerçek taşla yeni bir per kuruyorsa kullanılır (4. taş yapmak boşa harcamaktır).
+  let sp = bestSplit(keepJ(h, 0), "n");
+  for (let k = 1, nj = h.filter(J).length; k <= nj; k++) { const q = bestSplit(keepJ(h, k), "n"); if (realC(q) - realC(sp) >= 2 * (k - sp.m.flat().filter(J).length)) sp = q; }
+  let m = sp.m;
   while (m.length && h.length - m.flat().length < 1) m = m.slice(0, -1);
   return m;
 }

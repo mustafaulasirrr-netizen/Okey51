@@ -65,3 +65,29 @@ test("bot elden bitebiliyorsa barajı beklemeden açıp biter", () => {
   botMove(i);
   assert.equal(g.sm && g.sm.w, g.p[i].name, "bot bitirdi");
 });
+
+test("bot açarken okeyi boşa 4. taş yapmaz, barajı en az okeyle geçer", () => {
+  const g = setup(), i = g.t;
+  g.tS = 16; // en az 16 yan 1
+  g.h[i] = [tile(BLUE, 12), tile(YELLOW, 12), OKEY, OKEY2, tile(BLUE, 5), tile(BLACK, 5), tile(YELLOW, 5),
+    tile(BLACK, 1), tile(YELLOW, 4), tile(RED, 7), tile(BLACK, 10), tile(BLUE, 9), tile(YELLOW, 13), tile(RED, 11), tile(BLUE, 2)];
+  g.d = 1;
+  botMove(i);
+  assert.equal(g.o[i], "s", "açtı");
+  const laid = g.tb.filter((p) => p.o == i).flatMap((p) => p.a);
+  // Okeysiz yalnız 5'ler (5) var; tek okeyle 12-12-okey (12) eklenince 17 olur ve barajı geçer. İkinci okey 4. taş yapılmaz, elde kalır.
+  assert.equal(laid.filter((t) => t == OKEY || t == OKEY2).length, 1, "yalnızca bir okey kullandı");
+  assert.ok(g.h[i].includes(OKEY) || g.h[i].includes(OKEY2), "diğer okey elde");
+});
+
+test("açmış bot okeyi yalnızca yeni per kurmak için kullanır", () => {
+  const g = setup(), i = g.t;
+  g.o[i] = "s"; g.tb = [{ o: i, t: "s", a: [tile(BLUE, 3), tile(BLUE, 4), tile(BLUE, 5)] }];
+  // 7'ler üçlü per; okeyi 4. 7 yapmak boşa. Kırmızı 10-11 + okey yeni per olur.
+  g.h[i] = [tile(BLUE, 7), tile(BLACK, 7), tile(YELLOW, 7), OKEY, tile(RED, 10), tile(RED, 11), tile(BLACK, 1), tile(YELLOW, 13)];
+  g.d = 1;
+  botMove(i);
+  const mine = g.tb.filter((p) => p.o == i && p.a.length >= 3).map((p) => p.a);
+  assert.ok(!mine.some((a) => a.length == 4 && a.includes(OKEY) && a.some((t) => t == tile(BLUE, 7))), "okey 7'lere 4. taş olmadı");
+  assert.ok(mine.some((a) => a.includes(OKEY) && a.includes(tile(RED, 10)) && a.includes(tile(RED, 11))), "okey kırmızı 10-11 ile yeni per kurdu");
+});
